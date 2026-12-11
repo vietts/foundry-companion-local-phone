@@ -19,10 +19,10 @@ import { schedaDnd } from "./ponte/scheda-dnd5e.mjs";
 import { vistaDnd } from "./portale/schede-dnd.mjs";
 import { h } from "./portale/schede-vista.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta } from "./monta.mjs";
-import { percorsoSlot, prossimoValoreSlot } from "./regole.mjs";
+import { percorsoSlot, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
-import { assicuraStile, installaTemaWizard, sfondoUrl } from "./tema.mjs";
+import { assicuraStile, installaTemaWizard, sfondoUrl, usaSchedaTavolo } from "./tema.mjs";
 
 
 /** Un'immagine di Foundry: i percorsi relativi del mondo passano dal prefisso di Foundry. */
@@ -175,6 +175,8 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
       azioni.append(bottone(piu ? game.i18n.format("FCP.D5.LevelUpClass", { cls: c.name, n: c.system.levels + 1 })
         : game.i18n.format("FCP.D5.LevelUp", { n: c.system.levels + 1 }), "livello", c.id));
     }
+    azioni.append(bottone(game.i18n.localize("FCP.Rest.Short"), "riposo-breve", ""),
+      bottone(game.i18n.localize("FCP.Rest.Long"), "riposo-lungo", ""));
     const incantatori = Object.values(this.actor.classes ?? {}).filter(isCaster);
     const incTesta = this.#radice.querySelector(".sez--incantesimi .inc-testa");
     for (const c of incantatori) {
@@ -188,6 +190,9 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     if (!this.actor.isOwner) return;
     if (b.dataset.fsAzione === "livello") return levelUpClass(this.actor, b.dataset.classe);
     if (b.dataset.fsAzione === "incantesimi") return openSpellStep(this.actor, b.dataset.classe);
+    // I riposi di dnd5e, con la loro finestra (dadi vita, recupero): la scheda si aggiorna da sola dopo.
+    if (b.dataset.fsAzione === "riposo-breve") return this.actor.shortRest();
+    if (b.dataset.fsAzione === "riposo-lungo") return this.actor.longRest();
   }
 
   /** Una casella di slot toccata: scrive sull'attore. True se il tocco era su una casella. */
@@ -213,4 +218,11 @@ export function registraSchedaTavolo() {
     label: "FCP.SchedaTavolo.Etichetta"
   });
   installaTemaWizard();
+  // Dopo un riposo lungo, chi prepara ogni giorno (mago, paladino, ranger...) trova subito la finestra degli
+  // incantesimi: e' il momento in cui si cambiano. Gira solo nel client che ha fatto il riposo.
+  Hooks.on("dnd5e.restCompleted", (actor, result) => {
+    if (!(result?.longRest || result?.type === "long") || actor?.type !== "character" || !actor.isOwner || !usaSchedaTavolo(actor)) return;
+    const classe = Object.values(actor.classes ?? {}).find(c => isCaster(c) && preparaDopoRiposo(c.system.identifier));
+    if (classe) setTimeout(() => openSpellStep(actor, classe.id), 300);
+  });
 }

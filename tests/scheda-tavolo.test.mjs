@@ -77,3 +77,9 @@ test("tema del wizard e degli incantesimi: ogni regola resta sotto fs-tema", () 
   assert.ok(selettori.length > 20);
   for (const s of selettori) assert.match(s, /^(\.application\.fs-tema|#fcp-picker\.fs-tema)/, s);
 });
+
+test("dopo il riposo lungo preparano mago, paladino, ranger; bardo e warlock no", async () => {
+  const { preparaDopoRiposo } = await import("../scripts/scheda-tavolo/regole.mjs");
+  for (const c of ["wizard", "paladin", "ranger", "cleric", "druid"]) assert.equal(preparaDopoRiposo(c), true, c);
+  for (const c of ["bard", "warlock", "sorcerer", "fighter", "", undefined]) assert.equal(preparaDopoRiposo(c), false, String(c));
+});

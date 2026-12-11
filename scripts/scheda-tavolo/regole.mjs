@@ -21,3 +21,10 @@ export function sfondoPer(id, quanti = 4) {
   for (const c of String(id ?? "")) h = (h * 31 + c.codePointAt(0)) >>> 0;
   return (h % quanti) + 1;
 }
+
+/**
+ * Le classi che con le regole 2024 cambiano gli incantesimi preparati dopo un riposo lungo (chierico, druido e mago
+ * tutta la lista, paladino e ranger uno). Bardo, stregone e warlock li cambiano solo salendo di livello.
+ */
+const PREPARANO_DOPO_RIPOSO = new Set(["cleric", "druid", "wizard", "paladin", "ranger", "artificer"]);
+export const preparaDopoRiposo = identificatore => PREPARANO_DOPO_RIPOSO.has(String(identificatore ?? "").toLowerCase());
