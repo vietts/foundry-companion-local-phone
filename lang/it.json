@@ -394,5 +394,6 @@
   "FCP.PF.Ferita": "Ferita",
   "FCP.PF.Cura": "Cura",
   "FCP.PF.DaiTemp": "Dai come temporanei",
-  "FCP.PF.ConTemp": "+{n} temporanei"
+  "FCP.PF.ConTemp": "+{n} temporanei",
+  "FCP.PF.TempGiaPiu": "Ha già {n} PF temporanei: non si sommano, restano {n}."
 }

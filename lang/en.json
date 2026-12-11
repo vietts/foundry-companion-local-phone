@@ -394,5 +394,6 @@
   "FCP.PF.Ferita": "Damage",
   "FCP.PF.Cura": "Heal",
   "FCP.PF.DaiTemp": "Give as temporary",
-  "FCP.PF.ConTemp": "+{n} temporary"
+  "FCP.PF.ConTemp": "+{n} temporary",
+  "FCP.PF.TempGiaPiu": "Already has {n} temporary HP: they don't stack, it stays {n}."
 }

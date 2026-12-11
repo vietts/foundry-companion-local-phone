@@ -60,7 +60,16 @@ export async function applicaPf(actor, azione, casella) {
     cura: () => quanti && actor.applyDamage(-quanti),
     meno: () => actor.applyDamage(1),
     piu: () => actor.applyDamage(-1),
-    temp: () => quanti && actor.update({ "system.attributes.hp.temp": tempNuovi(actor.system.attributes.hp.temp, quanti) })
+    temp: () => {
+      if (!quanti) return false;
+      const attuali = Number(actor.system.attributes.hp.temp) || 0;
+      // Non si sommano: se ne ha gia' di piu' (o uguali) non cambia niente, e lo si dice.
+      if (tempNuovi(attuali, quanti) === attuali) {
+        ui.notifications.info(game.i18n.format("FCP.PF.TempGiaPiu", { n: attuali }));
+        return true;
+      }
+      return actor.update({ "system.attributes.hp.temp": quanti });
+    }
   }[azione];
   if (!lavoro) return false;
   occupato = true;
