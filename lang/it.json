@@ -387,5 +387,12 @@
   "FCP.LU.Guida.AbilityScoreImprovement": "Scegli un talento oppure aumenta due punteggi.",
   "FCP.LU.Guida.Subclass": "Scegli la tua sottoclasse.",
   "FCP.LU.Guida.Trait": "Scegli dalla lista.",
-  "FCP.LU.Guida.Altro": "Controlla e vai avanti."
+  "FCP.LU.Guida.Altro": "Controlla e vai avanti.",
+  "FCP.PF.Titolo": "Punti ferita",
+  "FCP.PF.Quanti": "Quanti punti",
+  "FCP.PF.Aiuto": "Scrivi i punti, poi «Ferita» o «Cura».",
+  "FCP.PF.Ferita": "Ferita",
+  "FCP.PF.Cura": "Cura",
+  "FCP.PF.DaiTemp": "Dai come temporanei",
+  "FCP.PF.ConTemp": "+{n} temporanei"
 }

@@ -387,5 +387,12 @@
   "FCP.LU.Guida.AbilityScoreImprovement": "Pick a feat or raise two scores.",
   "FCP.LU.Guida.Subclass": "Pick your subclass.",
   "FCP.LU.Guida.Trait": "Pick from the list.",
-  "FCP.LU.Guida.Altro": "Check and go on."
+  "FCP.LU.Guida.Altro": "Check and go on.",
+  "FCP.PF.Titolo": "Hit points",
+  "FCP.PF.Quanti": "How many points",
+  "FCP.PF.Aiuto": "Type the points, then «Damage» or «Heal».",
+  "FCP.PF.Ferita": "Damage",
+  "FCP.PF.Cura": "Heal",
+  "FCP.PF.DaiTemp": "Give as temporary",
+  "FCP.PF.ConTemp": "+{n} temporary"
 }

@@ -256,5 +256,25 @@ button{font:inherit;color:inherit}
 .fs-bottone:hover,.fs-bottone:focus-visible{background:var(--testo);color:var(--notte);outline:none}
 .inc-testa{align-items:center;flex-wrap:wrap}
 .inc-testa .fs-bottone{margin-left:auto;font-size:14px;padding:3px 12px}
+/* ferite e cure: il cuore dei PF si apre nel pannello laterale (pf.mjs) */
+.stemma--cuore.fs-cliccabile{cursor:pointer;transition:transform .1s}
+.stemma--cuore.fs-cliccabile:hover{transform:scale(1.06)}
+.stemma--cuore.fs-cliccabile:focus-visible{outline:2px solid var(--testo);outline-offset:4px;border-radius:12px}
+.fs-pf-ora{margin:10px 0 0;display:flex;align-items:baseline;gap:12px}
+.fs-pf-ora b{font:400 44px/1 var(--titoli);color:var(--testo)}
+.fs-pf-ora span{font:400 15px var(--etichette);color:var(--testo-2)}
+.fs-pf-aiuto{margin:12px 0 6px;font:italic 400 15px/1.35 var(--titoli);color:var(--testo-3)}
+.fs-pf-casella{all:unset;box-sizing:border-box;display:block;width:100%;height:64px;padding:0 16px;border:2px solid var(--filo-forte);
+  border-radius:14px;background:rgba(0,0,0,.35);text-align:center;font:400 38px/64px var(--titoli);color:var(--testo);caret-color:var(--testo)}
+.fs-pf-casella:focus{border-color:var(--testo)}
+.fs-pf-casella::placeholder{color:var(--testo-3)}
+.fs-pf-fila{display:flex;gap:8px;margin-top:10px}
+.fs-pf-bottone{flex:1;min-height:48px;border-radius:999px;border:1px solid var(--filo-forte);background:var(--vetro-2);text-align:center;
+  font:400 19px/48px var(--etichette);color:var(--testo);transition:background .15s,color .15s}
+.fs-pf-bottone:hover,.fs-pf-bottone:focus-visible{background:var(--testo);color:var(--notte);outline:none}
+.fs-pf-ferita{border-color:#b9483a;background:rgba(185,72,58,.28)}
+.fs-pf-cura{border-color:#6f9a5a;background:rgba(111,154,90,.26)}
+.fs-pf-piccoli .fs-pf-bottone{flex:0 0 auto;min-height:36px;padding:0 16px;font-size:16px;line-height:36px}
+.fs-pf-piccoli .fs-pf-temp{flex:1}
 }
 .application.fs-scheda>.window-content{padding:0;overflow:hidden;background:#0e0d0b}

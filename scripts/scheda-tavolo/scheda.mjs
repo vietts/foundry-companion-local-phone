@@ -19,6 +19,7 @@ import { schedaDnd } from "./ponte/scheda-dnd5e.mjs";
 import { vistaDnd } from "./portale/schede-dnd.mjs";
 import { h } from "./portale/schede-vista.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta } from "./monta.mjs";
+import { applicaPf, pannelloPf } from "./pf.mjs";
 import { percorsoSlot, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
@@ -82,6 +83,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     this.#applicaTab();
     this.#preparaSlot();
     this.#preparaAzioni();
+    this.#preparaPf();
     this.#radice.scrollTop = alto;
   }
 
@@ -112,6 +114,9 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
       return this.#applicaTab();
     }
     if (this.#toccaSlot(t)) return;
+    const pf = t.closest("[data-fs-pf]");
+    if (pf && this.#pannello.contains(pf)) return applicaPf(this.actor, pf.dataset.fsPf, () => this.#pannello.querySelector(".fs-pf-casella"));
+    if (t.closest(".stemma--cuore.fs-cliccabile")) return this.#apriPf();
     const azione = t.closest("[data-fs-azione]");
     if (azione) return this.#azione(azione);
     if (t.closest(".info-chiudi")) return chiudiInfo(this.#pannello);
@@ -120,12 +125,39 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     if (!this.#pannello.hidden && !this.#pannello.contains(t)) chiudiInfo(this.#pannello);
   }
 
+  /** Il cuore dei PF si apre con un clic (o Invio) per chi puo' modificare il PG. */
+  #preparaPf() {
+    const cuore = this.#radice.querySelector(".stemma--cuore");
+    if (!cuore || !this.isEditable) return;
+    cuore.classList.add("fs-cliccabile");
+    cuore.setAttribute("role", "button");
+    cuore.setAttribute("tabindex", "0");
+    cuore.setAttribute("aria-label", game.i18n.localize("FCP.PF.Titolo"));
+    // Il pannello dei PF aperto segue i PF: dopo una ferita si ridisegna, con la casella al suo posto.
+    if (!this.#pannello.hidden && this.#pannello.querySelector(".fs-pf")) this.#apriPf({ ridisegna: true });
+  }
+
+  #apriPf({ ridisegna = false } = {}) {
+    const vecchia = this.#pannello.querySelector(".fs-pf-casella");
+    const testo = vecchia?.value ?? "";
+    const avevaFuoco = vecchia && vecchia === vecchia.ownerDocument.activeElement;
+    this.#pannello.replaceChildren(pannelloPf(this.#pannello.ownerDocument, this.actor));
+    this.#pannello.hidden = false;
+    const casella = this.#pannello.querySelector(".fs-pf-casella");
+    casella.value = testo;
+    if (!ridisegna || avevaFuoco) casella.focus();
+  }
+
   #tasto(ev) {
     if (ev.key === "Escape" && !this.#pannello.hidden) {
       ev.stopPropagation();
       return chiudiInfo(this.#pannello);
     }
     if ((ev.key === "Enter" || ev.key === " ") && this.#toccaSlot(ev.target)) ev.preventDefault();
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest?.(".stemma--cuore.fs-cliccabile")) {
+      ev.preventDefault();
+      this.#apriPf();
+    }
   }
 
   #applicaTab() {
