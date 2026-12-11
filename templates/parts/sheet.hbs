@@ -11,6 +11,12 @@
   <div class="fcp-empty">{{localize "FCP.NoActor"}}</div>
   {{else}}
 
+  {{#if sheet.setup}}
+  <div class="fcp-section fcp-setup">
+    <button type="button" class="fcp-primary" data-action="{{sheet.setup.action}}">{{sheet.setup.label}}</button>
+  </div>
+  {{/if}}
+
   {{#if header.meters}}
   <div class="fcp-section fcp-card fcp-meters">
     {{#each header.meters}}
