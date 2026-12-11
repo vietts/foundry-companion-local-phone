@@ -370,5 +370,6 @@
   "FCP.RollMode": "Modo del prossimo tiro",
   "FCP.Map.WelcomeTitle": "Sei sulla mappa del tavolo",
   "FCP.Map.WelcomeText": "Tocca le frecce per muovere il tuo segnalino di una casella. Scheda e Azioni sono qui sotto.",
-  "FCP.Map.WelcomeOk": "Ok"
+  "FCP.Map.WelcomeOk": "Ok",
+  "FCP.SchedaTavolo.Etichetta": "Scheda del tavolo"
 }

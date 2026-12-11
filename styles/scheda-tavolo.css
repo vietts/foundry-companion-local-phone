@@ -1,0 +1,252 @@
+/* GENERATO da tools/sincronizza-scheda.mjs dal CSS della pagina Schede del portale: non modificare qui. */
+@font-face{font-family:"Fell";src:url("vendor/im-fell-english-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Fell";src:url("vendor/im-fell-english-latin-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Fell SC";src:url("vendor/im-fell-english-sc-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@keyframes sale{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fs-cornice:not(#fs-mai){
+/* azzeramento: Foundry e Carolingian stilizzano ogni button/h1/p; il disegno del portale parte da zero */
+:where(button,h1,h2,h3,p,nav,ul,dl,dd,dt,section,header,article,aside){all:unset;box-sizing:border-box}
+:where(h1,h2,h3,p,nav,ul,dl,section,header,article,aside){display:block}
+:where(button){display:inline-block;cursor:pointer}
+:where(img){border:0;max-width:none}
+:where([hidden]){display:none}
+/* La pagina Schede — la scheda del PG com'e' su Foundry.
+   Dietro, uno dei paesaggi dipinti di assets/sfondi-schede/ scelto a caso a ogni apertura, sfocato e velato perche'
+   il testo resti leggibile. Davanti, pannelli scuri semitrasparenti con un filo chiaro: niente oro, niente bagliori,
+   niente testo sfumato. Le forme dei numeri chiave (scudo, cuore, stendardo) e l'arco delle caratteristiche attorno
+   al ritratto vengono da un one-pager dipinto; le icone quadrate col riquadro al tocco da Baldur's Gate 3.
+   Caratteri: quelli del portale (IM Fell, OFL). */
+
+
+
+
+&{
+  --notte:#0e0d0b;
+  --vetro:rgba(16,15,13,.66); --vetro-2:rgba(24,22,19,.78); --vetro-3:rgba(8,8,7,.55);
+  --filo:rgba(255,250,240,.16); --filo-forte:rgba(255,250,240,.34);
+  --testo:#f3ede1; --testo-2:rgba(243,237,225,.72); --testo-3:rgba(243,237,225,.5);
+  --sangue:#b8412f; --viola:#8b6bb3; --speranza:#e2b85a; --acciaio:#3d5268;
+  --titoli:"Fell",Georgia,serif; --etichette:"Fell SC","Fell",Georgia,serif; --corpo:ui-serif,"Iowan Old Style",Georgia,serif;
+  --sa-b:env(safe-area-inset-bottom,0px);
+  --sfondo:none;
+}
+*{box-sizing:border-box}
+
+&{margin:0;min-height:100dvh;color:var(--testo);font:400 16px/1.45 var(--corpo);-webkit-font-smoothing:antialiased;position:relative;isolation:isolate}
+/* lo sfondo: il quadro sfocato (ingrandito, cosi' il bordo della sfocatura non si vede) e sopra il velo */
+.fs-fondo::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--notte) var(--sfondo) center 30%/cover no-repeat;
+  filter:blur(5px) saturate(1.05);transform:scale(1.04)}
+.fs-fondo::after{content:"";position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(10,9,8,.42) 0%,rgba(10,9,8,.55) 35%,rgba(10,9,8,.72) 100%)}
+button{font:inherit;color:inherit}
+.schede-torna{position:absolute;top:12px;left:12px;z-index:5;color:var(--testo-2);text-decoration:none;font:400 15px var(--etichette);
+  padding:6px 12px;border-radius:999px;background:var(--vetro-3);border:1px solid var(--filo)}
+.schede-torna:hover{color:var(--testo)}
+.schede-radice{max-width:1400px;margin:0 auto;padding:56px 14px calc(40px + var(--sa-b))}
+.vuoto{margin:30vh auto 0;max-width:30ch;text-align:center;font:400 22px/1.35 var(--titoli);color:var(--testo-2)}
+
+/* ── impaginazione ─────────────────────────────────────────────────────────────────────────── */
+.pg{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"testata" "cuore" "vita" "schede"}
+.testata{grid-area:testata}.pg-cuore{grid-area:cuore}.pg-vita{grid-area:vita}.pg-schede{grid-area:schede}
+@container fs (min-width:1000px){
+  .pg{grid-template-columns:minmax(300px,1fr) minmax(420px,1.25fr) minmax(320px,1fr);column-gap:28px;
+    grid-template-areas:"vita testata schede" "vita cuore schede";align-items:start;
+    /* la prima riga e' alta quanto la testata: senza, le colonne laterali (che crescono col contenuto) dividono la loro
+       altezza fra le due righe e il ritratto si stacca dal nome con un vuoto in mezzo */
+    grid-template-rows:auto 1fr}
+  /* le colonne scorrono con la pagina (niente scroll interni: con le liste lunghe di incantesimi il fondo restava
+     irraggiungibile); resta fermo il ritratto, cosi' non si perde mentre si scorre */
+  .pg-cuore{position:sticky;top:20px}
+}
+
+.testata,.pg-cuore,.pg-vita,.pg-schede{animation:sale .5s ease-out both}
+.pg-cuore{animation-delay:.06s}.pg-vita{animation-delay:.12s}.pg-schede{animation-delay:.18s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ── testata ───────────────────────────────────────────────────────────────────────────────── */
+.testata{text-align:center;padding-top:4px;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.testata-nome{margin:0;font:400 clamp(34px,7vw,54px)/1.02 var(--titoli);text-transform:capitalize;color:var(--testo)}
+.testata-riga{margin:6px 0 0;font:400 17px/1.3 var(--etichette);color:var(--testo-2)}
+.testata-riga+.testata-riga{margin-top:2px;font-size:15px;color:var(--testo-3)}
+
+/* ── stemmi: scudo, cuore, stendardo ───────────────────────────────────────────────────────── */
+.stemmi{display:flex;justify-content:center;gap:clamp(14px,5vw,34px);margin:6px 0 -6px;position:relative;z-index:2}
+.stemma{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px}
+.stemma-etichetta{font:400 14px var(--etichette);color:var(--testo-2);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.stemma-forma{position:relative;display:grid;place-items:center;width:66px;height:74px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+.stemma-forma::before,.stemma-forma::after{content:"";position:absolute;inset:0}
+.stemma-valore{position:relative;z-index:1;font:400 28px/1 var(--titoli);color:var(--testo)}
+.stemma-sotto{font:400 12px var(--etichette);color:var(--testo-3)}
+.stemma--scudo .stemma-forma::before{background:var(--filo-forte);clip-path:polygon(50% 100%,8% 72%,0 12%,50% 0,100% 12%,92% 72%)}
+.stemma--scudo .stemma-forma::after{inset:2px;background:linear-gradient(180deg,#46596d,#26313d);clip-path:polygon(50% 100%,8% 72%,0 12%,50% 0,100% 12%,92% 72%)}
+.stemma--cuore .stemma-forma{width:78px;height:70px}
+.stemma--cuore .stemma-forma::before{background:var(--filo-forte);clip-path:path('M39 70 L4 33 C-6 20 2 0 20 0 C30 0 36 6 39 12 C42 6 48 0 58 0 C76 0 84 20 74 33 Z')}
+.stemma--cuore .stemma-forma::after{inset:2px;background:linear-gradient(180deg,#b9483a,#6d1f16);
+  clip-path:path('M37 66 L4 31 C-5 19 2 0 19 0 C28 0 34 6 37 11 C40 6 46 0 55 0 C72 0 79 19 70 31 Z')}
+.stemma--cuore .stemma-valore{font-size:22px;margin-top:-6px}
+.stemma--stendardo .stemma-forma{width:60px}
+.stemma--stendardo .stemma-forma::before{background:var(--filo-forte);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.stemma--stendardo .stemma-forma::after{inset:2px 2px 4px;background:linear-gradient(180deg,#6b2820,#3a1410);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.stemma--stendardo .stemma-valore{margin-top:-10px;font-size:24px}
+
+/* ── aureola: il ritratto con le caratteristiche ad arco ───────────────────────────────────── */
+.aureola{position:relative;width:min(100%,560px);aspect-ratio:1/1.02;margin:0 auto}
+.aureola-anello{position:absolute;left:50%;top:56%;width:79%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  border:1px solid var(--filo-forte);background:rgba(10,9,8,.22)}
+.ritratto{position:absolute;left:50%;top:56%;width:60%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;
+  background:var(--vetro-2);border:2px solid rgba(255,250,240,.7);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.ritratto img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
+.ritratto.senza-img::after{content:attr(data-iniziale)}
+.ritratto-mono,.ritratto.senza-img::after{position:absolute;inset:0;display:grid;place-items:center;font:400 120px var(--titoli);color:var(--testo-3)}
+.ritratto.senza-img img{display:none}
+.aureola-posto{position:absolute;left:var(--x);top:var(--y);width:19.5%;transform:translate(-50%,-50%)}
+.medaglione{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;justify-items:center;
+  background:var(--vetro-2);border:1px solid var(--filo-forte);box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.medaglione-valore{font:400 clamp(22px,6.4vw,34px)/1 var(--titoli);color:var(--testo)}
+.medaglione-nome{font:400 clamp(10px,2.6vw,13px)/1 var(--etichette);color:var(--testo-2);margin-top:3px}
+.medaglione-punteggio{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);min-width:30px;padding:1px 6px;border-radius:999px;
+  background:var(--notte);border:1px solid var(--filo-forte);font:400 13px/1.2 var(--titoli);color:var(--testo);text-align:center}
+.medaglione--car .medaglione-nome{order:-1;margin:0 0 2px}
+.medaglione-ts{position:absolute;top:-6px;right:-8px;width:26px;height:28px;display:grid;place-items:center;font:400 11px var(--titoli);color:var(--testo-2);
+  background:var(--acciaio);clip-path:polygon(50% 100%,6% 72%,0 10%,50% 0,100% 10%,94% 72%)}
+.medaglione-ts--comp{background:var(--testo);color:var(--notte)}
+
+/* ── sezioni ───────────────────────────────────────────────────────────────────────────────── */
+.sez{background:var(--vetro);border:1px solid var(--filo);border-radius:10px;padding:12px 14px 14px;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sez+.sez,.dati+.sez{margin-top:12px}
+.sez-titolo{margin:0 0 8px;font:400 17px/1 var(--etichette);color:var(--testo-2)}
+
+/* soglie (Daggerheart) */
+.soglie{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;text-align:center}
+.soglia{display:flex;flex-direction:column;padding:6px 2px;border-top:1px solid var(--filo);border-bottom:1px solid var(--filo)}
+.soglia b{font:400 15px var(--etichette);color:var(--testo)}.soglia small{font-size:12px;color:var(--testo-3)}
+.soglia-numero{display:grid;place-items:center;min-width:44px;height:44px;margin:0 -2px;padding:0 6px;font:400 22px var(--titoli);color:var(--testo);
+  border:1px solid var(--filo-forte);border-radius:8px;background:var(--vetro-2)}
+
+/* file di caselle */
+.fila{display:grid;grid-template-columns:7.5em 1fr auto;align-items:center;gap:10px;padding:5px 0}
+.fila+.fila{border-top:1px solid var(--filo)}
+.fila-nome{font:400 15px var(--etichette);color:var(--testo-2)}
+.fila-caselle{display:flex;flex-wrap:wrap;gap:5px}
+.fila-conto{font:400 14px var(--titoli);color:var(--testo-3)}
+.casella{width:16px;height:16px;border-radius:3px;border:1px solid var(--filo-forte);background:rgba(0,0,0,.25)}
+.casella--rombo{transform:rotate(45deg) scale(.82)}
+.casella--tonda{border-radius:50%;width:13px;height:13px}
+[data-risorsa="pf"] .piena{background:var(--sangue);border-color:#e07a68}
+[data-risorsa="stress"] .piena{background:var(--viola);border-color:#b9a0dd}
+[data-risorsa="speranza"] .piena,[data-risorsa^="slot"] .piena{background:var(--speranza);border-color:#f3dc9f}
+
+/* esperienze, dati, abilità */
+.esperienza{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--filo);font-size:16px}
+.esperienza:last-child{border-bottom:0}
+.esperienza b,.abilita-tot{font:400 19px var(--titoli);color:var(--testo)}
+.dati{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dato{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px;text-align:center;border-radius:10px;
+  background:var(--vetro);border:1px solid var(--filo);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dato small{font:400 12px/1.1 var(--etichette);color:var(--testo-3)}
+.dato b{font:400 20px var(--titoli);color:var(--testo);font-weight:400}
+.abilita{list-style:none;margin:0;padding:0;columns:2 150px;column-gap:18px}
+.abilita-voce{display:grid;grid-template-columns:14px 1fr auto auto;align-items:center;gap:6px;padding:3px 0;break-inside:avoid;font-size:15px}
+.abilita-car{font:400 11px var(--etichette);color:var(--testo-3)}
+.pallino{width:10px;height:10px;border-radius:50%;border:1px solid var(--filo-forte)}
+.pallino.pieno{background:var(--testo);border-color:var(--testo)}
+.pallino.mezzo{background:linear-gradient(90deg,var(--testo) 50%,transparent 50%)}
+.pallino.doppio{background:var(--testo);box-shadow:0 0 0 2px var(--notte),0 0 0 3px var(--testo)}
+
+/* ── schede (tab) ──────────────────────────────────────────────────────────────────────────── */
+.tab-barra{display:flex;gap:4px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;position:sticky;top:6px;z-index:3;padding:4px;
+  background:var(--vetro-2);border:1px solid var(--filo);border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tab-voce{flex:1 0 auto;padding:8px 14px;border:0;border-radius:999px;background:none;cursor:pointer;font:400 16px var(--etichette);color:var(--testo-3)}
+.tab-voce[aria-selected="true"]{color:var(--notte);background:var(--testo)}
+.tab-pannello[data-nascosto]{display:none}
+@container fs (min-width:1000px){
+  .tab-barra{display:none}
+  .tab-pannello[data-nascosto]{display:block}
+  .tab-pannello+.tab-pannello{margin-top:12px}
+}
+
+/* ── icone quadrate e righe ────────────────────────────────────────────────────────────────── */
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:7px}
+.ic{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:1px solid var(--filo);border-radius:6px;cursor:pointer;overflow:hidden;
+  background:rgba(0,0,0,.35);transition:transform .15s,border-color .15s}
+.ic img{width:100%;height:100%;object-fit:cover;display:block}
+.ic:hover,.ic:focus-visible,.ic[data-attivo]{transform:translateY(-2px);outline:none;border-color:var(--testo)}
+.ic--segnata{border-color:var(--filo-forte)}
+.ic--segnata::before{content:"";position:absolute;top:4px;left:4px;width:6px;height:6px;z-index:1;border-radius:50%;background:var(--testo);box-shadow:0 0 0 1.5px rgba(0,0,0,.6)}
+.ic-mono{display:grid;place-items:center;width:100%;height:100%;font:400 26px var(--titoli);color:var(--testo-3)}
+.ic.senza-img img{display:none}
+.ic.senza-img::before{content:attr(aria-label);position:absolute;inset:0;display:grid;place-items:center;padding:4px;font:400 10px/1.1 var(--etichette);color:var(--testo-3);text-align:center}
+.ic-num{position:absolute;right:3px;bottom:2px;z-index:1;font:400 13px var(--titoli);color:var(--testo);text-shadow:0 1px 2px #000,0 0 4px #000}
+.riga{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:12px;padding:5px 0}
+.riga+.riga{border-top:1px solid var(--filo)}
+.riga-testo{display:flex;flex-direction:column;min-width:0}
+.riga-nome{font:400 18px/1.15 var(--titoli);color:var(--testo)}
+.riga-dettagli{font-size:13.5px;color:var(--testo-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moneta{display:inline-flex;align-items:baseline;gap:4px;margin-right:14px;font:400 15px var(--etichette);color:var(--testo-2)}
+.moneta b{font:400 22px var(--titoli);color:var(--testo)}
+.elenco{margin:0;font-size:16px;color:var(--testo-2)}
+
+/* carte di dominio */
+.mazzo{display:flex;flex-wrap:wrap;gap:10px}
+.carta{position:relative;width:112px;aspect-ratio:63/88;padding:0;border:1px solid var(--filo);border-radius:8px;overflow:hidden;cursor:pointer;
+  background:var(--vetro-2);box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform .2s}
+.carta img{width:100%;height:100%;object-fit:cover;display:block}
+.carta:hover,.carta[data-attivo]{transform:translateY(-4px);border-color:var(--testo)}
+.carta-nome{position:absolute;inset:auto 0 0;padding:16px 6px 6px;font:400 13px/1.1 var(--titoli);text-align:center;color:var(--testo);background:linear-gradient(transparent,rgba(0,0,0,.85) 55%)}
+.carta-cornice{display:grid;place-items:center;height:100%;padding:10px;font:400 15px var(--titoli);color:var(--testo-2);text-align:center}
+.carta.senza-img img{display:none}
+.mazzo--vault .carta{filter:saturate(.4) brightness(.75)}
+
+/* incantesimi */
+.inc-testa{display:flex;gap:8px;margin-bottom:8px}
+.inc-dato{display:flex;align-items:baseline;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--filo)}
+.inc-dato small{font:400 13px var(--etichette);color:var(--testo-3)}.inc-dato b{font:400 19px var(--titoli);color:var(--testo);font-weight:400}
+.inc-livello+.inc-livello{margin-top:12px}
+.inc-livello-testa{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.inc-livello-nome{font:400 16px var(--etichette);color:var(--testo-2)}
+.inc-patto{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--filo)}
+.inc-livello-testa .fila,.inc-patto .fila{grid-template-columns:auto;padding:0;border:0}
+.inc-livello-testa .fila-nome,.inc-livello-testa .fila-conto,.inc-patto .fila-nome,.inc-patto .fila-conto{display:none}
+
+/* ── il riquadro descrittivo (al tocco) ───────────────────────────────────────────────────── */
+.info{position:fixed;z-index:20;left:8px;right:8px;bottom:calc(8px + var(--sa-b));max-height:70dvh;overflow:auto;
+  background:rgba(18,17,15,.92);border:1px solid var(--filo-forte);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:sale .2s ease-out both}
+@container fs (min-width:700px){.info{bottom:24px;width:min(440px,calc(100% - 48px));margin:0 auto;max-height:min(70dvh,640px)}}
+.info{overscroll-behavior:contain}
+.info-chiudi{position:sticky;float:right;top:6px;margin:6px 8px -40px 0;z-index:1;border-radius:50%;background:rgba(18,17,15,.92)}
+.info-corpo{padding:16px 18px 18px}
+.info-chiudi{width:34px;height:34px;border:0;cursor:pointer;font:400 26px/1 var(--titoli);color:var(--testo-3)}
+.info-chiudi:hover{color:var(--testo)}
+.info-arte{display:block;width:180px;margin:0 auto 12px;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.info-titolo{margin:0 30px 0 0;font:400 26px/1.1 var(--titoli);color:var(--testo)}
+.info-sotto{margin:2px 0 0;font:400 15px var(--etichette);color:var(--testo-3)}
+.info-righe{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:12px 0 0;padding:10px 0;border-top:1px solid var(--filo);border-bottom:1px solid var(--filo)}
+.info-riga{display:contents}
+.info-righe dt{font:400 14px var(--etichette);color:var(--testo-3)}
+.info-righe dd{margin:0;font-size:15px;color:var(--testo)}
+.info-testo{margin-top:10px;font-size:15.5px;line-height:1.5;color:var(--testo-2)}
+.info-testo p{margin:0 0 8px}
+.info-testo strong{color:var(--testo);font-weight:600}
+
+/* ── più PG: la scelta in alto; la data dell'invio da Foundry ──────────────────────────────────── */
+.scelta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto 10px;max-width:900px}
+.scelta-voce{display:flex;flex-direction:column;align-items:center;padding:6px 14px;border-radius:999px;cursor:pointer;
+  background:var(--vetro-2);border:1px solid var(--filo);font:400 16px var(--titoli);color:var(--testo-2)}
+.scelta-voce[aria-pressed="true"]{background:var(--testo);color:var(--notte);border-color:var(--testo)}
+.scelta-chi{font:400 12px var(--etichette);opacity:.75}
+.aggiornata{margin:0 0 6px;text-align:center;font:400 13px var(--etichette);color:var(--testo-3);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+/* ── dentro la finestra di Foundry ── */
+&{position:relative;height:100%;min-height:0;overflow:hidden;container:fs/inline-size;isolation:isolate}
+.fs-fondo{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.fs-fondo::before,.fs-fondo::after{position:absolute}
+.schede-radice{position:absolute;inset:0;z-index:1;overflow:auto;max-width:none;padding:18px 16px 28px}
+.schede-radice>.pg{max-width:1400px;margin:0 auto}
+.info{position:absolute;max-height:70%}
+.vuoto{margin:20% auto 0}
+[data-risorsa^="slot-"].fs-cliccabile .casella{cursor:pointer;transition:transform .1s}
+[data-risorsa^="slot-"].fs-cliccabile .casella:hover{transform:scale(1.25);border-color:var(--testo)}
+[data-risorsa^="slot-"].fs-cliccabile .casella:focus-visible{outline:2px solid var(--testo);outline-offset:2px}
+}
+.application.fs-scheda>.window-content{padding:0;overflow:hidden;background:#0e0d0b}

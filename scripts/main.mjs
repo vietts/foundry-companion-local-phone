@@ -12,6 +12,7 @@ import { DaggerheartAdapter } from "./systems/daggerheart.mjs";
 import { activeScene } from "./movement.mjs";
 import { fogRecorder, registerFogHooks, FOG_FLAG } from "./fog.mjs";
 import { registerDocSheet } from "./journal/doc-sheet.mjs";
+import { registraSchedaTavolo } from "./scheda-tavolo/scheda.mjs";
 import { registerRemoteRefresh } from "./journal/doc-editor.mjs";
 import { startWakeLock } from "./wake-lock.mjs";
 import { installPicker } from "./app/picker.mjs";
@@ -37,6 +38,8 @@ Hooks.once("init", () => {
   registerSocket();
   registerDisplayHooks();
   registerRemoteRefresh();
+  // dnd5e: la scheda del portale come scheda di Foundry, da scegliere attore per attore
+  registraSchedaTavolo();
   // Runs on every client but only records on the active GM's (the one with a canvas).
   registerFogHooks();
   game.modules.get(MODULE_ID).api = {

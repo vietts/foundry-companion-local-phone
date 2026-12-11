@@ -370,5 +370,6 @@
   "FCP.RollMode": "Next roll mode",
   "FCP.Map.WelcomeTitle": "You are on the table map",
   "FCP.Map.WelcomeText": "Tap the arrows to move your token one square. Sheet and Actions are down below.",
-  "FCP.Map.WelcomeOk": "OK"
+  "FCP.Map.WelcomeOk": "OK",
+  "FCP.SchedaTavolo.Etichetta": "Table sheet"
 }

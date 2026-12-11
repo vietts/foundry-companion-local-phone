@@ -1,0 +1,179 @@
+/**
+ * La «scheda del tavolo» per i PG dnd5e: la stessa scheda della pagina Schede del portale, dentro una finestra di
+ * Foundry. I dati li costruisce il codice del modulo ponte (ponte/), il disegno e' quello del portale (portale/):
+ * entrambi copiati con tools/sincronizza-scheda.mjs. Si sceglie attore per attore (ingranaggio → Scheda), non e'
+ * mai la predefinita.
+ *
+ * Tutto in sola lettura tranne le caselle degli slot, che scrivono sull'attore come quelle di dnd5e.
+ *
+ * Trappole (vedi la ricerca dell'11/12/2026):
+ * - il nome della classe e' parte dell'id salvato in flags.core.sheetClass: non rinominarla;
+ * - tag "div", non "form": niente invio del modulo, e Foundry non disattiva i bottoni a chi non e' proprietario;
+ * - ogni modifica all'attore (anche da un altro client) ridisegna: scroll e scheda (tab) aperta si tengono a mano;
+ * - il CSS si carica dal JS, fuori dai livelli di Foundry come Carolingian UI, e nel documento della finestra.
+ */
+import { MODULE_ID } from "../constants.mjs";
+import { vistaDi } from "./ponte/vista.mjs";
+import { lettore } from "./ponte/comune.mjs";
+import { schedaDnd } from "./ponte/scheda-dnd5e.mjs";
+import { vistaDnd } from "./portale/schede-dnd.mjs";
+import { h } from "./portale/schede-vista.mjs";
+import { apriInfo, chiudiInfo, infoDi, monta } from "./monta.mjs";
+import { percorsoSlot, prossimoValoreSlot, sfondoPer } from "./regole.mjs";
+
+const ID_STILE = "fcp-scheda-tavolo-stile";
+
+/** Un'immagine di Foundry: i percorsi relativi del mondo passano dal prefisso di Foundry. */
+const immagine = p => (!p ? null : /^(https?:|data:|blob:|\/)/.test(p) ? p : foundry.utils.getRoute(p));
+
+/** Il CSS della scheda nel documento `doc` (una volta sola; anche nelle finestre staccate). */
+function assicuraStile(doc) {
+  if (doc.getElementById(ID_STILE)) return;
+  const v = game.modules.get(MODULE_ID)?.version ?? "0";
+  const link = doc.createElement("link");
+  link.id = ID_STILE;
+  link.rel = "stylesheet";
+  link.href = foundry.utils.getRoute(`modules/${MODULE_ID}/styles/scheda-tavolo.css?v=${v}`);
+  doc.head.append(link);
+}
+
+export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
+  static DEFAULT_OPTIONS = {
+    tag: "div",
+    classes: ["fs-scheda"],
+    position: { width: 1180, height: 880 },
+    window: { resizable: true }
+  };
+
+  #cornice = null;
+  #radice = null;
+  #pannello = null;
+  /** La scheda (tab) aperta quando la finestra e' stretta: resta aperta dopo un ridisegno. */
+  #tab = null;
+
+  /** Senza la classe "sheet": Carolingian UI attacca le sue regole a `.application.sheet`. */
+  _initializeApplicationOptions(options) {
+    const o = super._initializeApplicationOptions(options);
+    o.classes = o.classes.filter(c => c !== "sheet");
+    return o;
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    try {
+      const vista = await vistaDi(this.actor);
+      context.scheda = schedaDnd(vista, lettore(vista, [], this.actor.name));
+    } catch (e) {
+      console.error(`${MODULE_ID} | scheda del tavolo: dati non leggibili`, e);
+      context.scheda = null;
+    }
+    return context;
+  }
+
+  async _renderHTML(context) {
+    const doc = this.element?.ownerDocument ?? document;
+    let albero;
+    try {
+      albero = context.scheda ? vistaDnd(context.scheda, { img: immagine }) : null;
+    } catch (e) {
+      console.error(`${MODULE_ID} | scheda del tavolo: disegno non riuscito`, e);
+    }
+    albero ??= h("p", { class: "vuoto" }, "Questa scheda non si riesce a mostrare.");
+    return monta(albero, doc);
+  }
+
+  _replaceHTML(result, content) {
+    if (!this.#cornice || !content.contains(this.#cornice)) this.#costruisci(content);
+    const alto = this.#radice.scrollTop;
+    this.#radice.replaceChildren(result);
+    this.#applicaTab();
+    this.#preparaSlot();
+    this.#radice.scrollTop = alto;
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    assicuraStile(this.element.ownerDocument);
+  }
+
+  /** La cornice fissa: sfondo, parte che scorre, riquadro descrittivo. Fatta una volta, poi cambia solo il contenuto. */
+  #costruisci(content) {
+    const doc = content.ownerDocument;
+    const div = (classe) => Object.assign(doc.createElement("div"), { className: classe });
+    this.#cornice = div("fs-cornice");
+    this.#cornice.style.setProperty("--sfondo", `url("${foundry.utils.getRoute(`modules/${MODULE_ID}/assets/sfondi-schede/${sfondoPer(this.actor.id)}.webp`)}")`);
+    this.#radice = div("schede-radice");
+    this.#pannello = Object.assign(doc.createElement("aside"), { className: "info", hidden: true });
+    this.#cornice.append(div("fs-fondo"), this.#radice, this.#pannello);
+    content.replaceChildren(this.#cornice);
+    this.#cornice.addEventListener("click", ev => this.#clic(ev));
+    this.#cornice.addEventListener("keydown", ev => this.#tasto(ev));
+  }
+
+  #clic(ev) {
+    const t = ev.target;
+    const tab = t.closest("[data-tab]");
+    if (tab && this.#radice.contains(tab)) {
+      this.#tab = tab.dataset.tab;
+      return this.#applicaTab();
+    }
+    if (this.#toccaSlot(t)) return;
+    if (t.closest(".info-chiudi")) return chiudiInfo(this.#pannello);
+    const conInfo = t.closest("button");
+    if (conInfo && infoDi.has(conInfo)) return apriInfo(this.#pannello, infoDi.get(conInfo), conInfo);
+    if (!this.#pannello.hidden && !this.#pannello.contains(t)) chiudiInfo(this.#pannello);
+  }
+
+  #tasto(ev) {
+    if (ev.key === "Escape" && !this.#pannello.hidden) {
+      ev.stopPropagation();
+      return chiudiInfo(this.#pannello);
+    }
+    if ((ev.key === "Enter" || ev.key === " ") && this.#toccaSlot(ev.target)) ev.preventDefault();
+  }
+
+  #applicaTab() {
+    const tab = this.#tab && this.#radice.querySelector(`.tab-voce[data-tab="${CSS.escape(this.#tab)}"]`);
+    if (!tab) return;
+    const box = tab.closest(".tab");
+    box.querySelectorAll(".tab-voce[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === tab)));
+    box.querySelectorAll("[data-pannello]").forEach(p => p.toggleAttribute("data-nascosto", p.dataset.pannello !== this.#tab));
+  }
+
+  /** Le file di slot diventano cliccabili per chi puo' modificare l'attore. */
+  #preparaSlot() {
+    if (!this.isEditable) return;
+    for (const fila of this.#radice.querySelectorAll('.fila[data-risorsa^="slot-"]')) {
+      if (!percorsoSlot(fila.dataset.risorsa)) continue;
+      fila.classList.add("fs-cliccabile");
+      fila.querySelectorAll(".casella").forEach((c, i) => {
+        c.setAttribute("role", "button");
+        c.setAttribute("tabindex", "0");
+        c.setAttribute("aria-label", `Slot ${i + 1}`);
+      });
+    }
+  }
+
+  /** Una casella di slot toccata: scrive sull'attore. True se il tocco era su una casella. */
+  #toccaSlot(t) {
+    const casella = t.closest?.(".fs-cliccabile .casella");
+    if (!casella || !this.isEditable) return false;
+    const fila = casella.closest(".fila");
+    const percorso = percorsoSlot(fila.dataset.risorsa);
+    const n = [...fila.querySelectorAll(".casella")].indexOf(casella) + 1;
+    const attuale = Number(foundry.utils.getProperty(this.actor, percorso)) || 0;
+    this.actor.update({ [percorso]: prossimoValoreSlot(n, attuale) });
+    return true;
+  }
+}
+
+/** Da chiamare in `init`: solo nei mondi dnd5e, e mai come scheda predefinita. */
+export function registraSchedaTavolo() {
+  if (game.system.id !== "dnd5e") return;
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, MODULE_ID, SchedaTavoloDnd, {
+    types: ["character"],
+    makeDefault: false,
+    canBeDefault: false,
+    label: "FCP.SchedaTavolo.Etichetta"
+  });
+}

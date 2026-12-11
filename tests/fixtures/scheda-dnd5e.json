@@ -1,0 +1,757 @@
+{
+ "versione": 1,
+ "sistema": "dnd5e",
+ "nome": "Ghalia Glimmerstaff",
+ "ritratto": "assets/Token%20NPC/Czepeku/Singoli/Ghalia%20Glimmerstaff.webp",
+ "livello": 5,
+ "classe": "Druido",
+ "sottoclasse": "Circolo della Luna",
+ "stirpe": "Gnomo (gnomo delle foreste)",
+ "origine": "Eremita",
+ "denaro": [
+  {
+   "nome": "gp",
+   "valore": 25
+  }
+ ],
+ "inventario": [
+  {
+   "nome": "Scudo",
+   "icona": "modules/dnd-players-handbook/assets/icons/armor/shield.webp",
+   "tipo": "equipment",
+   "quantita": 1,
+   "equipaggiato": true,
+   "testo": "Il personaggio ottiene il beneficio alla Classe Armatura di uno scudo solo se possiede competenza negli scudi."
+  },
+  {
+   "nome": "Giaciglio",
+   "icona": "icons/sundries/survival/bedroll-grey.webp",
+   "tipo": "loot",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": "Su un giaciglio può dormire una creatura di taglia Piccola o Media. Finché il personaggio si trova in un giaciglio, supera automaticamente i tiri salvezza contro il freddo estremo (vedi la _Guida del_ _Dungeon Master_)."
+  },
+  {
+   "nome": "Borsa da erborista",
+   "icona": "icons/containers/bags/pouch-leather-green.webp",
+   "tipo": "tool",
+   "quantita": 1,
+   "equipaggiato": true,
+   "testo": "**Caratteristica:** Intelligenza\n**Utilizzo:** identificare una pianta (CD 10)\n**Creazione:** antitossina, candela, borsa del guaritore, pozione di guarigione"
+  },
+  {
+   "nome": "Abiti da viaggiatore",
+   "icona": "icons/equipment/chest/shirt-collared-yellow.webp",
+   "tipo": "equipment",
+   "quantita": 1,
+   "equipaggiato": true,
+   "testo": "Gli abiti da viaggiatore sono resistenti e progettati per sopportare svariati ambienti."
+  },
+  {
+   "nome": "Olio",
+   "icona": "icons/consumables/potions/bottle-bulb-empty-glass.webp",
+   "tipo": "consumable",
+   "quantita": 3,
+   "equipaggiato": false,
+   "testo": "Il personaggio può gettare olio su una creatura, un oggetto o un'area. In alternativa, può usarlo come combustibile, come descritto sotto.\n**Gettare olio su una creatura o un oggetto.** Quando il personaggio effettua un'azione di Attacco, puoi sostituire uno dei suoi attacchi con il lancio di un'ampolla di olio verso una creatura o un oggetto entro 6 metri da sé. Il bersaglio deve superare un tiro salvezza su Destrezza (CD 8 più il modificatore di Destrezza e il bonus di competenza del personaggio), altrimenti sarà coperto di olio. Se il bersaglio subisce danni da fuoco prima che l'olio si asciughi (dopo 1 minuto), subisce 5 danni extra a causa dell'olio incendiato.\n**Gettare olio su una superficie.** Come azione di Utilizzo, il personaggio può versare un'ampolla di olio su una superficie piana per coprire una zona di 1,5 metri quadrati entro 1,5 metri da sé. Se incendiato, l'olio brucia per 2 round fino al termine del turno (o 12 secondi) e infligge 5 danni da fuoco a qualsiasi creatura entri in quell'area o finisca lì il suo turno. Una creatura può subire questi danni solo una volta per turno.\n**Combustibile.** L'olio è utilizzabile come combustibile per lampade e lanterne. Una volta versata un'ampolla di olio in una lampada o una lanterna, questo brucerà per 6 ore. Tale durata non deve necessariamente essere consecutiva: è possibile spegnere il fuoco (come azione di Utilizzo) e riaccenderlo finché la durata totale della combustione non raggiunge le 6 ore."
+  },
+  {
+   "nome": "Otre",
+   "icona": "icons/sundries/survival/waterskin-leather-brown.webp",
+   "tipo": "container",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": "Un otre ha una capacità di 2 litri. Se il personaggio non beve abbastanza acqua, corre il rischio di dehydration."
+  },
+  {
+   "nome": "Olio",
+   "icona": "icons/consumables/potions/bottle-bulb-empty-glass.webp",
+   "tipo": "consumable",
+   "quantita": 2,
+   "equipaggiato": false,
+   "testo": "Il personaggio può gettare olio su una creatura, un oggetto o un'area. In alternativa, può usarlo come combustibile, come descritto sotto.\n**Gettare olio su una creatura o un oggetto.** Quando il personaggio effettua un'azione di Attacco, puoi sostituire uno dei suoi attacchi con il lancio di un'ampolla di olio verso una creatura o un oggetto entro 6 metri da sé. Il bersaglio deve superare un tiro salvezza su Destrezza (CD 8 più il modificatore di Destrezza e il bonus di competenza del personaggio), altrimenti sarà coperto di olio. Se il bersaglio subisce danni da fuoco prima che l'olio si asciughi (dopo 1 minuto), subisce 5 danni extra a causa dell'olio incendiato.\n**Gettare olio su una superficie.** Come azione di Utilizzo, il personaggio può versare un'ampolla di olio su una superficie piana per coprire una zona di 1,5 metri quadrati entro 1,5 metri da sé. Se incendiato, l'olio brucia per 2 round fino al termine del turno (o 12 secondi) e infligge 5 danni da fuoco a qualsiasi creatura entri in quell'area o finisca lì il suo turno. Una creatura può subire questi danni solo una volta per turno.\n**Combustibile.** L'olio è utilizzabile come combustibile per lampade e lanterne. Una volta versata un'ampolla di olio in una lampada o una lanterna, questo brucerà per 6 ore. Tale durata non deve necessariamente essere consecutiva: è possibile spegnere il fuoco (come azione di Utilizzo) e riaccenderlo finché la durata totale della combustione non raggiunge le 6 ore."
+  },
+  {
+   "nome": "Borsa da erborista",
+   "icona": "icons/containers/bags/pouch-leather-green.webp",
+   "tipo": "tool",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": "**Caratteristica:** Intelligenza\n**Utilizzo:** identificare una pianta (CD 10)\n**Creazione:** antitossina, candela, borsa del guaritore, pozione di guarigione"
+  },
+  {
+   "nome": "Giaciglio",
+   "icona": "icons/sundries/survival/bedroll-grey.webp",
+   "tipo": "loot",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": "Su un giaciglio può dormire una creatura di taglia Piccola o Media. Finché il personaggio si trova in un giaciglio, supera automaticamente i tiri salvezza contro il freddo estremo (vedi la _Guida del_ _Dungeon Master_)."
+  },
+  {
+   "nome": "Acciarino con pietra focaia",
+   "icona": "icons/sundries/lights/torch-black.webp",
+   "tipo": "equipment",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": "Si tratta di un piccolo contenitore usato per accendere il fuoco, che contiene acciarino, pietra focaia e materiale combustibile (solitamente stracci essiccati e bagnati d'olio). Utilizzarlo per accendere una candela, una lampada, una lanterna, una torcia o qualunque altra cosa con sopra materiale infiammabile richiede un'azione bonus. Per accendere un fuoco di qualsiasi altro tipo è richiesto 1 minuto."
+  },
+  {
+   "nome": "Corda",
+   "icona": "icons/sundries/survival/rope-wrapped-brown.webp",
+   "tipo": "consumable",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": "Come azione di Utilizzo, il personaggio può stringere un nodo con la corda se supera una prova di Destrezza (Rapidità di mano) con CD 10. La corda può essere spezzata superando una prova di Forza (Atletica) con CD 20.\nIl personaggio può legare una creatura non consenziente con la corda solo se questa ha la condizione Grappled, Incapacitated o Restrained. Se le vengono legate le gambe, sarà trattenuta finché non riuscirà a scappare. Per liberarsi dalla corda è necessario superare una prova di Destrezza (Acrobazia) con CD 15 con un'azione."
+  },
+  {
+   "nome": "Pergamena",
+   "icona": "icons/sundries/scrolls/scroll-bound-blue-tan.webp",
+   "tipo": "consumable",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": ""
+  },
+  {
+   "nome": "Libro",
+   "icona": "icons/sundries/books/book-worn-brown.webp",
+   "tipo": "loot",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": "I libri possono contenere sia opere di finzione che di carattere divulgativo. Se il personaggio ne consulta uno accurato che tratta di un determinato argomento, ottiene un bonus di +5 alle prove di Intelligenza (Arcano, Storia, Natura o Religione) eseguite su tale argomento."
+  },
+  {
+   "nome": "Torcia",
+   "icona": "icons/sundries/lights/torch-brown-lit.webp",
+   "tipo": "consumable",
+   "quantita": 10,
+   "equipaggiato": false,
+   "testo": "Una torcia arde per 1 ora e proietta luce intensa in un raggio di 6 metri e luce fioca per ulteriori 6 metri. Quando il personaggio effettua l'azione di Attacco, può sferrarlo con la torcia usandola come arma da mischia semplice. Se il colpo va a segno, il bersaglio subisce 1 danno da fuoco."
+  },
+  {
+   "nome": "Razioni",
+   "icona": "icons/consumables/food/berries-ration-round-red.webp",
+   "tipo": "consumable",
+   "quantita": 10,
+   "equipaggiato": false,
+   "testo": "Le razioni sono composte da cibo da viaggio, come carne secca, frutta secca, gallette e noci. Per scoprire i rischi del digiuno, consulta la sezione Malnutrition nel Glossario delle regole."
+  },
+  {
+   "nome": "Dotazione da esploratore",
+   "icona": "icons/containers/bags/pack-simple-leather-fur-tan.webp",
+   "tipo": "container",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": "Una dotazione da esploratore contiene i seguenti oggetti: zaino, giaciglio, 2 ampolle di olio, 10 razioni giornaliere, corda, acciarino con pietra focaia, 10 torce e un otre."
+  },
+  {
+   "nome": "Armatura di cuoio",
+   "icona": "modules/dnd-players-handbook/assets/icons/armor/leather-armor.webp",
+   "tipo": "equipment",
+   "quantita": 1,
+   "equipaggiato": true,
+   "testo": ""
+  },
+  {
+   "nome": "Lampada",
+   "icona": "modules/dnd-players-handbook/assets/full/items/lamp.webp",
+   "tipo": "equipment",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": "Una lampada brucia olio per proiettare luce intensa in un raggio di 4,5 metri e luce fioca per ulteriori 9 metri."
+  },
+  {
+   "nome": "Acqua (mezzo litro)",
+   "icona": "icons/magic/water/water-drop-swirl-blue.webp",
+   "tipo": "consumable",
+   "quantita": 4,
+   "equipaggiato": false,
+   "testo": "Se il personaggio non beve abbastanza acqua, corre il rischio di dehydration."
+  }
+ ],
+ "capacita": [
+  {
+   "nome": "Druidico",
+   "icona": "icons/commodities/treasure/token-runed-circle-green.webp",
+   "fonte": "class",
+   "testo": "Un druido conosce il Druidico, la lingua segreta del suo ordine. Imparando questa lingua antica, ha sbloccato anche la magia della comunicazione con gli animali; l'incantesimo parlare con gli animali è sempre considerato preparato.\nIl druido può usare il Druidico per lasciare messaggi nascosti. Il druido e coloro che conoscono il Druidico individuano automaticamente tali messaggi. Altri possono notare la presenza di un messaggio superando una prova di Intelligenza (Indagare) CD 15, ma non possono decifrarlo senza l'aiuto della magia.\n**Nota per Foundry**\nDruidico e Parlare con gli animali vengono aggiunti automaticamente durante l’avanzamento.",
+   "usi": null
+  },
+  {
+   "nome": "Forma selvatica",
+   "icona": "icons/creatures/mammals/bull-horns-eyes-glowin-orange.webp",
+   "fonte": "class",
+   "testo": "La forza della natura permette al druido di assumere la forma di un animale. Come azione bonus, il druido assume le sembianze di una bestia di cui ha appreso la forma per questo privilegio (vedi \"Forme conosciute\" di seguito). Rimane in quella forma per un numero di ore pari alla metà del livello da druido (attualmente 5) o finché non utilizza di nuovo Forma selvatica, o non è incapacitato o morto. Il druido può anche abbandonare la forma anticipatamente come azione bonus.\n**Numero di utilizzi.** Il druido può utilizzare Forma selvatica due volte. Recupera un utilizzo consumato al termine di un riposo breve e recupera tutti gli utilizzi al termine di un riposo lungo.\nQuando il personaggio raggiunge determinati livelli da druido, ottiene utilizzi aggiuntivi, come mostrato nella colonna Forma selvatica della tabella Privilegi del druido.\n**Utilizzi attuali:Forme conosciute.** Per questo privilegio, il druido conosce quattro forme bestiali scelte tra le schede delle bestie con un grado di sfida massimo pari a 1/4 e prive di velocità di volo. Sono consigliati il topo, il cavallo da galoppo, il ragno e il lupo. Al termine di un riposo lungo, il druido può sostituire una delle forme conosciute con un’altra idonea.\nAutomazione di Forma selvatica\nDopo aver selezionato la creatura in cui desideri trasformarti, puoi trascinarla sulla tua scheda del personaggio, scegliere l’opzione Forma selvatica e Foundry aggiornerà automaticamente la scheda. Puoi annullare la trasformazione dalla parte superiore della scheda o facendo clic destro sul tuo Attore nella barra laterale.\nQuando il personaggio raggiunge determinati livelli da druido, il numero di forme conosciute e il grado di sfida massimo aumentano, come indicato nella tabella Forme bestiali. Inoltre, dall’8º livello può adottare una forma dotata di velocità di volo.\n**Limite attuale di forme conosciute:GS massimo attuale:**\nQuando scegli le forme conosciute, puoi consultare il _Manuale dei Mostri_ o altre fonti per trovare bestie idonee, se il Game Master lo consente.\nForme bestialiLivello da druidoForme conosciuteGS maxVelocità di volo\n241/4No\n461/2No\n881Sì\n**Regole durante il mutamento della forma.** Mentre assume una forma, il druido mantiene la sua personalità, i ricordi e la capacità di parlare, e si applicano le seguenti regole:\n**Punti ferita temporanei.** Quando assume una Forma selvatica, il druido ottiene un numero di punti ferita temporanei pari al suo livello da druido.\n**Statistiche di gioco.** Le statistiche del druido vengono sostituite da quelle della bestia, ma conserva il proprio tipo di creatura; i punti ferita; i Dadi Vita; i punteggi di Intelligenza, Saggezza e Carisma; i privilegi di classe; le lingue; e i talenti. Conserva inoltre le sue competenze nelle abilità e nei tiri salvezza, utilizzando il proprio bonus di competenza, e ottiene anche quelle della creatura. Se una competenza o un modificatore della creatura è superiore a quello del druido, si utilizza quello della creatura.\n**Non si possono lanciare incantesimi.** Il druido non può lanciare incantesimi, ma il mutamento della forma non interrompe la concentrazione né interferisce con incantesimi già lanciati.\n**Oggetti.** La capacità di maneggiare oggetti dipende dagli arti della forma bestiale. Inoltre, il druido può scegliere se far cadere l’equipaggiamento nel proprio spazio, se farlo fondere nella nuova forma o se indossarlo. L’equipaggiamento indossato funziona normalmente, ma il GM decide se è pratico per la nuova forma indossarlo. L’equipaggiamento non si adatta alla nuova forma e ciò che non può essere indossato deve cadere a terra o fondersi nella forma. L’equipaggiamento fuso non ha effetto finché il druido non abbandona la forma.\n**Nota per Foundry**\nPuoi attivare questa caratteristica per tracciare gli utilizzi di Forma selvatica.\nUn riposo breve ripristina automaticamente un utilizzo, mentre un riposo lungo li ripristina tutti.",
+   "usi": null
+  },
+  {
+   "nome": "Forme del circolo",
+   "icona": "icons/magic/nature/moon-crescent.webp",
+   "fonte": "class",
+   "testo": "Quando il druido assume una Forma selvatica, può incanalare la magia lunare, ottenendo i benefici indicati di seguito.\n**Grado di sfida.** Il grado di sfida massimo della forma è pari al livello da druido diviso per 3 (arrotondato per difetto, attualmente 1).\n**Classe Armatura.** Finché non abbandona la forma, la CA del druido è pari a 13 più il modificatore di Saggezza se quel totale è più alto della CA della bestia.\n**Punti ferita temporanei.** Il druido ottiene un numero di punti ferita temporanei pari a tre volte il proprio livello da druido.\n**Nota Foundry**\nQuesto privilegio può essere usato al posto di Forma selvatica e include le opzioni ampliate e le modifiche a CA e punti ferita temporanei.",
+   "usi": null
+  },
+  {
+   "nome": "Lignaggio gnomesco (gnomo delle foreste)",
+   "icona": "modules/dnd-players-handbook/assets/icons/species/gnome-forest.webp",
+   "fonte": "race",
+   "testo": "Il personaggio conosce il trucchetto Illusione minore. Inoltre, l'incantesimo Parlare con gli animali è sempre considerato come preparato. Può lanciarlo senza consumare uno slot incantesimo un numero di volte pari al suo bonus di competenza e riacquista tutti gli usi spesi al termine di un riposo lungo. Può anche lanciare l'incantesimo usando uno qualsiasi degli slot incantesimo a sua disposizione.\n**Nota di Foundry**\nI lanci gratuiti sono inclusi nell'incantesimo.",
+   "usi": null
+  },
+  {
+   "nome": "Compagno selvatico",
+   "icona": "icons/creatures/mammals/spirit-deer-herd-blue.webp",
+   "fonte": "class",
+   "testo": "Il druido può evocare in suo soccorso uno spirito della natura che assume una forma animale. Come azione di Magia, il druido può spendere uno slot incantesimo o un utilizzo di Forma selvatica per lanciare l'incantesimo trova famiglio senza l'ausilio di componenti materiali.\nUna volta lanciato l'incantesimo in questo modo, il famiglio evocato sarà un folletto e svanirà quando il druido avrà completato un riposo lungo.\n**Nota per Foundry**\nQuesta caratteristica include un’attività di Evocazione che può essere usata per evocare il tuo compagno selvatico. Puoi scegliere se spendere un utilizzo di Forma selvatica o uno slot incantesimo quando la attivi.\nL’evocazione non svanisce automaticamente al termine di un riposo lungo.",
+   "usi": null
+  },
+  {
+   "nome": "Astuzia gnomesca",
+   "icona": "icons/magic/light/hand-sparks-glow-yellow.webp",
+   "fonte": "race",
+   "testo": "Dispone di vantaggio ai tiri salvezza su Intelligenza, Saggezza e Carisma.",
+   "usi": null
+  },
+  {
+   "nome": "Incantesimi del Circolo della Luna",
+   "icona": "icons/magic/nature/symbol-moon-stars-white.webp",
+   "fonte": "class",
+   "testo": "Quando il druido raggiunge un livello specificato nella tabella Incantesimi del Circolo della Luna, gli incantesimi lì elencati sono considerati come preparati.\nInoltre, può lanciare gli incantesimi di questo privilegio mentre è in Forma selvatica.\nIncantesimi del Circolo della LunaLivello da druidoIncantesimi preparati\n3Cura ferite, Bagliore lunare, Luce splendente\n5Evoca animali\n7Fonte di luce lunare\n9Cura ferite di massa",
+   "usi": null
+  },
+  {
+   "nome": "Guaritore",
+   "icona": "icons/magic/life/cross-worn-green.webp",
+   "fonte": "feat",
+   "testo": "Il personaggio ottiene i seguenti benefici.\n**Medico combattente.** Se il personaggio ha con sé una borsa del guaritore, può consumarne un uso con un'azione di Utilizzo per curare una creatura entro 1,5 metri da sé. Dopodiché, la creatura può spendere uno dei suoi Dadi Vita per effettuare un tiro. Così facendo, recupera un numero di punti ferita pari al risultato del tiro più il bonus di competenza del personaggio.\n**Tiro ripetuto per guarigione.** Quando tiri un dado per determinare il numero di punti ferita ripristinati dal personaggio con un incantesimo o col beneficio Medico combattente fornito dal talento, puoi ripetere il tiro se ottieni 1. Tuttavia, dovrai utilizzare il nuovo risultato.\n**Nota Foundry**\nIl personaggio che spende il Dado Vita può ridurlo sulla propria scheda e comunicarti la dimensione del dado. Puoi quindi usare l'attività **Cura d6, d8, d10 o d12** per curarlo. Le attività ripetono automaticamente gli 1.",
+   "usi": null
+  },
+  {
+   "nome": "Incantesimi",
+   "icona": "icons/magic/nature/beam-hand-leaves-green.webp",
+   "fonte": "class",
+   "testo": "Il druido ha imparato a lanciare incantesimi attraverso lo studio delle forze mistiche della natura. Consulta il capitolo 7 per le regole relative al lancio degli incantesimi. Le informazioni sottostanti spiegano come applicarle agli incantesimi del druido, elencati nella lista degli incantesimi da druido.\n**Trucchetti.** Un druido conosce due trucchetti a scelta tratti dalla lista degli incantesimi da druido. Sono consigliati artificio druidico e produrre fiamma.\nOgni volta che il personaggio ottiene un livello da druido, può sostituire uno dei suoi trucchetti con un altro trucchetto a scelta dalla lista degli incantesimi da druido.\nQuando il personaggio raggiunge il 4º e il 10º livello da druido, impara un altro trucchetto a scelta dalla lista degli incantesimi da druido, come indicato nella colonna Trucchetti della tabella Privilegi del druido.\n**Slot incantesimo.** La tabella Privilegi del druido mostra gli slot incantesimo disponibili per i propri incantesimi di 1º livello o superiore. Tutti gli slot incantesimo consumati vengono ripristinati una volta completato un riposo lungo.\n**Incantesimi preparati di 1º livello o superiore.** Con questo privilegio, il personaggio prepara una lista di incantesimi di 1º livello o superiore che può lanciare. Per iniziare, sceglie quattro incantesimi di 1º livello dalla lista degli incantesimi da druido. Sono consigliati amicizia con gli animali, cura ferite, luminescenza e onda tonante.\nIl numero di incantesimi nella lista aumenta man mano che il personaggio ottiene livelli da druido, come mostrato nella colonna Incantesimi preparati della tabella Privilegi del druido. Ogni volta che il numero cresce, il druido deve scegliere altri incantesimi dalla lista degli incantesimi da druido finché il numero di incantesimi sulla sua lista non combacia con quello mostrato nella tabella. Gli incantesimi scelti devono essere di un livello di cui possiede degli slot incantesimo. Per esempio, nel caso di un druido di 3º livello, la sua lista di incantesimi preparati può includere sei incantesimi di 1º e 2º livello in qualsiasi combinazione.\nSe un altro privilegio del druido gli fornisce incantesimi che sono sempre preparati, questi non contano ai fini del numero di incantesimi preparabili con questo privilegio. Tuttavia, valgono comunque come incantesimi da druido.\n**Cambiare gli incantesimi preparati.** Quando il druido completa un riposo lungo, può modificare la sua lista di incantesimi preparati, sostituendo quelli che preferisce con altri incantesimi da druido di cui possiede degli slot incantesimo.\n**Caratteristica da incantatore.** Saggezza è la caratteristica da incantatore usata per gli incantesimi da druido.\n**Focus da incantatore.** Il druido può usare un focus druidico come focus da incantatore per i suoi incantesimi da druido.",
+   "usi": null
+  },
+  {
+   "nome": "Rinascita selvatica",
+   "icona": "icons/magic/life/cross-worn-green.webp",
+   "fonte": "class",
+   "testo": "Una volta per ogni suo turno, se il druido ha consumato tutti i suoi utilizzi di Forma selvatica, può ripristinare un utilizzo spendendo uno slot incantesimo (nessuna azione richiesta).\nInoltre, può spendere un utilizzo di Forma selvatica (nessuna azione richiesta) per ottenere uno slot incantesimo di 1º livello, ma non potrà farlo di nuovo finché non completa un riposo lungo.\n**Nota per Foundry**\nL’attività **Regain Wild Shape** consuma uno slot incantesimo e fornisce un nuovo utilizzo di Forma selvatica.\nL’attività **Regain Spell Slot** consuma un utilizzo di Forma selvatica e fornisce uno slot incantesimo di 1º livello.",
+   "usi": {
+    "valore": 1,
+    "max": 1
+   }
+  },
+  {
+   "nome": "Ordine primordiale: Custode",
+   "icona": "icons/magic/nature/barrier-shield-wood-vines.webp",
+   "fonte": "class",
+   "testo": "Addestrato a combattere, il druido ha acquisito competenza con le armi da guerra e con le armature medie.\n**Nota per Foundry**\nQuesta caratteristica include un Effetto Attivo che automatizza l'aggiunta della competenza nelle armi da guerra e dell'competenza nelle armature medie.",
+   "usi": null
+  },
+  {
+   "nome": "Ordine primordiale",
+   "icona": "icons/magic/nature/leaf-juggle-humanoid-green.webp",
+   "fonte": "class",
+   "testo": "Il druido si dedica a uno dei seguenti ruoli sacri a scelta.\n**Mago.** Il druido conosce un trucchetto extra dalla lista degli incantesimi da druido. Inoltre, la connessione mistica con la natura gli conferisce un bonus alle prove di Intelligenza (Arcano o Natura). Il bonus è pari al suo modificatore di Saggezza (bonus minimo di +1).\n**Custode.** Addestrato a combattere, il druido ottiene competenza con le armi da guerra e con le armature medie.\n**Nota per Foundry**\nTi verrà richiesto di scegliere durante l’avanzamento.",
+   "usi": null
+  }
+ ],
+ "dnd": {
+  "caratteristiche": [
+   {
+    "id": "str",
+    "nome": "For",
+    "valore": 8,
+    "mod": -1,
+    "ts": -1,
+    "tsCompetente": false
+   },
+   {
+    "id": "dex",
+    "nome": "Des",
+    "valore": 13,
+    "mod": 1,
+    "ts": 1,
+    "tsCompetente": false
+   },
+   {
+    "id": "con",
+    "nome": "Cos",
+    "valore": 15,
+    "mod": 2,
+    "ts": 2,
+    "tsCompetente": false
+   },
+   {
+    "id": "int",
+    "nome": "Int",
+    "valore": 13,
+    "mod": 1,
+    "ts": 4,
+    "tsCompetente": true
+   },
+   {
+    "id": "wis",
+    "nome": "Sag",
+    "valore": 18,
+    "mod": 4,
+    "ts": 7,
+    "tsCompetente": true
+   },
+   {
+    "id": "cha",
+    "nome": "Car",
+    "valore": 10,
+    "mod": 0,
+    "ts": 0,
+    "tsCompetente": false
+   }
+  ],
+  "abilita": [
+   {
+    "id": "acr",
+    "nome": "Acrobazia",
+    "car": "dex",
+    "totale": 1,
+    "competenza": 0
+   },
+   {
+    "id": "ani",
+    "nome": "Addestrare animali",
+    "car": "wis",
+    "totale": 4,
+    "competenza": 0
+   },
+   {
+    "id": "arc",
+    "nome": "Arcano",
+    "car": "int",
+    "totale": 1,
+    "competenza": 0
+   },
+   {
+    "id": "ath",
+    "nome": "Atletica",
+    "car": "str",
+    "totale": -1,
+    "competenza": 0
+   },
+   {
+    "id": "dec",
+    "nome": "Inganno",
+    "car": "cha",
+    "totale": 0,
+    "competenza": 0
+   },
+   {
+    "id": "his",
+    "nome": "Storia",
+    "car": "int",
+    "totale": 1,
+    "competenza": 0
+   },
+   {
+    "id": "ins",
+    "nome": "Intuizione",
+    "car": "wis",
+    "totale": 4,
+    "competenza": 0
+   },
+   {
+    "id": "itm",
+    "nome": "Intimidire",
+    "car": "cha",
+    "totale": 0,
+    "competenza": 0
+   },
+   {
+    "id": "inv",
+    "nome": "Indagare",
+    "car": "int",
+    "totale": 1,
+    "competenza": 0
+   },
+   {
+    "id": "med",
+    "nome": "Medicina",
+    "car": "wis",
+    "totale": 7,
+    "competenza": 1
+   },
+   {
+    "id": "nat",
+    "nome": "Natura",
+    "car": "int",
+    "totale": 4,
+    "competenza": 1
+   },
+   {
+    "id": "prc",
+    "nome": "Percezione",
+    "car": "wis",
+    "totale": 7,
+    "competenza": 1
+   },
+   {
+    "id": "prf",
+    "nome": "Intrattenere",
+    "car": "cha",
+    "totale": 0,
+    "competenza": 0
+   },
+   {
+    "id": "per",
+    "nome": "Persuasione",
+    "car": "cha",
+    "totale": 0,
+    "competenza": 0
+   },
+   {
+    "id": "rel",
+    "nome": "Religione",
+    "car": "int",
+    "totale": 4,
+    "competenza": 1
+   },
+   {
+    "id": "slt",
+    "nome": "Rapidità di mano",
+    "car": "dex",
+    "totale": 1,
+    "competenza": 0
+   },
+   {
+    "id": "ste",
+    "nome": "Furtività",
+    "car": "dex",
+    "totale": 1,
+    "competenza": 0
+   },
+   {
+    "id": "sur",
+    "nome": "Sopravvivenza",
+    "car": "wis",
+    "totale": 4,
+    "competenza": 0
+   }
+  ],
+  "ca": 15,
+  "pf": {
+   "valore": 31,
+   "max": 38,
+   "temp": null
+  },
+  "dadiVita": "5d8",
+  "velocita": null,
+  "iniziativa": 1,
+  "percezionePassiva": null,
+  "competenza": 3,
+  "armi": [
+   {
+    "nome": "Bastone ferrato",
+    "icona": "modules/dnd-players-handbook/assets/icons/items/quarterstaff.webp",
+    "colpire": null,
+    "danno": "1d6 contundente",
+    "gittata": null,
+    "testo": ""
+   },
+   {
+    "nome": "Falcetto",
+    "icona": "modules/dnd-players-handbook/assets/icons/items/sickle.webp",
+    "colpire": null,
+    "danno": "1d4 tagliente",
+    "gittata": null,
+    "testo": ""
+   },
+   {
+    "nome": "Bastone di legno",
+    "icona": "icons/weapons/staves/staff-nature-spiral.webp",
+    "colpire": null,
+    "danno": "1d6 contundente",
+    "gittata": null,
+    "testo": "Un focus druidico assume una delle forme indicate nella tabella Focus druidici ed è intagliato, legato con del nastro o dipinto per incanalare la magia primordiale. Un oggetto del genere è utilizzabile come focus da incantatore da un druido o un ranger.\nQuesto oggetto funziona anche da bastone ferrato\n**Nota Foundry**\nQuesto oggetto è stato configurato con le proprietà aggiuntive di un bastone ferrato."
+   }
+  ],
+  "incantesimi": {
+   "cd": 14,
+   "attacco": 6,
+   "slot": [
+    {
+     "livello": 1,
+     "valore": 3,
+     "max": 4
+    },
+    {
+     "livello": 2,
+     "valore": 0,
+     "max": 3
+    },
+    {
+     "livello": 3,
+     "valore": 0,
+     "max": 2
+    }
+   ],
+   "patto": null,
+   "elenco": [
+    {
+     "nome": "Salvare i morenti",
+     "icona": "icons/magic/death/hand-undead-skeleton-fire-pink.webp",
+     "livello": 0,
+     "scuola": "Necromanzia",
+     "tempo": "Azione",
+     "gittata": null,
+     "componenti": "V, S",
+     "concentrazione": false,
+     "rituale": false,
+     "preparato": true,
+     "testo": "L'incantatore sceglie una creatura entro gittata con 0 punti ferita ma ancora in vita, rendendola stabile.\n**Trucchetto potenziato.** La gittata raddoppia quando l'incantatore raggiunge il 5º livello (9 metri), l'11º livello (18 metri) e il 17º livello (36 metri)."
+    },
+    {
+     "nome": "Guida",
+     "icona": "icons/sundries/lights/candle-lit-angelic.webp",
+     "livello": 0,
+     "scuola": "Divinazione",
+     "tempo": "Azione",
+     "gittata": "Contatto",
+     "componenti": "V, S",
+     "concentrazione": true,
+     "rituale": false,
+     "preparato": true,
+     "testo": "L’incantatore tocca una creatura consenziente e sceglie un’abilità. Fino al termine dell’incantesimo, la creatura aggiunge 1d4 a qualsiasi prova di caratteristica effettuata utilizzando l’abilità scelta."
+    },
+    {
+     "nome": "Illusione minore",
+     "icona": "icons/sundries/gaming/playing-cards.webp",
+     "livello": 0,
+     "scuola": "Illusione",
+     "tempo": "Azione",
+     "gittata": "9 m",
+     "componenti": "S, M",
+     "concentrazione": false,
+     "rituale": false,
+     "preparato": true,
+     "testo": "L’incantatore crea un suono o l’immagine di un oggetto entro gittata che permane per la durata dell’incantesimo. Di seguito sono descritti gli effetti di ciascuna opzione. L’illusione termina se l’incantatore lancia nuovamente questo incantesimo.\nSe una creatura utilizza l’azione di Studio per esaminare il suono o l’immagine, può determinare che si tratta di un’illusione superando una prova di Intelligenza (Indagare) contro la CD dell’incantesimo. Se una creatura riconosce l’illusione per ciò che è, essa appare attenuata ai suoi occhi.\n**Suono.** Se l’incantatore crea un suono, la sua intensità può variare da un sussurro a un urlo. Può trattarsi della voce dell’incantatore o di un’altra persona, del ruggito di un leone, di un rullo di tamburi o di qualsiasi altro suono scelto. Il suono può continuare ininterrottamente per tutta la durata dell’incantesimo, oppure l’incantatore può produrre suoni distinti in momenti diversi.\n**Immagine.** Se l’incantatore crea l’immagine di un oggetto—come una sedia, impronte nel fango o un piccolo scrigno—esso non può essere più grande di un cubo con spigolo di 1,5 metri. L’immagine non può produrre suoni, luce, odori o altri effetti sensoriali. Un’interazione fisica rivela l’illusione, poiché gli oggetti possono attraversarla."
+    },
+    {
+     "nome": "Luce splendente",
+     "icona": "icons/magic/light/orb-hand-green.webp",
+     "livello": 0,
+     "scuola": "Invocazione",
+     "tempo": "Azione",
+     "gittata": "18 m",
+     "componenti": "V, S",
+     "concentrazione": false,
+     "rituale": false,
+     "preparato": true,
+     "testo": "L'incantatore lancia un globo di luce contro una creatura o un oggetto entro gittata, effettuando un attacco a distanza con incantesimo contro il bersaglio. Se l'attacco colpisce, il bersaglio subisce 1d8 danni radiosi e, fino al termine del turno successivo dell'incantatore, emette luce fioca in un raggio di 3 metri e non può beneficiare della condizione Invisible.\n**Trucchetto potenziato.** I danni aumentano di 1d8 quando l'incantatore raggiunge il 5º livello (2d8), l'11º livello (3d8) e il 17º livello (4d8)."
+    },
+    {
+     "nome": "Artificio druidico",
+     "icona": "icons/magic/nature/plant-seed-hands-glow-yellow.webp",
+     "livello": 0,
+     "scuola": "Trasmutazione",
+     "tempo": "Azione",
+     "gittata": "9 m",
+     "componenti": "V, S",
+     "concentrazione": false,
+     "rituale": false,
+     "preparato": true,
+     "testo": "Sussurrando agli spiriti della natura, l’incantatore crea uno degli effetti seguenti entro gittata.\n**Sensore atmosferico.** L’incantatore crea un effetto sensoriale Minuscolo e innocuo che predice il tempo atmosferico nel luogo in cui si trova per le successive 24 ore. L’effetto può manifestarsi come una sfera dorata per cieli sereni, una nuvola per la pioggia, fiocchi di neve per le nevicate e così via. Questo effetto permane per 1 round.\n**Fioritura.** L’incantatore fa istantaneamente sbocciare un fiore, aprire un baccello o schiudere un germoglio.\n**Effetto sensoriale.** L’incantatore crea un effetto sensoriale innocuo, come foglie che cadono, fate spettrali danzanti, una brezza leggera, il verso di un animale o il debole odore di una puzzola. L’effetto deve poter essere contenuto in un cubo con spigolo di 1,5 metri.\n**Trucchetto col fuoco.** L’incantatore accende o spegne una candela, una torcia o un fuoco da campo."
+    },
+    {
+     "nome": "Parlare con gli animali",
+     "icona": "icons/creatures/mammals/dog-husky-white-blue.webp",
+     "livello": 1,
+     "scuola": "Divinazione",
+     "tempo": "Azione",
+     "gittata": "Incantatore",
+     "componenti": "V, S",
+     "concentrazione": false,
+     "rituale": true,
+     "preparato": true,
+     "testo": "Per la durata dell'incantesimo, l'incantatore comprende le bestie e può comunicare verbalmente con loro usando una qualunque abilità dell'azione di Influenza.\nNella maggior parte dei casi hanno ben poco da dire su temi che esulano dalla sopravvivenza o dallo spirito di squadra, ma almeno possono fornire informazioni su luoghi e mostri nelle vicinanze, oltre a tutto ciò che hanno notato nel corso dell'ultima giornata."
+    },
+    {
+     "nome": "Intralciare",
+     "icona": "icons/magic/nature/root-vine-entangle-foot-green.webp",
+     "livello": 1,
+     "scuola": "Evocazione",
+     "tempo": "Azione",
+     "gittata": "27 m",
+     "componenti": "V, S",
+     "concentrazione": true,
+     "rituale": false,
+     "preparato": true,
+     "testo": "Dei vegetali afferranti spuntano dal terreno in un quadrato di 6 metri per lato in un punto situato entro gittata. Per la durata dell'incantesimo, i vegetali trasformano quell'area in un difficultterrain. I vegetali scompaiono al termine dell'incantesimo.\nQuando viene lanciato l'incantesimo, ogni creatura diversa dall'incantatore all'interno dell'area deve superare un tiro salvezza su Forza, altrimenti ha la condizione restrained fino al termine dell'incantesimo. Le creature trattenute possono usare un'azione per effettuare una prova di Forza (Atletica) contro la CD del tiro salvezza sull'incantesimo. In caso di successo, si liberano dai vegetali afferranti e non sono più trattenute."
+    },
+    {
+     "nome": "Parlare con gli animali",
+     "icona": "icons/creatures/mammals/dog-husky-white-blue.webp",
+     "livello": 1,
+     "scuola": "Divinazione",
+     "tempo": "Azione",
+     "gittata": "Incantatore",
+     "componenti": "V, S",
+     "concentrazione": false,
+     "rituale": true,
+     "preparato": true,
+     "testo": "Per la durata dell'incantesimo, l'incantatore comprende le bestie e può comunicare verbalmente con loro usando una qualunque abilità dell'azione di Influenza.\nNella maggior parte dei casi hanno ben poco da dire su temi che esulano dalla sopravvivenza o dallo spirito di squadra, ma almeno possono fornire informazioni su luoghi e mostri nelle vicinanze, oltre a tutto ciò che hanno notato nel corso dell'ultima giornata."
+    },
+    {
+     "nome": "Parola guaritrice",
+     "icona": "icons/magic/life/cross-beam-green.webp",
+     "livello": 1,
+     "scuola": "Abiurazione",
+     "tempo": "Azione bonus",
+     "gittata": "18 m",
+     "componenti": "V",
+     "concentrazione": false,
+     "rituale": false,
+     "preparato": true,
+     "testo": "Una creatura scelta dall'incantatore entro gittata e che egli è in grado di vedere recupera un ammontare di punti ferita pari a 2d4 più il modificatore di caratteristica da incantatore dell'incantatore.\n**Utilizzo di uno slot incantesimo di livello superiore.** La guarigione aumenta di 2d4 per ogni slot di livello superiore al 1º."
+    },
+    {
+     "nome": "Coltello di ghiaccio",
+     "icona": "icons/magic/water/projectile-ice-shard.webp",
+     "livello": 1,
+     "scuola": "Evocazione",
+     "tempo": "Azione",
+     "gittata": "18 m",
+     "componenti": "S, M",
+     "concentrazione": false,
+     "rituale": false,
+     "preparato": true,
+     "testo": "L’incantatore crea un frammento di ghiaccio e lo scaglia contro una creatura entro gittata, effettuando un attacco a distanza con incantesimo contro il bersaglio. Se il colpo va a segno, il bersaglio subisce 1d10 danni perforanti. Che colpisca o manchi il bersaglio, il frammento esplode. Il bersaglio e ogni creatura entro 1,5 metri dal punto in cui il ghiaccio è esploso devono effettuare un tiro salvezza su Destrezza; in caso di fallimento subiscono 2d6 danni da freddo.\n**Utilizzo di uno slot incantesimo di livello superiore.** I danni da freddo aumentano di 1d6 per ogni slot di livello superiore al 1º."
+    },
+    {
+     "nome": "Protezione dal Bene e dal Male",
+     "icona": "icons/magic/symbols/fleur-de-lis-yellow.webp",
+     "livello": 1,
+     "scuola": "Abiurazione",
+     "tempo": "Azione",
+     "gittata": "Contatto",
+     "componenti": "V, S, M",
+     "concentrazione": true,
+     "rituale": false,
+     "preparato": true,
+     "testo": "Fino al termine dell'incantesimo, una creatura consenziente toccata dall'incantatore è protetta da certi tipi di creature: aberrazioni, celestiali, elementali, folletti, immondi o non morti. La protezione garantisce diversi vantaggi. Le creature di tali tipi subiscono svantaggio ai tiri per colpire indirizzati contro il bersaglio; inoltre, il bersaglio non può essere posseduto né può ottenere le condizioni Charmed o Frightened da esse. Se il bersaglio è già affascinato, spaventato o posseduto da una tale creatura, dispone di vantaggio a qualsiasi nuovo tiro salvezza contro il relativo effetto."
+    },
+    {
+     "nome": "Cura ferite",
+     "icona": "icons/magic/nature/leaf-drip-light-green.webp",
+     "livello": 1,
+     "scuola": "Abiurazione",
+     "tempo": "Azione",
+     "gittata": "Contatto",
+     "componenti": "V, S",
+     "concentrazione": false,
+     "rituale": false,
+     "preparato": true,
+     "testo": "Una creatura toccata dall’incantatore recupera un numero di punti ferita pari a 2d8 più il modificatore di caratteristica da incantatore.\n**Utilizzo di uno slot incantesimo di livello superiore.** La guarigione aumenta di 2d8 per ogni slot di livello superiore al 1º."
+    },
+    {
+     "nome": "Crescita di spine",
+     "icona": "icons/creatures/abilities/stinger-spine-horn-blood.webp",
+     "livello": 2,
+     "scuola": "Trasmutazione",
+     "tempo": "Azione",
+     "gittata": "45 m",
+     "componenti": "V, S, M",
+     "concentrazione": true,
+     "rituale": false,
+     "preparato": true,
+     "testo": "Spine e spuntoni nascono dal terreno in una sfera dal raggio di 6 metri, centrata su un punto entro gittata. Per la durata dell’incantesimo, l’area diventa terreno difficile. Quando una creatura entra nell’area o si muove al suo interno, subisce 2d4 danni perforanti ogni 1,5 metri di movimento.\nLa trasformazione del terreno è mimetizzata in modo da sembrare naturale. Qualsiasi creatura che non stesse osservando l’area al momento del lancio dell’incantesimo deve effettuare un’azione di Ricerca e superare una prova di Saggezza (Percezione) o Saggezza (Sopravvivenza) contro la CD del tiro salvezza dell’incantesimo per riconoscere la pericolosità del terreno prima di entrarvi."
+    },
+    {
+     "nome": "Bagliore lunare",
+     "icona": "icons/magic/light/beam-rays-yellow-blue-large.webp",
+     "livello": 2,
+     "scuola": "Invocazione",
+     "tempo": "Azione",
+     "gittata": "36 m",
+     "componenti": "V, S, M",
+     "concentrazione": true,
+     "rituale": false,
+     "preparato": true,
+     "testo": "Un bagliore argentato di luce pallida forma un cilindro dal raggio di 1,5 metri e dall’altezza di 12 metri, centrato su un punto entro gittata. Fino al termine dell’incantesimo, il cilindro è pervaso da luce fioca e l’incantatore può usare un’azione di Magia nei turni successivi per spostarlo fino a 18 metri.\nQuando il cilindro appare, ogni creatura al suo interno effettua un tiro salvezza su Costituzione. In caso di fallimento, la creatura subisce 2d10 danni radiosi e, se si trova in forma mutata (ad esempio a causa dell’incantesimo metamorfosi), torna alla sua forma naturale e non può trasformarsi finché non esce dal cilindro. In caso di successo, subisce soltanto metà dei danni. Una creatura effettua questo tiro salvezza anche quando l’area dell’incantesimo si muove nel suo spazio, quando entra nell’area o quando vi termina il turno. Una creatura effettua questo tiro salvezza solo una volta per turno.\n**Utilizzo di uno slot incantesimo di livello superiore.** I danni aumentano di 1d10 per ogni slot di livello superiore al 2º."
+    },
+    {
+     "nome": "Caratteristica potenziata",
+     "icona": "icons/skills/social/intimidation-impressing.webp",
+     "livello": 2,
+     "scuola": "Trasmutazione",
+     "tempo": "Azione",
+     "gittata": "Contatto",
+     "componenti": "V, S, M",
+     "concentrazione": true,
+     "rituale": false,
+     "preparato": true,
+     "testo": "L’incantatore tocca una creatura e sceglie Forza, Destrezza, Intelligenza, Saggezza o Carisma. Per la durata dell’incantesimo, il bersaglio ha vantaggio sulle prove di caratteristica effettuate utilizzando la caratteristica scelta.\n**Utilizzo di uno slot incantesimo di livello superiore.** L’incantatore può scegliere come bersaglio una creatura aggiuntiva per ogni slot di livello superiore al 2º. Può scegliere una caratteristica diversa per ciascun bersaglio."
+    },
+    {
+     "nome": "Passare senza tracce",
+     "icona": "icons/creatures/mammals/humanoid-cat-skulking-teal.webp",
+     "livello": 2,
+     "scuola": "Abiurazione",
+     "tempo": "Azione",
+     "gittata": "Incantatore",
+     "componenti": "V, S, M",
+     "concentrazione": true,
+     "rituale": false,
+     "preparato": true,
+     "testo": "L'incantatore irradia un'aura occultante in un'emanazione di 9 metri per la durata dell'incantesimo. Finché si trovano nell'aura, l'incantatore e ogni creatura a sua scelta ricevono un bonus di +10 alle prove Destrezza (Furtività) e non lasciano tracce."
+    },
+    {
+     "nome": "Aura di vitalità",
+     "icona": "icons/magic/life/cross-yellow-green.webp",
+     "livello": 3,
+     "scuola": "Abiurazione",
+     "tempo": "Azione",
+     "gittata": "Incantatore",
+     "componenti": "V",
+     "concentrazione": true,
+     "rituale": false,
+     "preparato": true,
+     "testo": "L'incantatore irradia un'aura in un'emanazione di 9 metri da sé che permane per la durata dell'incantesimo. Quando crea l'aura e all'inizio di ogni suo turno finché l'aura permane, l'incantatore può ripristinare 2d6 punti ferita a una creatura al suo interno."
+    },
+    {
+     "nome": "Evoca animali",
+     "icona": "icons/creatures/abilities/wolf-heads-swirl-purple.webp",
+     "livello": 3,
+     "scuola": "Evocazione",
+     "tempo": "Azione",
+     "gittata": "18 m",
+     "componenti": "V, S",
+     "concentrazione": true,
+     "rituale": false,
+     "preparato": true,
+     "testo": "L’incantatore evoca degli spiriti della natura che appaiono come un branco di taglia Grande composto da animali spettrali e intangibili in uno spazio libero entro gittata che l’incantatore è in grado di vedere. Il branco permane per la durata dell’incantesimo e l’incantatore può scegliere la forma animale assunta dagli spiriti, per esempio lupi, serpenti o uccelli.\nMentre si trova entro 1,5 metri dal branco, l’incantatore dispone di vantaggio ai tiri salvezza su Forza e, quando si muove nel proprio turno, può spostare anche il branco fino a 9 metri in uno spazio libero che è in grado di vedere.\nOgni volta che il branco si muove entro 3 metri da una creatura che l’incantatore è in grado di vedere, e ogni volta che una creatura che l’incantatore è in grado di vedere entra in uno spazio entro 3 metri dal branco o vi termina il suo turno, l’incantatore può costringerla a effettuare un tiro salvezza su Destrezza. In caso di fallimento, la creatura subisce 3d10 danni taglienti. Una creatura effettua questo tiro salvezza solo una volta per turno.\n**Utilizzo di uno slot incantesimo di livello superiore.** I danni aumentano di 1d10 per ogni slot di livello superiore al 3º."
+    },
+    {
+     "nome": "Rinascita",
+     "icona": "icons/magic/holy/chalice-glowing-gold-water.webp",
+     "livello": 3,
+     "scuola": "Necromanzia",
+     "tempo": "Azione",
+     "gittata": "Contatto",
+     "componenti": "V, S, M",
+     "concentrazione": false,
+     "rituale": false,
+     "preparato": true,
+     "testo": "L'incantatore tocca una creatura morta nell'ultimo minuto, che ritorna in vita con 1 punto ferita. Questo incantesimo non può riportare in vita una creatura morta di vecchiaia e non ripristina eventuali parti del corpo mancanti."
+    }
+   ]
+  },
+  "lingue": [
+   "common",
+   "gnomish",
+   "giant",
+   "druidic"
+  ],
+  "strumenti": [
+   "Borsa da erborista"
+  ]
+ }
+}
