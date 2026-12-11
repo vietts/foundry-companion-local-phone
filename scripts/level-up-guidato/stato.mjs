@@ -36,3 +36,14 @@ export function fotoDelClone(app) {
   app.clone.reset?.();
   return fotografa(app.clone);
 }
+
+/** Il livello del personaggio dopo il level up (uno alla volta): il totale, non quello della classe. */
+export const livelloNuovo = actor => (actor.system?.details?.level ?? 0) + 1;
+
+/**
+ * L'attore del wizard guidato, solo se e' la finestra attiva: la lista delle scelte si apre da li'.
+ * Cosi' un GM che sceglie qualcosa per un altro attore, nello stesso momento, ha la finestra normale di dnd5e.
+ */
+export function attoreGuidaAttiva(aperti, finestraAttiva) {
+  return finestraAttiva && aperti.has(finestraAttiva) ? finestraAttiva.actor ?? null : null;
+}

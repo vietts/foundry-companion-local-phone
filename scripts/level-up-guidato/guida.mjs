@@ -9,9 +9,9 @@
  * Uguale su computer e telefono (sul telefono a tutto schermo). Progetto: docs/superpowers/specs/2026-12-11-level-up-guidato-design.md
  */
 import { haSchedaTavolo, vesti } from "../scheda-tavolo/tema.mjs";
-import { barra, deveSaltare, riassumiPasso } from "./passi.mjs";
+import { barra, deveSaltare, passiVisibili, riassumiPasso } from "./passi.mjs";
 import { confronta } from "./confronto.mjs";
-import { dopoRender, fotoDelClone, fotografa, statoNuovo } from "./stato.mjs";
+import { attoreGuidaAttiva, dopoRender, fotoDelClone, fotografa, livelloNuovo, statoNuovo } from "./stato.mjs";
 
 const t = k => game.i18n.localize(k);
 const f = (k, d) => game.i18n.format(k, d);
@@ -24,10 +24,7 @@ export const usaGuidato = actor => actor?.type === "character" && haSchedaTavolo
 const aperti = new Set();
 
 /** L'attore del level up guidato aperto, o null. */
-export function guidaAttiva() {
-  for (const m of aperti) return m.actor ?? null;
-  return null;
-}
+export const guidaAttiva = () => attoreGuidaAttiva(aperti, ui.activeWindow);
 
 /** Stato della guida per ogni wizard: apertura ancora su, passi gia' saltati, riepilogo confermato. */
 const stati = new WeakMap();
@@ -88,14 +85,14 @@ function mostraApertura(app, el, contenuto, riass, livello, st) {
   div.querySelector('[data-fs-lu="comincia"]').addEventListener("click", () => {
     st.apertura = false;
     togli(div);
-    passoCorrente(app, el);
+    cornice(app, el);
   });
 }
 
 function mostraRiepilogo(app, el, st) {
   const contenuto = el.querySelector(".window-content");
   const { righe, nuovi } = confronta(fotografa(app.actor), fotoDelClone(app));
-  const livello = app.clone.system.details?.level;
+  const livello = livelloNuovo(app.actor);
   const div = sovrapponi(contenuto, "fs-lu-riepilogo", `
     <h2>${esc(t("FCP.LU.Riepilogo"))}</h2>
     <dl>${righe.map(r => `<dt>${esc(r.etichetta)}</dt><dd>${esc(r.prima)} <span>→</span> <b>${esc(r.dopo)}</b></dd>`).join("")}</dl>
@@ -116,12 +113,12 @@ function mostraRiepilogo(app, el, st) {
 function passoCorrente(app, el) {
   const st = statoDi(app);
   if (st.apertura) return;
-  const passi = app.steps.filter(s => s.flow?.advancement);
+  const passi = passiVisibili(app.steps);
   const i = passi.indexOf(app.step);
   if (i < 0) return;
   const r = riassumiPasso(grezzo(passi[i], app.actor));
-  if (!deveSaltare(r, i, st.saltati)) return;
-  st.saltati.add(i);
+  if (!deveSaltare(r, app.step, st.saltati)) return;
+  st.saltati.add(app.step);
   setTimeout(() => bottoneAvanti(el)?.click(), 0);
 }
 
@@ -130,11 +127,11 @@ function cornice(app, el) {
   dopoRender(st);
   const contenuto = el.querySelector(".window-content");
   if (!contenuto) return;
-  const passi = app.steps.filter(s => s.flow?.advancement);
+  const passi = passiVisibili(app.steps);
   const riass = passi.map(s => riassumiPasso(grezzo(s, app.actor)));
   const corrente = passi.indexOf(app.step);
   const indice = corrente < 0 ? passi.length : corrente;
-  const livello = passi[0]?.flow?.level ?? (app.actor.system.details?.level ?? 0) + 1;
+  const livello = livelloNuovo(app.actor);
   const doc = el.ownerDocument;
 
   const titolo = el.querySelector(".window-title");
@@ -143,7 +140,7 @@ function cornice(app, el) {
   contenuto.querySelector(".fs-lu-barra")?.remove();
   const nav = doc.createElement("nav");
   nav.className = "fs-lu-barra";
-  nav.innerHTML = barra(riass, indice).map(b => `<span class="fs-lu-tappa ${b.stato}">${esc(b.etichetta)}</span>`).join("");
+  nav.innerHTML = barra(riass, indice, { apertura: st.apertura }).map(b => `<span class="fs-lu-tappa ${b.stato}">${esc(b.etichetta)}</span>`).join("");
   contenuto.prepend(nav);
 
   const r = riass[indice];

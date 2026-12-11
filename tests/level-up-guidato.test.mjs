@@ -89,3 +89,42 @@ test("riepilogo: dopo un render la conferma va richiesta di nuovo", async () => 
   dopoRender(st);
   assert.equal(st.confermato, false);
 });
+
+test("difetto 1: la barra conta solo i passi che dnd5e mostra", async () => {
+  const { passiVisibili } = await import("../scripts/level-up-guidato/passi.mjs");
+  const hp = { flow: { advancement: { type: "HitPoints" } } };
+  const ripristino = { automatic: true, flow: { advancement: { type: "ItemGrant" } } };
+  const fine = { automatic: true };
+  assert.deepEqual(passiVisibili([hp, ripristino, fine]), [hp]);
+});
+
+test("difetto 2: i passi saltati si riconoscono dal passo, non dalla posizione", async () => {
+  const { riassumiPasso, deveSaltare } = await import("../scripts/level-up-guidato/passi.mjs");
+  const r = riassumiPasso({ type: "ScaleValue", title: "Rages", level: 5, ora: "3", dopo: "3" });
+  const a = {}, b = {};
+  const saltati = new Set([a]);
+  assert.equal(deveSaltare(r, a, saltati), false);
+  assert.equal(deveSaltare(r, b, saltati), true);
+});
+
+test("difetto 3: il livello è quello del personaggio, anche multiclasse", async () => {
+  const { livelloNuovo } = await import("../scripts/level-up-guidato/stato.mjs");
+  assert.equal(livelloNuovo({ system: { details: { level: 6 } } }), 7);
+  assert.equal(livelloNuovo({ system: {} }), 1);
+});
+
+test("difetto 4: la lista si veste solo se il wizard guidato è la finestra attiva", async () => {
+  const { attoreGuidaAttiva } = await import("../scripts/level-up-guidato/stato.mjs");
+  const niffer = { name: "Niffer" };
+  const wizard = { actor: niffer }, schedaAltra = { actor: { name: "Orco" } };
+  assert.equal(attoreGuidaAttiva(new Set([wizard]), wizard), niffer);
+  assert.equal(attoreGuidaAttiva(new Set([wizard]), schedaAltra), null);
+  assert.equal(attoreGuidaAttiva(new Set(), wizard), null);
+});
+
+test("difetto 5: con l'apertura su, «Cosa ottieni» è il passo di adesso", async () => {
+  const { riassumiPasso, barra } = await import("../scripts/level-up-guidato/passi.mjs");
+  const r = [riassumiPasso({ type: "HitPoints", title: "Punti Ferita", level: 5, pfMedia: 7 })];
+  assert.deepEqual(barra(r, 0, { apertura: true }).map(b => b.stato), ["ora", "dopo", "dopo"]);
+  assert.deepEqual(barra(r, 0).map(b => b.stato), ["fatto", "ora", "dopo"]);
+});

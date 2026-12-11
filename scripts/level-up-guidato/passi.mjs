@@ -20,8 +20,12 @@ export function riassumiPasso(p) {
   }
 }
 
+/** I passi del wizard che dnd5e mostra: con un avanzamento e non automatici (come il suo conteggio). */
+export const passiVisibili = steps => steps.filter(s => s.flow?.advancement && !s.automatic);
+
 /** La barra: «Cosa ottieni», una voce per ogni passo che e' una pagina, «Fine». */
-export function barra(riassunti, indiceCorrente) {
+export function barra(riassunti, indiceCorrente, { apertura = false } = {}) {
+  if (apertura) return [{ etichetta: "Cosa ottieni", stato: "ora" }, ...riassunti.filter(r => r.pagina).map(r => ({ etichetta: r.titolo, stato: "dopo" })), { etichetta: "Fine", stato: "dopo" }];
   const voci = [{ etichetta: "Cosa ottieni", stato: "fatto" }];
   riassunti.forEach((r, i) => {
     if (!r.pagina) return;
@@ -31,5 +35,8 @@ export function barra(riassunti, indiceCorrente) {
   return voci;
 }
 
-/** Un passo senza pagina si fa avanzare da solo, ma una volta sola: se torna (errore di dnd5e) si mostra. */
-export const deveSaltare = (r, indice, giaSaltati) => !r.pagina && !giaSaltati.has(indice);
+/**
+ * Un passo senza pagina si fa avanzare da solo, ma una volta sola: se torna (errore di dnd5e) si mostra.
+ * La chiave e' il passo stesso: dopo «Indietro» dnd5e puo' togliere e rimettere passi e le posizioni cambiano.
+ */
+export const deveSaltare = (r, passo, giaSaltati) => !r.pagina && !giaSaltati.has(passo);
