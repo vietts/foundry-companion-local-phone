@@ -1,0 +1,175 @@
+/*
+ * Il level up guidato (level-up-guidato/guida.mjs): la cornice sopra il wizard di dnd5e, nel vestito della scheda.
+ * Colori e font da tema-tavolo.css (--ft-*). Tutto sotto .application.fs-tema (test di perimetro).
+ */
+
+.application.fs-tema.fs-lu {
+  min-width: 520px;
+}
+.application.fs-tema.fs-lu .window-subtitle {
+  display: none;
+}
+.application.fs-tema.fs-lu > .window-content {
+  position: relative;
+  gap: 12px;
+}
+
+/* La barra dei passi: pillole come i bottoni della scheda; il passo di adesso pieno. */
+.application.fs-tema.fs-lu .fs-lu-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ft-filo);
+}
+.application.fs-tema.fs-lu .fs-lu-tappa {
+  padding: 3px 12px;
+  border: 1px solid var(--ft-filo);
+  border-radius: 999px;
+  font: 400 15px/1.2 var(--ft-etichette);
+  color: var(--ft-testo-3);
+}
+.application.fs-tema.fs-lu .fs-lu-tappa.fatto {
+  border-color: var(--ft-filo-forte);
+  color: var(--ft-testo-2);
+}
+.application.fs-tema.fs-lu .fs-lu-tappa.fatto::before {
+  content: "✓ ";
+}
+.application.fs-tema.fs-lu .fs-lu-tappa.ora {
+  border-color: var(--ft-testo);
+  background: var(--ft-testo);
+  color: var(--ft-notte);
+}
+
+/* La riga che dice cosa fare. */
+.application.fs-tema.fs-lu .fs-lu-guida {
+  margin: 4px 0 8px;
+  font: italic 400 17px/1.35 var(--ft-titoli);
+  color: var(--ft-testo-2);
+}
+
+/* Apertura e riepilogo: coprono il passo sotto finche' non si sceglie. */
+.application.fs-tema.fs-lu .fs-lu-sopra {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 24px;
+  overflow-y: auto;
+  background: var(--ft-velo), var(--ft-notte) var(--sfondo, none) center 30% / cover no-repeat;
+}
+.application.fs-tema.fs-lu .fs-lu-sopra h2 {
+  margin: 0;
+  border: none;
+  font: 400 28px/1.15 var(--ft-titoli);
+  color: var(--ft-testo);
+}
+.application.fs-tema.fs-lu .fs-lu-sopra h3 {
+  margin: 6px 0 0;
+  border: none;
+  font: 400 17px/1.2 var(--ft-etichette);
+  color: var(--ft-testo-2);
+}
+.application.fs-tema.fs-lu .fs-lu-sopra ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.application.fs-tema.fs-lu .fs-lu-sopra li {
+  padding: 10px 14px;
+  border: 1px solid var(--ft-filo);
+  border-radius: 12px;
+  background: var(--ft-vetro);
+  font: 400 18px/1.3 var(--ft-titoli);
+  color: var(--ft-testo);
+}
+.application.fs-tema.fs-lu .fs-lu-sopra li.da-scegliere {
+  border-color: var(--ft-filo-forte);
+  background: var(--ft-vetro-2);
+}
+.application.fs-tema.fs-lu .fs-lu-sopra li em {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ft-testo);
+  font: 400 13px/1.3 var(--ft-etichette);
+  color: var(--ft-notte);
+}
+.application.fs-tema.fs-lu .fs-lu-sopra p {
+  margin: 0;
+  font: 400 18px/1.4 var(--ft-titoli);
+  color: var(--ft-testo);
+}
+.application.fs-tema.fs-lu .fs-lu-sopra dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ft-filo);
+  border-radius: 12px;
+  background: var(--ft-vetro);
+}
+.application.fs-tema.fs-lu .fs-lu-sopra dt {
+  font: 400 16px/1.3 var(--ft-etichette);
+  color: var(--ft-testo-2);
+}
+.application.fs-tema.fs-lu .fs-lu-sopra dd {
+  margin: 0;
+  font: 400 18px/1.3 var(--ft-titoli);
+  color: var(--ft-testo-2);
+}
+.application.fs-tema.fs-lu .fs-lu-sopra dd b {
+  font-weight: 400;
+  color: var(--ft-testo);
+}
+.application.fs-tema.fs-lu .fs-lu-bottoni {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+}
+.application.fs-tema.fs-lu .fs-lu-bottoni button {
+  min-height: 40px;
+  padding: 0 22px;
+  border: 1px solid var(--ft-filo-forte);
+  border-radius: 999px;
+  background: var(--ft-vetro-2);
+  font: 400 18px/1 var(--ft-etichette);
+  color: var(--ft-testo);
+  cursor: pointer;
+}
+.application.fs-tema.fs-lu .fs-lu-bottoni button.fs-lu-primario {
+  border-color: var(--ft-testo);
+  background: var(--ft-testo);
+  color: var(--ft-notte);
+}
+
+/* Sul telefono: a tutto schermo, sopra il companion, sotto la lista delle scelte (#fcp-picker, z 9000). */
+.application.fs-tema.fs-lu.fs-lu-telefono {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-width: 0;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+  z-index: 8000 !important;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.application.fs-tema.fs-lu.fs-lu-telefono > .window-content {
+  overflow-y: auto;
+}
+.application.fs-tema.fs-lu.fs-lu-telefono [data-application-part="manager"] nav button,
+.application.fs-tema.fs-lu.fs-lu-telefono .fs-lu-bottoni button {
+  min-height: 48px;
+}

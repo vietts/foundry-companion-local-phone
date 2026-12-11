@@ -372,5 +372,20 @@
   "FCP.Map.WelcomeTitle": "You are on the table map",
   "FCP.Map.WelcomeText": "Tap the arrows to move your token one square. Sheet and Actions are down below.",
   "FCP.Map.WelcomeOk": "OK",
-  "FCP.SchedaTavolo.Etichetta": "Table sheet"
+  "FCP.SchedaTavolo.Etichetta": "Table sheet",
+  "FCP.LU.Titolo": "{nome} · Level up to {n}",
+  "FCP.LU.Apertura": "At level {n} {nome} gets:",
+  "FCP.LU.DaScegliere": "to choose",
+  "FCP.LU.AllaFine": "At the end: spells",
+  "FCP.LU.Comincia": "Let's start",
+  "FCP.LU.Riepilogo": "Here is what changes",
+  "FCP.LU.Nuovo": "New",
+  "FCP.LU.Indietro": "Back",
+  "FCP.LU.Conferma": "Confirm: level up to {n}",
+  "FCP.LU.Guida.HitPoints": "Take the average or roll the die.",
+  "FCP.LU.Guida.ItemChoice": "Pick {n} from the list; the name opens the description.",
+  "FCP.LU.Guida.AbilityScoreImprovement": "Pick a feat or raise two scores.",
+  "FCP.LU.Guida.Subclass": "Pick your subclass.",
+  "FCP.LU.Guida.Trait": "Pick from the list.",
+  "FCP.LU.Guida.Altro": "Check and go on."
 }

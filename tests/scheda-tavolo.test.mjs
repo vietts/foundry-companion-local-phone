@@ -69,8 +69,8 @@ test("le copie del ponte e del portale sono allineate agli originali", { skip: !
   assert.deepEqual(sincronizza({ controlla: true }), [], "rifai `node tools/sincronizza-scheda.mjs`");
 });
 
-test("tema del wizard e degli incantesimi: ogni regola resta sotto fs-tema", () => {
-  const css = readFileSync(new URL("../styles/tema-tavolo.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+for (const foglio of ["tema-tavolo.css", "level-up-guidato.css"]) test(`${foglio}: ogni regola resta sotto fs-tema`, () => {
+  const css = readFileSync(new URL(`../styles/${foglio}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   // Le virgole dentro :is(...) non separano selettori.
   const dividi = t => { const out = [""]; let p = 0; for (const c of t) { if (c === "(") p++; if (c === ")") p--; if (c === "," && !p) out.push(""); else out[out.length - 1] += c; } return out; };
   const selettori = [...css.matchAll(/([^{}]+)\{/g)].flatMap(m => dividi(m[1])).map(s => s.trim()).filter(Boolean);

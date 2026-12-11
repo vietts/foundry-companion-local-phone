@@ -11,6 +11,8 @@ export function installAdvancementTheme() {
   installed = true;
   Hooks.on("renderAdvancementManager", (app, element) => {
     if (!document.body.classList.contains("fcp-active")) return;
+    // Il level up guidato (PG con la Scheda del tavolo) ha il vestito della scheda, non il tema chiaro.
+    if (app.fsGuidato) return;
     element.classList.remove("theme-dark");
     element.classList.add("themed", "theme-light", "fcp-advancement");
   });

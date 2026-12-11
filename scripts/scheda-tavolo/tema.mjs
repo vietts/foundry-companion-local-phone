@@ -8,7 +8,8 @@ import { sfondoPer } from "./regole.mjs";
 
 const FOGLI = [
   ["fcp-scheda-tavolo-stile", "styles/scheda-tavolo.css"],
-  ["fcp-tema-tavolo-stile", "styles/tema-tavolo.css"]
+  ["fcp-tema-tavolo-stile", "styles/tema-tavolo.css"],
+  ["fcp-level-up-guidato-stile", "styles/level-up-guidato.css"]
 ];
 
 /** I due fogli di stile, una volta per documento (le finestre staccate di v14 hanno il loro). */
@@ -29,17 +30,25 @@ export function sfondoUrl(actor) {
   return `url("${foundry.utils.getRoute(`modules/${MODULE_ID}/assets/sfondi-schede/${sfondoPer(actor.id)}.webp`)}")`;
 }
 
-/** Il PG si vede con la Scheda del tavolo? Si legge la classe registrata, senza costruire la scheda. */
-export function usaSchedaTavolo(actor) {
-  if (!actor || document.body.classList.contains("fcp-active")) return false;
+/** Il PG ha la Scheda del tavolo? Solo la classe registrata, senza costruire la scheda; vale anche sul telefono. */
+export function haSchedaTavolo(actor) {
+  if (!actor) return false;
   const id = actor.getFlag?.("core", "sheetClass")
     || game.settings.get("core", "sheetClasses")?.Actor?.[actor.type];
   return id === `${MODULE_ID}.SchedaTavoloDnd`;
 }
 
-/** Mette il vestito su un elemento (la finestra degli incantesimi, il wizard). */
-export function vesti(el, actor) {
-  if (!el || !usaSchedaTavolo(actor)) return false;
+/** Il PG si vede con la Scheda del tavolo su questo schermo? Sul telefono (companion aperto) no. */
+export function usaSchedaTavolo(actor) {
+  return !document.body.classList.contains("fcp-active") && haSchedaTavolo(actor);
+}
+
+/**
+ * Mette il vestito su un elemento (la finestra degli incantesimi, il wizard, i riposi).
+ * Con `ovunque` vale anche sul telefono (il level up guidato).
+ */
+export function vesti(el, actor, { ovunque = false } = {}) {
+  if (!el || !(ovunque ? haSchedaTavolo(actor) : usaSchedaTavolo(actor))) return false;
   assicuraStile(el.ownerDocument);
   el.classList.add("fs-tema");
   el.style.setProperty("--sfondo", sfondoUrl(actor));
@@ -53,7 +62,8 @@ export function installaTemaWizard() {
   if (installato) return;
   installato = true;
   Hooks.on("renderAdvancementManager", (app, element) => {
-    vesti(element, app.actor ?? app.clone?.parent ?? null);
+    // Il level up guidato si veste da se' (guida.mjs), anche sul telefono.
+    if (!app.fsGuidato) vesti(element, app.actor ?? app.clone?.parent ?? null);
   });
   // Le finestre di riposo di dnd5e (dai bottoni della scheda o dalla richiesta del GM).
   for (const nome of ["ShortRestDialog", "LongRestDialog"]) {

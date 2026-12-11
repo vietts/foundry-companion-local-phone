@@ -372,5 +372,20 @@
   "FCP.Map.WelcomeTitle": "Sei sulla mappa del tavolo",
   "FCP.Map.WelcomeText": "Tocca le frecce per muovere il tuo segnalino di una casella. Scheda e Azioni sono qui sotto.",
   "FCP.Map.WelcomeOk": "Ok",
-  "FCP.SchedaTavolo.Etichetta": "Scheda del tavolo"
+  "FCP.SchedaTavolo.Etichetta": "Scheda del tavolo",
+  "FCP.LU.Titolo": "{nome} · Sali al livello {n}",
+  "FCP.LU.Apertura": "Al livello {n} {nome} ottiene:",
+  "FCP.LU.DaScegliere": "da scegliere",
+  "FCP.LU.AllaFine": "Alla fine: gli incantesimi",
+  "FCP.LU.Comincia": "Cominciamo",
+  "FCP.LU.Riepilogo": "Ecco cosa cambia",
+  "FCP.LU.Nuovo": "Nuovo",
+  "FCP.LU.Indietro": "Indietro",
+  "FCP.LU.Conferma": "Conferma: sali al livello {n}",
+  "FCP.LU.Guida.HitPoints": "Prendi la media oppure tira il dado.",
+  "FCP.LU.Guida.ItemChoice": "Scegline {n} dall'elenco; il nome apre la descrizione.",
+  "FCP.LU.Guida.AbilityScoreImprovement": "Scegli un talento oppure aumenta due punteggi.",
+  "FCP.LU.Guida.Subclass": "Scegli la tua sottoclasse.",
+  "FCP.LU.Guida.Trait": "Scegli dalla lista.",
+  "FCP.LU.Guida.Altro": "Controlla e vai avanti."
 }

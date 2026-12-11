@@ -1,3 +1,5 @@
+import { usaGuidato } from "../level-up-guidato/guida.mjs";
+
 /**
  * Level up of a dnd5e class, shared by the phone (systems/dnd5e.mjs) and the table sheet (scheda-tavolo/).
  * Same path as the level selector on the desktop sheet: the system's advancement window walks through hit points,
@@ -9,7 +11,10 @@ export async function levelUpClass(actor, classId) {
   if (cls?.type !== "class") return false;
   if (!game.settings.get("dnd5e", "disableAdvancements")) {
     const manager = dnd5e.applications.advancement.AdvancementManager.forLevelChange(actor, classId, 1);
-    if (manager.steps.length) return manager.render({ force: true });
+    if (!manager.steps.length) return cls.update({ "system.levels": cls.system.levels + 1 });
+    // Per i PG con la Scheda del tavolo il wizard diventa il level up guidato (level-up-guidato/guida.mjs).
+    manager.fsGuidato = usaGuidato(actor);
+    return manager.render({ force: true });
   }
   return cls.update({ "system.levels": cls.system.levels + 1 });
 }
