@@ -20,6 +20,8 @@ import { vistaDnd } from "./portale/schede-dnd.mjs";
 import { h } from "./portale/schede-vista.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta } from "./monta.mjs";
 import { percorsoSlot, prossimoValoreSlot, sfondoPer } from "./regole.mjs";
+import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
+import { isCaster, openSpellStep } from "../app/spell-step.mjs";
 
 const ID_STILE = "fcp-scheda-tavolo-stile";
 
@@ -88,6 +90,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     this.#radice.replaceChildren(result);
     this.#applicaTab();
     this.#preparaSlot();
+    this.#preparaAzioni();
     this.#radice.scrollTop = alto;
   }
 
@@ -118,6 +121,8 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
       return this.#applicaTab();
     }
     if (this.#toccaSlot(t)) return;
+    const azione = t.closest("[data-fs-azione]");
+    if (azione) return this.#azione(azione);
     if (t.closest(".info-chiudi")) return chiudiInfo(this.#pannello);
     const conInfo = t.closest("button");
     if (conInfo && infoDi.has(conInfo)) return apriInfo(this.#pannello, infoDi.get(conInfo), conInfo);
@@ -152,6 +157,46 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
         c.setAttribute("aria-label", `Slot ${i + 1}`);
       });
     }
+  }
+
+  /**
+   * Per chi possiede il PG: «Sali al livello N» (il wizard di level up di dnd5e; alla fine il companion apre da solo
+   * gli incantesimi di classe) e «Scegli incantesimi» (la finestra degli incantesimi di classe, spell-step.mjs).
+   * Non stanno nel disegno del portale, che e' in sola lettura: si aggiungono qui, sopra.
+   */
+  #preparaAzioni() {
+    if (!this.actor.isOwner) return;
+    const doc = this.#radice.ownerDocument;
+    const bottone = (testo, azione, classe) => {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = "fs-bottone";
+      b.dataset.fsAzione = azione;
+      b.dataset.classe = classe;
+      b.textContent = testo;
+      return b;
+    };
+    const classi = classesToLevel(this.actor);
+    const piu = classi.length > 1;
+    const azioni = doc.createElement("div");
+    azioni.className = "fs-azioni";
+    for (const c of classi) {
+      azioni.append(bottone(piu ? game.i18n.format("FCP.D5.LevelUpClass", { cls: c.name, n: c.system.levels + 1 })
+        : game.i18n.format("FCP.D5.LevelUp", { n: c.system.levels + 1 }), "livello", c.id));
+    }
+    const incantatori = Object.values(this.actor.classes ?? {}).filter(isCaster);
+    const incTesta = this.#radice.querySelector(".sez--incantesimi .inc-testa");
+    for (const c of incantatori) {
+      const b = bottone(incantatori.length > 1 ? game.i18n.format("FCP.D5.AddSpellsClass", { cls: c.name }) : game.i18n.localize("FCP.D5.AddSpells"), "incantesimi", c.id);
+      (incTesta ?? azioni).append(b);
+    }
+    if (azioni.children.length) this.#radice.querySelector(".testata")?.append(azioni);
+  }
+
+  #azione(b) {
+    if (!this.actor.isOwner) return;
+    if (b.dataset.fsAzione === "livello") return levelUpClass(this.actor, b.dataset.classe);
+    if (b.dataset.fsAzione === "incantesimi") return openSpellStep(this.actor, b.dataset.classe);
   }
 
   /** Una casella di slot toccata: scrive sull'attore. True se il tocco era su una casella. */

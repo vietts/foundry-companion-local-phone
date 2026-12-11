@@ -248,5 +248,12 @@ button{font:inherit;color:inherit}
 [data-risorsa^="slot-"].fs-cliccabile .casella{cursor:pointer;transition:transform .1s}
 [data-risorsa^="slot-"].fs-cliccabile .casella:hover{transform:scale(1.25);border-color:var(--testo)}
 [data-risorsa^="slot-"].fs-cliccabile .casella:focus-visible{outline:2px solid var(--testo);outline-offset:2px}
+/* i bottoni che ci sono solo in Foundry: level up e incantesimi di classe */
+.fs-azioni{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.fs-bottone{padding:5px 14px;border-radius:999px;border:1px solid var(--filo-forte);background:var(--vetro-2);
+  font:400 15px/1.2 var(--etichette);color:var(--testo);text-shadow:none;transition:background .15s,color .15s}
+.fs-bottone:hover,.fs-bottone:focus-visible{background:var(--testo);color:var(--notte);outline:none}
+.inc-testa{align-items:center;flex-wrap:wrap}
+.inc-testa .fs-bottone{margin-left:auto;font-size:14px;padding:3px 12px}
 }
 .application.fs-scheda>.window-content{padding:0;overflow:hidden;background:#0e0d0b}
