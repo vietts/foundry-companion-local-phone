@@ -57,14 +57,24 @@ function grezzo(step, actor) {
 
 const bottoneAvanti = el => el.querySelector('[data-application-part="manager"] nav [data-action="next"], [data-application-part="manager"] nav [data-action="complete"]');
 
+/**
+ * Apertura e riepilogo prendono il posto del passo (il resto si nasconde col CSS, classe fs-lu-coperto):
+ * cosi' la finestra si misura su di loro e i bottoni restano visibili.
+ */
 function sovrapponi(contenuto, classe, html) {
   contenuto.querySelector(`.${classe}`)?.remove();
+  contenuto.closest(".application")?.classList.add("fs-lu-coperto");
   const doc = contenuto.ownerDocument;
   const div = doc.createElement("div");
   div.className = `fs-lu-sopra ${classe}`;
   div.innerHTML = html;
   contenuto.append(div);
   return div;
+}
+
+function togli(div) {
+  div.closest(".application")?.classList.remove("fs-lu-coperto");
+  div.remove();
 }
 
 function mostraApertura(app, el, contenuto, riass, livello, st) {
@@ -77,7 +87,7 @@ function mostraApertura(app, el, contenuto, riass, livello, st) {
     <div class="fs-lu-bottoni"><button type="button" class="fs-lu-primario" data-fs-lu="comincia">${esc(t("FCP.LU.Comincia"))}</button></div>`);
   div.querySelector('[data-fs-lu="comincia"]').addEventListener("click", () => {
     st.apertura = false;
-    div.remove();
+    togli(div);
     passoCorrente(app, el);
   });
 }
@@ -94,10 +104,10 @@ function mostraRiepilogo(app, el, st) {
       <button type="button" data-fs-lu="indietro">${esc(t("FCP.LU.Indietro"))}</button>
       <button type="button" class="fs-lu-primario" data-fs-lu="conferma">${esc(f("FCP.LU.Conferma", { n: livello }))}</button>
     </div>`);
-  div.querySelector('[data-fs-lu="indietro"]').addEventListener("click", () => div.remove());
+  div.querySelector('[data-fs-lu="indietro"]').addEventListener("click", () => togli(div));
   div.querySelector('[data-fs-lu="conferma"]').addEventListener("click", () => {
     st.confermato = true;
-    div.remove();
+    togli(div);
     el.querySelector('[data-application-part="manager"] nav [data-action="complete"]')?.click();
   });
 }
@@ -176,6 +186,12 @@ export function installaLevelUpGuidato() {
     element.classList.add("fs-lu");
     element.classList.toggle("fs-lu-telefono", element.ownerDocument.body.classList.contains("fcp-active"));
     element.classList.remove("theme-dark", "theme-light", "themed");
+    // Sul computer: finestra alta fissa e centrata, il passo scorre dentro e i bottoni restano in fondo.
+    if (!element.classList.contains("fs-lu-telefono") && !app.fsLuMisurata) {
+      app.fsLuMisurata = true;
+      const height = Math.min(window.innerHeight - 60, 820);
+      app.setPosition({ width: 600, height, top: Math.max(20, (window.innerHeight - height) / 2) });
+    }
     try {
       cornice(app, element);
     } catch (err) {
