@@ -67,6 +67,8 @@ Hooks.once("setup", () => {
 });
 
 Hooks.once("ready", async () => {
+  // La lista delle scelte serve anche sul computer, dentro il level up guidato; fuori da li' passa a dnd5e.
+  if (game.system.id === "dnd5e") installPicker();
   // Entries kept while no GM was connected; and when a GM arrives later.
   flushLogQueue();
   Hooks.on("userConnected", (user, connected) => { if (connected && user.isGM) setTimeout(flushLogQueue, 2000); });
