@@ -193,7 +193,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
       box.append(p);
     }
     // Subito sotto il titolo: e' la cosa da fare, la descrizione viene dopo.
-    const dopo = this.#pannello.querySelector(".info-righe, .info-sotto, .info-titolo");
+    const dopo = [".info-righe", ".info-sotto", ".info-titolo"].map(q => this.#pannello.querySelector(q)).find(Boolean);
     (dopo ?? this.#pannello.querySelector(".info-corpo"))?.[dopo ? "after" : "append"](box);
   }
 

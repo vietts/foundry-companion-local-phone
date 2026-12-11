@@ -396,10 +396,10 @@
   "FCP.PF.DaiTemp": "Dai come temporanei",
   "FCP.PF.ConTemp": "+{n} temporanei",
   "FCP.PF.TempGiaPiu": "Ha già {n} PF temporanei: non si sommano, restano {n}.",
-  "FCP.Equip.Equipaggia": "Equipaggia",
-  "FCP.Equip.Togli": "Togli",
-  "FCP.Equip.Sintonizza": "Sintonizza",
-  "FCP.Equip.TogliSintonia": "Togli la sintonia",
-  "FCP.Equip.Conto": "{usate} su {max} oggetti sintonizzati",
-  "FCP.Equip.Pieno": "{usate} su {max} oggetti sintonizzati: per questo devi toglierne uno"
+  "FCP.Ogg.Equipaggia": "Equipaggia",
+  "FCP.Ogg.Togli": "Togli",
+  "FCP.Ogg.Sintonizza": "Sintonizza",
+  "FCP.Ogg.TogliSintonia": "Togli la sintonia",
+  "FCP.Ogg.Conto": "{usate} su {max} oggetti sintonizzati",
+  "FCP.Ogg.Pieno": "{usate} su {max} oggetti sintonizzati: per questo devi toglierne uno"
 }

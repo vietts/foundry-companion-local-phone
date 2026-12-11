@@ -71,12 +71,12 @@ export function contoSintonia(actor) {
 export function testiFoundry() {
   const l = k => game.i18n.localize(k);
   return {
-    equipaggia: l("FCP.Equip.Equipaggia"),
-    togli: l("FCP.Equip.Togli"),
-    sintonizza: l("FCP.Equip.Sintonizza"),
-    "togli-sintonia": l("FCP.Equip.TogliSintonia"),
-    conto: d => game.i18n.format("FCP.Equip.Conto", d),
-    pieno: d => game.i18n.format("FCP.Equip.Pieno", d)
+    equipaggia: l("FCP.Ogg.Equipaggia"),
+    togli: l("FCP.Ogg.Togli"),
+    sintonizza: l("FCP.Ogg.Sintonizza"),
+    "togli-sintonia": l("FCP.Ogg.TogliSintonia"),
+    conto: d => game.i18n.format("FCP.Ogg.Conto", d),
+    pieno: d => game.i18n.format("FCP.Ogg.Pieno", d)
   };
 }
 

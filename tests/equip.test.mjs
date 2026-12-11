@@ -30,3 +30,11 @@ test("sintonia piena: il bottone c'è ma spento, e si dice perché", async () =>
   const gia = azioniOggetto({ equipaggiabile: true, equipaggiato: false, sintonia: "required", sintonizzato: true }, { usate: 3, max: 3 });
   assert.equal(gia.bottoni.find(b => b.azione === "togli-sintonia").spento, false);
 });
+
+test("traduzioni: nessuna chiave è l'inizio di un'altra (Foundry scarterebbe tutto il file)", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const f of ["it", "en"]) {
+    const ks = Object.keys(JSON.parse(readFileSync(new URL(`../lang/${f}.json`, import.meta.url), "utf8")));
+    assert.deepEqual(ks.filter(k => ks.some(o => o.startsWith(k + "."))), [], f);
+  }
+});
