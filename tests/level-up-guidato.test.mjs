@@ -27,3 +27,46 @@ test("confronto: solo PF, niente righe vuote", async () => {
   assert.deepEqual(r.righe.map(x => x.etichetta), ["Livello", "Punti ferita massimi"]);
   assert.deepEqual(r.nuovi, []);
 });
+
+test("riassunto: Niffer 4→5", async () => {
+  const { riassumiPasso } = await import("../scripts/level-up-guidato/passi.mjs");
+  const passi = [
+    { type: "HitPoints", title: "Punti Ferita", level: 5, pfMedia: 7 },
+    { type: "ItemChoice", title: "Eldritch Invocations", level: 5, scelte: 2 },
+    { type: "ScaleValue", title: "Eldritch Invocations Known", level: 5, ora: "3", dopo: "5" },
+    { type: "ItemGrant", title: "Archfey Spells", level: 5, oggetti: ["Intermittenza", "Crescita vegetale"] }
+  ].map(riassumiPasso);
+  assert.deepEqual(passi.map(p => p.pagina), [true, true, false, false]);
+  assert.equal(passi[0].voce, "+7 punti ferita (media)");
+  assert.equal(passi[1].voce, "2 da scegliere: Suppliche occulte");
+  assert.equal(passi[1].daScegliere, true);
+  assert.equal(passi[2].voce, "Suppliche conosciute: 3 → 5");
+  assert.equal(passi[3].voce, "Incantesimi del Signore Fatato: Intermittenza, Crescita vegetale");
+});
+
+test("riassunto: talento, sottoclasse, tipo sconosciuto, privilegi opzionali", async () => {
+  const { riassumiPasso } = await import("../scripts/level-up-guidato/passi.mjs");
+  const asi = riassumiPasso({ type: "AbilityScoreImprovement", title: "Ability Score Improvement", level: 8 });
+  assert.deepEqual([asi.pagina, asi.daScegliere, asi.voce], [true, true, "Talento o aumento dei punteggi"]);
+  assert.equal(riassumiPasso({ type: "Subclass", title: "Subclass", level: 3 }).voce, "La sottoclasse");
+  const strano = riassumiPasso({ type: "Size", title: "Taglia", level: 1 });
+  assert.deepEqual([strano.pagina, strano.voce], [true, "Taglia"]);
+  assert.equal(riassumiPasso({ type: "ItemGrant", title: "Class Features", level: 5, oggetti: ["X"], opzionale: true }).pagina, true);
+});
+
+test("barra: i passi senza pagina non compaiono, passi aggiunti a metà sì", async () => {
+  const { riassumiPasso, barra } = await import("../scripts/level-up-guidato/passi.mjs");
+  const r = [{ type: "HitPoints", title: "Punti Ferita", level: 5, pfMedia: 7 }, { type: "ScaleValue", title: "Sneak Attack", level: 5, ora: "2d6", dopo: "3d6" }].map(riassumiPasso);
+  assert.deepEqual(barra(r, 0).map(b => [b.etichetta, b.stato]), [["Cosa ottieni", "fatto"], ["Punti Ferita", "ora"], ["Fine", "dopo"]]);
+  const r2 = [...r, riassumiPasso({ type: "ItemChoice", title: "Fighting Style", level: 5, scelte: 1 })];
+  assert.equal(barra(r2, 2).at(-2).etichetta, "Stile di combattimento");
+  assert.deepEqual(barra(r2, 2).map(b => b.stato), ["fatto", "fatto", "ora", "dopo"]);
+});
+
+test("deveSaltare: una volta sola per passo", async () => {
+  const { riassumiPasso, deveSaltare } = await import("../scripts/level-up-guidato/passi.mjs");
+  const s = riassumiPasso({ type: "ScaleValue", title: "Aura Distance", level: 6, ora: "3", dopo: "3" });
+  assert.equal(deveSaltare(s, 2, new Set()), true);
+  assert.equal(deveSaltare(s, 2, new Set([2])), false);
+  assert.equal(deveSaltare(riassumiPasso({ type: "HitPoints", title: "Punti Ferita", level: 5, pfMedia: 5 }), 0, new Set()), false);
+});
