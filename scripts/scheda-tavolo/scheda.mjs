@@ -1,0 +1,345 @@
+/**
+ * La «scheda del tavolo» per i PG dnd5e: la stessa scheda della pagina Schede del portale, dentro una finestra di
+ * Foundry. I dati li costruisce il codice del modulo ponte (ponte/), il disegno e' quello del portale (portale/):
+ * entrambi copiati con tools/sincronizza-scheda.mjs. Si sceglie attore per attore (ingranaggio → Scheda), non e'
+ * mai la predefinita.
+ *
+ * Tutto in sola lettura tranne le caselle degli slot, che scrivono sull'attore come quelle di dnd5e.
+ *
+ * Trappole (vedi la ricerca dell'11/12/2026):
+ * - il nome della classe e' parte dell'id salvato in flags.core.sheetClass: non rinominarla;
+ * - tag "div", non "form": niente invio del modulo, e Foundry non disattiva i bottoni a chi non e' proprietario;
+ * - ogni modifica all'attore (anche da un altro client) ridisegna: scroll e scheda (tab) aperta si tengono a mano;
+ * - il CSS si carica dal JS, fuori dai livelli di Foundry come Carolingian UI, e nel documento della finestra.
+ */
+import { MODULE_ID } from "../constants.mjs";
+import { vistaDi } from "./ponte/vista.mjs";
+import { lettore } from "./ponte/comune.mjs";
+import { schedaDnd } from "./ponte/scheda-dnd5e.mjs";
+import { vistaDnd } from "./portale/schede-dnd.mjs";
+import { h } from "./portale/schede-vista.mjs";
+import { apriInfo, chiudiInfo, infoDi, monta, rifaiConservando } from "./monta.mjs";
+import { applicaPf, pannelloPf } from "./pf.mjs";
+import { abbinaOggetti, applicaAzione, azioniOggetto, contoSintonia, statoOggetto, suBottone, testiFoundry } from "./equip.mjs";
+
+/** Gli oggetti che il ponte mette nell'inventario (le armi stanno a parte): stessi tipi di ponte/scheda-dnd5e.mjs. */
+const TIPI_INVENTARIO = new Set(["equipment", "loot", "consumable", "tool", "container", "backpack"]);
+import { apriDopoRiposo, percorsoSlot, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
+import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
+import { isCaster, openSpellStep } from "../app/spell-step.mjs";
+import { assicuraStile, installaTemaWizard, sfondoUrl, usaSchedaTavolo } from "./tema.mjs";
+
+
+/** Un'immagine di Foundry: i percorsi relativi del mondo passano dal prefisso di Foundry. */
+const immagine = p => (!p ? null : /^(https?:|data:|blob:|\/)/.test(p) ? p : foundry.utils.getRoute(p));
+
+/** Il CSS della scheda nel documento `doc` (una volta sola; anche nelle finestre staccate). */
+
+export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
+  static DEFAULT_OPTIONS = {
+    tag: "div",
+    classes: ["fs-scheda"],
+    position: { width: 1180, height: 880 },
+    window: { resizable: true }
+  };
+
+  #cornice = null;
+  #radice = null;
+  #pannello = null;
+  /** La scheda (tab) aperta quando la finestra e' stretta: resta aperta dopo un ridisegno. */
+  #tab = null;
+
+  /** Senza la classe "sheet": Carolingian UI attacca le sue regole a `.application.sheet`. */
+  _initializeApplicationOptions(options) {
+    const o = super._initializeApplicationOptions(options);
+    o.classes = o.classes.filter(c => c !== "sheet");
+    return o;
+  }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    try {
+      const vista = await vistaDi(this.actor);
+      context.scheda = schedaDnd(vista, lettore(vista, [], this.actor.name));
+    } catch (e) {
+      console.error(`${MODULE_ID} | scheda del tavolo: dati non leggibili`, e);
+      context.scheda = null;
+    }
+    return context;
+  }
+
+  async _renderHTML(context) {
+    const doc = this.element?.ownerDocument ?? document;
+    let albero;
+    try {
+      albero = context.scheda ? vistaDnd(context.scheda, { img: immagine }) : null;
+    } catch (e) {
+      console.error(`${MODULE_ID} | scheda del tavolo: disegno non riuscito`, e);
+    }
+    albero ??= h("p", { class: "vuoto" }, "Questa scheda non si riesce a mostrare.");
+    return monta(albero, doc);
+  }
+
+  _replaceHTML(result, content) {
+    if (!this.#cornice || !content.contains(this.#cornice)) this.#costruisci(content);
+    const alto = this.#radice.scrollTop;
+    this.#radice.replaceChildren(result);
+    this.#applicaTab();
+    this.#preparaSlot();
+    this.#preparaAzioni();
+    this.#preparaPf();
+    this.#preparaOggetti();
+    this.#radice.scrollTop = alto;
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    assicuraStile(this.element.ownerDocument);
+  }
+
+  /** La cornice fissa: sfondo, parte che scorre, riquadro descrittivo. Fatta una volta, poi cambia solo il contenuto. */
+  #costruisci(content) {
+    const doc = content.ownerDocument;
+    const div = (classe) => Object.assign(doc.createElement("div"), { className: classe });
+    this.#cornice = div("fs-cornice");
+    this.#cornice.style.setProperty("--sfondo", sfondoUrl(this.actor));
+    this.#radice = div("schede-radice");
+    this.#pannello = Object.assign(doc.createElement("aside"), { className: "info", hidden: true });
+    this.#cornice.append(div("fs-fondo"), this.#radice, this.#pannello);
+    content.replaceChildren(this.#cornice);
+    this.#cornice.addEventListener("click", ev => this.#clic(ev));
+    this.#cornice.addEventListener("keydown", ev => this.#tasto(ev));
+  }
+
+  #clic(ev) {
+    const t = ev.target;
+    const tab = t.closest("[data-tab]");
+    if (tab && this.#radice.contains(tab)) {
+      this.#tab = tab.dataset.tab;
+      return this.#applicaTab();
+    }
+    if (this.#toccaSlot(t)) return;
+    const pf = t.closest("[data-fs-pf]");
+    if (pf && this.#pannello.contains(pf)) return applicaPf(this.actor, pf.dataset.fsPf, () => this.#pannello.querySelector(".fs-pf-casella"));
+    if (t.closest(".stemma--cuore.fs-cliccabile")) return this.#apriPf();
+    const azione = t.closest("[data-fs-azione]");
+    if (azione) return this.#azione(azione);
+    if (t.closest(".info-chiudi")) return chiudiInfo(this.#pannello);
+    const ogg = t.closest("[data-fs-ogg]");
+    if (ogg && this.#pannello.contains(ogg)) return this.#azioneOggetto(ogg);
+    const conInfo = t.closest("button");
+    if (conInfo && infoDi.has(conInfo)) {
+      apriInfo(this.#pannello, infoDi.get(conInfo), conInfo);
+      return this.#aggiungiAzioniOggetto(conInfo);
+    }
+    if (!this.#pannello.hidden && !this.#pannello.contains(t)) chiudiInfo(this.#pannello);
+  }
+
+  /** Bottone dell'icona → id dell'oggetto di Foundry (vedi equip.mjs, abbinaOggetti). */
+  #oggettoDi = new WeakMap();
+
+  /**
+   * Abbina le icone di armi e inventario agli oggetti e segna le armi equipaggiate (nel disegno del portale il
+   * segno c'e' solo sull'inventario). Se il riquadro di un oggetto era aperto, lo riapre con i dati nuovi.
+   */
+  #preparaOggetti() {
+    this.#oggettoDi = new WeakMap();
+    const items = [...this.actor.items];
+    const gruppi = [
+      [".sez--armi .ic", items.filter(i => i.type === "weapon")],
+      [".sez--inventario .ic", items.filter(i => TIPI_INVENTARIO.has(i.type))]
+    ];
+    for (const [sel, candidati] of gruppi) {
+      const bottoni = [...this.#radice.querySelectorAll(sel)];
+      const ids = abbinaOggetti(bottoni.map(b => b.getAttribute("aria-label")), candidati.map(i => ({ id: i.id, name: i.name })));
+      bottoni.forEach((b, n) => {
+        if (!ids[n]) return;
+        this.#oggettoDi.set(b, ids[n]);
+        if (candidati[0]?.type === "weapon") b.classList.toggle("ic--segnata", !!this.actor.items.get(ids[n])?.system.equipped);
+      });
+    }
+    const aperto = this.#pannello.querySelector(".fs-ogg")?.dataset.id;
+    if (this.#pannello.hidden || !aperto) return;
+    const b = [...this.#radice.querySelectorAll(".sez--armi .ic, .sez--inventario .ic")].find(x => this.#oggettoDi.get(x) === aperto);
+    if (!b) return chiudiInfo(this.#pannello);
+    rifaiConservando(this.#pannello, () => {
+      apriInfo(this.#pannello, infoDi.get(b), b);
+      this.#aggiungiAzioniOggetto(b);
+    });
+  }
+
+  /** In fondo al riquadro di un'arma o di un oggetto: Equipaggia / Togli, Sintonizza / Togli la sintonia. */
+  #aggiungiAzioniOggetto(bottone) {
+    const id = this.#oggettoDi.get(bottone);
+    const item = id && this.actor.items.get(id);
+    if (!item || !this.isEditable) return;
+    const azioni = azioniOggetto(statoOggetto(item), contoSintonia(this.actor), testiFoundry());
+    if (!azioni) return;
+    const doc = this.#pannello.ownerDocument;
+    const box = doc.createElement("div");
+    box.className = "fs-ogg";
+    box.dataset.id = id;
+    for (const a of azioni.bottoni) {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = `fs-ogg-bottone${a.azione === "equipaggia" || a.azione === "sintonizza" ? " fs-ogg-primario" : ""}`;
+      b.dataset.fsOgg = a.azione;
+      b.textContent = a.testo;
+      if (a.spento) b.disabled = true;
+      box.append(b);
+    }
+    if (azioni.nota) {
+      const p = doc.createElement("p");
+      p.className = "fs-ogg-nota";
+      p.textContent = azioni.nota;
+      box.append(p);
+    }
+    // Subito sotto il titolo: e' la cosa da fare, la descrizione viene dopo.
+    const dopo = [".info-righe", ".info-sotto", ".info-titolo"].map(q => this.#pannello.querySelector(q)).find(Boolean);
+    (dopo ?? this.#pannello.querySelector(".info-corpo"))?.[dopo ? "after" : "append"](box);
+  }
+
+  async #azioneOggetto(b) {
+    const item = this.actor.items.get(b.closest(".fs-ogg")?.dataset.id);
+    if (!item || b.disabled || !this.isEditable) return;
+    try {
+      await suBottone(b, () => applicaAzione(item, b.dataset.fsOgg));
+    } catch (err) {
+      console.error(`${MODULE_ID} | equipaggiamento dalla scheda`, err);
+      ui.notifications.error(err.message);
+    }
+  }
+
+  /** Il cuore dei PF si apre con un clic (o Invio) per chi puo' modificare il PG. */
+  #preparaPf() {
+    const cuore = this.#radice.querySelector(".stemma--cuore");
+    if (!cuore || !this.isEditable) return;
+    cuore.classList.add("fs-cliccabile");
+    cuore.setAttribute("role", "button");
+    cuore.setAttribute("tabindex", "0");
+    cuore.setAttribute("aria-label", game.i18n.localize("FCP.PF.Titolo"));
+    // Il pannello dei PF aperto segue i PF: dopo una ferita si ridisegna, con la casella al suo posto.
+    if (!this.#pannello.hidden && this.#pannello.querySelector(".fs-pf")) this.#apriPf({ ridisegna: true });
+  }
+
+  #apriPf({ ridisegna = false } = {}) {
+    const vecchia = this.#pannello.querySelector(".fs-pf-casella");
+    const testo = vecchia?.value ?? "";
+    const avevaFuoco = vecchia && vecchia === vecchia.ownerDocument.activeElement;
+    this.#pannello.replaceChildren(pannelloPf(this.#pannello.ownerDocument, this.actor));
+    this.#pannello.hidden = false;
+    const casella = this.#pannello.querySelector(".fs-pf-casella");
+    casella.value = testo;
+    if (!ridisegna || avevaFuoco) casella.focus();
+  }
+
+  #tasto(ev) {
+    if (ev.key === "Escape" && !this.#pannello.hidden) {
+      ev.stopPropagation();
+      return chiudiInfo(this.#pannello);
+    }
+    if ((ev.key === "Enter" || ev.key === " ") && this.#toccaSlot(ev.target)) ev.preventDefault();
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest?.(".stemma--cuore.fs-cliccabile")) {
+      ev.preventDefault();
+      this.#apriPf();
+    }
+  }
+
+  #applicaTab() {
+    const tab = this.#tab && this.#radice.querySelector(`.tab-voce[data-tab="${CSS.escape(this.#tab)}"]`);
+    if (!tab) return;
+    const box = tab.closest(".tab");
+    box.querySelectorAll(".tab-voce[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === tab)));
+    box.querySelectorAll("[data-pannello]").forEach(p => p.toggleAttribute("data-nascosto", p.dataset.pannello !== this.#tab));
+  }
+
+  /** Le file di slot diventano cliccabili per chi puo' modificare l'attore. */
+  #preparaSlot() {
+    if (!this.isEditable) return;
+    for (const fila of this.#radice.querySelectorAll('.fila[data-risorsa^="slot-"]')) {
+      if (!percorsoSlot(fila.dataset.risorsa)) continue;
+      fila.classList.add("fs-cliccabile");
+      fila.querySelectorAll(".casella").forEach((c, i) => {
+        c.setAttribute("role", "button");
+        c.setAttribute("tabindex", "0");
+        c.setAttribute("aria-label", `Slot ${i + 1}`);
+      });
+    }
+  }
+
+  /**
+   * Per chi possiede il PG: «Sali al livello N» (il wizard di level up di dnd5e; alla fine il companion apre da solo
+   * gli incantesimi di classe) e «Scegli incantesimi» (la finestra degli incantesimi di classe, spell-step.mjs).
+   * Non stanno nel disegno del portale, che e' in sola lettura: si aggiungono qui, sopra.
+   */
+  #preparaAzioni() {
+    if (!this.actor.isOwner) return;
+    const doc = this.#radice.ownerDocument;
+    const bottone = (testo, azione, classe) => {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = "fs-bottone";
+      b.dataset.fsAzione = azione;
+      b.dataset.classe = classe;
+      b.textContent = testo;
+      return b;
+    };
+    const classi = classesToLevel(this.actor);
+    const piu = classi.length > 1;
+    const azioni = doc.createElement("div");
+    azioni.className = "fs-azioni";
+    for (const c of classi) {
+      azioni.append(bottone(piu ? game.i18n.format("FCP.D5.LevelUpClass", { cls: c.name, n: c.system.levels + 1 })
+        : game.i18n.format("FCP.D5.LevelUp", { n: c.system.levels + 1 }), "livello", c.id));
+    }
+    azioni.append(bottone(game.i18n.localize("FCP.Rest.Short"), "riposo-breve", ""),
+      bottone(game.i18n.localize("FCP.Rest.Long"), "riposo-lungo", ""));
+    const incantatori = Object.values(this.actor.classes ?? {}).filter(isCaster);
+    const incTesta = this.#radice.querySelector(".sez--incantesimi .inc-testa");
+    for (const c of incantatori) {
+      const b = bottone(incantatori.length > 1 ? game.i18n.format("FCP.D5.AddSpellsClass", { cls: c.name }) : game.i18n.localize("FCP.D5.AddSpells"), "incantesimi", c.id);
+      (incTesta ?? azioni).append(b);
+    }
+    if (azioni.children.length) this.#radice.querySelector(".testata")?.append(azioni);
+  }
+
+  #azione(b) {
+    if (!this.actor.isOwner) return;
+    if (b.dataset.fsAzione === "livello") return levelUpClass(this.actor, b.dataset.classe);
+    if (b.dataset.fsAzione === "incantesimi") return openSpellStep(this.actor, b.dataset.classe);
+    // I riposi di dnd5e, con la loro finestra (dadi vita, recupero): la scheda si aggiorna da sola dopo.
+    if (b.dataset.fsAzione === "riposo-breve") return this.actor.shortRest();
+    if (b.dataset.fsAzione === "riposo-lungo") return this.actor.longRest();
+  }
+
+  /** Una casella di slot toccata: scrive sull'attore. True se il tocco era su una casella. */
+  #toccaSlot(t) {
+    const casella = t.closest?.(".fs-cliccabile .casella");
+    if (!casella || !this.isEditable) return false;
+    const fila = casella.closest(".fila");
+    const percorso = percorsoSlot(fila.dataset.risorsa);
+    const n = [...fila.querySelectorAll(".casella")].indexOf(casella) + 1;
+    const attuale = Number(foundry.utils.getProperty(this.actor, percorso)) || 0;
+    this.actor.update({ [percorso]: prossimoValoreSlot(n, attuale) });
+    return true;
+  }
+}
+
+/** Da chiamare in `init`: solo nei mondi dnd5e, e mai come scheda predefinita. */
+export function registraSchedaTavolo() {
+  if (game.system.id !== "dnd5e") return;
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, MODULE_ID, SchedaTavoloDnd, {
+    types: ["character"],
+    makeDefault: false,
+    canBeDefault: false,
+    label: "FCP.SchedaTavolo.Etichetta"
+  });
+  installaTemaWizard();
+  // Dopo un riposo lungo, chi prepara ogni giorno (mago, paladino, ranger...) trova subito la finestra degli
+  // incantesimi: e' il momento in cui si cambiano. Gira solo nel client che ha fatto il riposo (vedi apriDopoRiposo).
+  Hooks.on("dnd5e.restCompleted", (actor, result) => {
+    if (!(result?.longRest || result?.type === "long") || actor?.type !== "character" || !apriDopoRiposo(actor, game.user, game.users) || !usaSchedaTavolo(actor)) return;
+    const classe = Object.values(actor.classes ?? {}).find(c => isCaster(c) && preparaDopoRiposo(c.system.identifier));
+    if (classe) setTimeout(() => openSpellStep(actor, classe.id), 300);
+  });
+}

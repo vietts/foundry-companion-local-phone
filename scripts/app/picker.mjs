@@ -9,6 +9,8 @@ import { logEvent } from "../error-log.mjs";
  * prerequisites from the caller's own validator, and the answer is the same (a Set of UUIDs, or null).
  */
 import { MODULE_ID, log } from "../constants.mjs";
+import { guidaAttiva } from "../level-up-guidato/guida.mjs";
+import { vesti } from "../scheda-tavolo/tema.mjs";
 
 const t = key => game.i18n.localize(key);
 const f = (key, data) => game.i18n.format(key, data);
@@ -27,7 +29,8 @@ export function installPicker() {
   const original = CB.select;
   CB.select = function(options = {}, renderOptions = {}) {
     const choosing = options.selection?.min || options.selection?.max;
-    if (!document.body.classList.contains("fcp-active") || !choosing) return original.call(this, options, renderOptions);
+    // Sul telefono sempre; sul computer solo dentro un level up guidato (PG con la Scheda del tavolo).
+    if (!(document.body.classList.contains("fcp-active") || guidaAttiva()) || !choosing) return original.call(this, options, renderOptions);
     return pick(CB, options).catch(err => {
       console.error(`${MODULE_ID} | picker failed, falling back to the compendium browser`, err);
       logEvent("error", "picker", err);
@@ -133,6 +136,8 @@ function pick(CB, options) {
 
     const root = document.createElement("section");
     root.id = "fcp-picker";
+    // Dentro il level up guidato la lista ha il vestito della scheda; sul computer centrata, non a tutto schermo.
+    if (vesti(root, guidaAttiva(), { ovunque: true }) && !document.body.classList.contains("fcp-active")) root.classList.add("fs-lu-scrivania");
     root.innerHTML = `<p class="fcp-picker-loading">${escape(t("FCP.Picker.Loading"))}</p>`;
     document.body.append(root);
 

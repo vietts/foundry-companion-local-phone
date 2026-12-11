@@ -15,6 +15,7 @@
  * spellbook, and from the desktop character sheet's header menu.
  */
 import { MODULE_ID, log } from "../constants.mjs";
+import { vesti } from "../scheda-tavolo/tema.mjs";
 
 const t = key => game.i18n.localize(key);
 const f = (key, data) => game.i18n.format(key, data);
@@ -288,6 +289,7 @@ class SpellStep {
     const root = this.root = document.createElement("section");
     root.id = "fcp-picker";
     root.className = "fcp-ss";
+    vesti(root, this.actor);
     root.innerHTML = `<p class="fcp-picker-loading">${escape(t("FCP.Picker.Loading"))}</p>`;
     document.body.append(root);
     try {
@@ -359,7 +361,7 @@ class SpellStep {
 
     // Footer: what is still to choose, as in BG3 ("2 spells left to learn").
     const todo = [];
-    if (l.cantrips != null && c.cantrips < l.cantrips) todo.push(f("FCP.Spells.LeftCantrips", { n: l.cantrips - c.cantrips }));
+    if (l.cantrips != null && c.cantrips < l.cantrips) todo.push(l.cantrips - c.cantrips === 1 ? t("FCP.Spells.LeftCantrip") : f("FCP.Spells.LeftCantrips", { n: l.cantrips - c.cantrips }));
     if (l.book != null && c.book < l.book) todo.push(f("FCP.Spells.LeftBook", { n: l.book - c.book }));
     if (l.prepared != null && c.prepared < l.prepared) todo.push(f("FCP.Spells.LeftPrepared", { n: l.prepared - c.prepared }));
     const n = this.changes().length;

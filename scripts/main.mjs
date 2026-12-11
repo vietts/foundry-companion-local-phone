@@ -12,6 +12,9 @@ import { DaggerheartAdapter } from "./systems/daggerheart.mjs";
 import { activeScene } from "./movement.mjs";
 import { fogRecorder, registerFogHooks, FOG_FLAG } from "./fog.mjs";
 import { registerDocSheet } from "./journal/doc-sheet.mjs";
+import { registraSchedaTavolo } from "./scheda-tavolo/scheda.mjs";
+import { installaControlloDoppioni } from "./app/doppioni.mjs";
+import { installaLevelUpGuidato } from "./level-up-guidato/guida.mjs";
 import { registerRemoteRefresh } from "./journal/doc-editor.mjs";
 import { startWakeLock } from "./wake-lock.mjs";
 import { installPicker } from "./app/picker.mjs";
@@ -37,6 +40,10 @@ Hooks.once("init", () => {
   registerSocket();
   registerDisplayHooks();
   registerRemoteRefresh();
+  // dnd5e: la scheda del portale come scheda di Foundry, da scegliere attore per attore
+  registraSchedaTavolo();
+  installaControlloDoppioni();
+  installaLevelUpGuidato();
   // Runs on every client but only records on the active GM's (the one with a canvas).
   registerFogHooks();
   game.modules.get(MODULE_ID).api = {
@@ -60,6 +67,8 @@ Hooks.once("setup", () => {
 });
 
 Hooks.once("ready", async () => {
+  // La lista delle scelte serve anche sul computer, dentro il level up guidato; fuori da li' passa a dnd5e.
+  if (game.system.id === "dnd5e") installPicker();
   // Entries kept while no GM was connected; and when a GM arrives later.
   flushLogQueue();
   Hooks.on("userConnected", (user, connected) => { if (connected && user.isGM) setTimeout(flushLogQueue, 2000); });

@@ -2,6 +2,7 @@ import { SystemAdapter, signed, equipToggle, plainText } from "./base.mjs";
 import { SETTINGS } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
 import { spellSources, openSpellStep, isCaster } from "../app/spell-step.mjs";
+import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 
 const t = key => game.i18n.localize(key);
 const f = (key, data) => game.i18n.format(key, data);
@@ -292,10 +293,7 @@ export class Dnd5eAdapter extends SystemAdapter {
 
   /** One "level up" button per class below the level cap; summons and NPCs have no classes to raise. */
   #levelUps(actor) {
-    if (actor.type !== "character") return [];
-    const cap = CONFIG.DND5E.maxLevel ?? 20;
-    if ((actor.system.details?.level ?? 0) >= cap) return [];
-    const classes = Object.values(actor.classes ?? {});
+    const classes = classesToLevel(actor);
     return classes.map(c => ({
       classId: c.id,
       label: classes.length > 1 ? f("FCP.D5.LevelUpClass", { cls: c.name, n: c.system.levels + 1 }) : f("FCP.D5.LevelUp", { n: c.system.levels + 1 })
@@ -840,18 +838,9 @@ export class Dnd5eAdapter extends SystemAdapter {
     return false;
   }
 
-  /**
-   * Same path as the level selector on the desktop sheet: the system's advancement window walks through hit points,
-   * features, subclass and ASI, and nothing changes until its last step. Without advancements it just adds the level.
-   */
-  async #levelUp(actor, { classId }) {
-    const cls = actor.items.get(classId);
-    if (cls?.type !== "class") return false;
-    if (!game.settings.get("dnd5e", "disableAdvancements")) {
-      const manager = dnd5e.applications.advancement.AdvancementManager.forLevelChange(actor, classId, 1);
-      if (manager.steps.length) return manager.render({ force: true });
-    }
-    return cls.update({ "system.levels": cls.system.levels + 1 });
+  /** Same path as the level selector on the desktop sheet (app/level-up.mjs). */
+  #levelUp(actor, { classId }) {
+    return levelUpClass(actor, classId);
   }
 
   async rest(actor, kind) {
