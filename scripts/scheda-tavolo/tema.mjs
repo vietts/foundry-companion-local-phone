@@ -48,11 +48,15 @@ export function vesti(el, actor) {
 
 let installato = false;
 
-/** Il wizard di dnd5e: a ogni render, se il PG usa la Scheda del tavolo, via il tema scuro di dnd5e e su il nostro. */
+/** Il wizard di dnd5e e le finestre di riposo: a ogni render, se il PG usa la Scheda del tavolo, su il nostro vestito. */
 export function installaTemaWizard() {
   if (installato) return;
   installato = true;
   Hooks.on("renderAdvancementManager", (app, element) => {
     vesti(element, app.actor ?? app.clone?.parent ?? null);
   });
+  // Le finestre di riposo di dnd5e (dai bottoni della scheda o dalla richiesta del GM).
+  for (const nome of ["ShortRestDialog", "LongRestDialog"]) {
+    Hooks.on(`render${nome}`, (app, element) => vesti(element, app.actor ?? app.document ?? null));
+  }
 }

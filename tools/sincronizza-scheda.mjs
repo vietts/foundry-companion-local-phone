@@ -121,7 +121,8 @@ const EXTRA = `/* ── dentro la finestra di Foundry ── */
 .schede-radice>.pg{max-width:1400px;margin:0 auto}
 .info{position:absolute;max-height:70%}
 .vuoto{margin:20% auto 0}
-[data-risorsa^="slot-"].fs-cliccabile .casella{cursor:pointer;transition:transform .1s}
+[data-risorsa^="slot-"].fs-cliccabile .casella{cursor:pointer;transition:transform .1s;position:relative}
+[data-risorsa^="slot-"].fs-cliccabile .casella::after{content:"";position:absolute;inset:-5px}
 [data-risorsa^="slot-"].fs-cliccabile .casella:hover{transform:scale(1.25);border-color:var(--testo)}
 [data-risorsa^="slot-"].fs-cliccabile .casella:focus-visible{outline:2px solid var(--testo);outline-offset:2px}
 /* i bottoni che ci sono solo in Foundry: level up e incantesimi di classe */

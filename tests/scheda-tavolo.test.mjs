@@ -83,3 +83,13 @@ test("dopo il riposo lungo preparano mago, paladino, ranger; bardo e warlock no"
   for (const c of ["wizard", "paladin", "ranger", "cleric", "druid"]) assert.equal(preparaDopoRiposo(c), true, c);
   for (const c of ["bard", "warlock", "sorcerer", "fighter", "", undefined]) assert.equal(preparaDopoRiposo(c), false, String(c));
 });
+
+test("doppioni: una seconda copia dello stesso incantesimo per la stessa attività si riconosce", async () => {
+  const { copiaGiaPresente } = await import("../scripts/app/doppioni.mjs");
+  const per = ".Item.libro.Activity.lancia";
+  const items = [{ type: "spell", name: "Parlare con i morti", flags: { dnd5e: { cachedFor: per } } }, { type: "spell", name: "Scudo", flags: {} }];
+  assert.equal(copiaGiaPresente(items, { type: "spell", name: "Speak with Dead", flags: { dnd5e: { cachedFor: per } } })?.name, "Parlare con i morti");
+  assert.equal(copiaGiaPresente(items, { type: "spell", name: "Raggio rovente", flags: { dnd5e: { cachedFor: ".Item.diadema.Activity.x" } } }), null);
+  assert.equal(copiaGiaPresente(items, { type: "spell", name: "Scudo", flags: {} }), null, "un incantesimo normale passa sempre");
+  assert.equal(copiaGiaPresente(items, { type: "feat", name: "X", flags: { dnd5e: { cachedFor: per } } }), null);
+});
