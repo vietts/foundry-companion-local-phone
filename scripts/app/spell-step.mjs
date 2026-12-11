@@ -361,7 +361,7 @@ class SpellStep {
 
     // Footer: what is still to choose, as in BG3 ("2 spells left to learn").
     const todo = [];
-    if (l.cantrips != null && c.cantrips < l.cantrips) todo.push(f("FCP.Spells.LeftCantrips", { n: l.cantrips - c.cantrips }));
+    if (l.cantrips != null && c.cantrips < l.cantrips) todo.push(l.cantrips - c.cantrips === 1 ? t("FCP.Spells.LeftCantrip") : f("FCP.Spells.LeftCantrips", { n: l.cantrips - c.cantrips }));
     if (l.book != null && c.book < l.book) todo.push(f("FCP.Spells.LeftBook", { n: l.book - c.book }));
     if (l.prepared != null && c.prepared < l.prepared) todo.push(f("FCP.Spells.LeftPrepared", { n: l.prepared - c.prepared }));
     const n = this.changes().length;

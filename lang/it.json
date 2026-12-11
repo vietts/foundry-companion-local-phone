@@ -311,6 +311,7 @@
   "FCP.Spells.Book": "nel libro",
   "FCP.Spells.Prepared": "preparati",
   "FCP.Spells.LeftCantrips": "{n} trucchetti da scegliere",
+  "FCP.Spells.LeftCantrip": "1 trucchetto da scegliere",
   "FCP.Spells.LeftBook": "{n} da copiare nel libro",
   "FCP.Spells.LeftPrepared": "{n} da preparare",
   "FCP.Spells.AllChosen": "Tutto scelto",

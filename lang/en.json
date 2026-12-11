@@ -311,6 +311,7 @@
   "FCP.Spells.Book": "in spellbook",
   "FCP.Spells.Prepared": "prepared",
   "FCP.Spells.LeftCantrips": "{n} cantrips to choose",
+  "FCP.Spells.LeftCantrip": "1 cantrip to choose",
   "FCP.Spells.LeftBook": "{n} to copy into the spellbook",
   "FCP.Spells.LeftPrepared": "{n} to prepare",
   "FCP.Spells.AllChosen": "All chosen",
