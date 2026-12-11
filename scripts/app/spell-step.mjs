@@ -15,6 +15,7 @@
  * spellbook, and from the desktop character sheet's header menu.
  */
 import { MODULE_ID, log } from "../constants.mjs";
+import { vesti } from "../scheda-tavolo/tema.mjs";
 
 const t = key => game.i18n.localize(key);
 const f = (key, data) => game.i18n.format(key, data);
@@ -288,6 +289,7 @@ class SpellStep {
     const root = this.root = document.createElement("section");
     root.id = "fcp-picker";
     root.className = "fcp-ss";
+    vesti(root, this.actor);
     root.innerHTML = `<p class="fcp-picker-loading">${escape(t("FCP.Picker.Loading"))}</p>`;
     document.body.append(root);
     try {

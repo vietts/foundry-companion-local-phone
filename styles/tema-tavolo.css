@@ -1,0 +1,410 @@
+/*
+ * Il wizard di level up di dnd5e e la finestra degli incantesimi di classe con il vestito della Scheda del tavolo:
+ * vetro scuro sopra il quadro del personaggio, testo crema, Fell per titoli ed etichette.
+ * Vale solo su desktop e solo per i PG con la Scheda del tavolo: tema.mjs mette `fs-tema` e `--sfondo`.
+ * I font "Fell" e "Fell SC" li dichiara scheda-tavolo.css (caricato insieme a questo).
+ * Scritto a mano: sincronizza-scheda.mjs non lo tocca.
+ */
+
+/* ───────────── colori in comune ───────────── */
+.application.fs-tema,
+#fcp-picker.fs-tema {
+  --ft-notte: #0e0d0b;
+  --ft-vetro: rgba(16, 15, 13, 0.66);
+  --ft-vetro-2: rgba(24, 22, 19, 0.78);
+  --ft-filo: rgba(255, 250, 240, 0.16);
+  --ft-filo-forte: rgba(255, 250, 240, 0.34);
+  --ft-testo: #f3ede1;
+  --ft-testo-2: rgba(243, 237, 225, 0.72);
+  --ft-testo-3: rgba(243, 237, 225, 0.5);
+  --ft-tinta: rgba(243, 237, 225, 0.1);
+  --ft-sangue: #d0634f;
+  --ft-speranza: #e2b85a;
+  --ft-titoli: "Fell", Georgia, serif;
+  --ft-etichette: "Fell SC", "Fell", Georgia, serif;
+  --ft-corpo: ui-serif, "Iowan Old Style", Georgia, serif;
+  --ft-velo: linear-gradient(180deg, rgba(10, 9, 8, 0.72) 0%, rgba(10, 9, 8, 0.8) 40%, rgba(10, 9, 8, 0.9) 100%);
+}
+
+/* ───────────── finestra degli incantesimi (spell-step.mjs) ───────────── */
+
+/* Le variabili che usa companion.css, rimappate: quasi tutto il disegno cambia da qui. */
+#fcp-picker.fs-tema {
+  color-scheme: dark;
+  --fcp-page: var(--ft-notte);
+  --fcp-card: var(--ft-vetro-2);
+  --fcp-line: var(--ft-filo);
+  --fcp-line-2: var(--ft-filo-forte);
+  --fcp-ink: var(--ft-testo);
+  --fcp-ink-2: var(--ft-testo-2);
+  --fcp-muted: var(--ft-testo-3);
+  --fcp-act: var(--ft-testo);
+  --fcp-act-ink: var(--ft-testo);
+  --fcp-act-tint: var(--ft-tinta);
+  --fcp-danger: var(--ft-sangue);
+  --fcp-track: var(--ft-vetro);
+  --fcp-shadow: none;
+  --color-bg: var(--ft-notte);
+  --color-surface: var(--ft-vetro-2);
+  --color-text: var(--ft-testo);
+  --color-accent: var(--ft-testo);
+  --color-neutral-100: rgba(255, 250, 240, 0.04);
+  --color-neutral-200: var(--ft-vetro);
+  --color-neutral-300: var(--ft-filo);
+  --color-neutral-400: var(--ft-filo-forte);
+  --color-neutral-500: var(--ft-testo-3);
+  --color-neutral-600: var(--ft-testo-3);
+  --color-neutral-700: var(--ft-testo-2);
+  --color-neutral-800: var(--ft-testo);
+  --color-accent-100: var(--ft-tinta);
+  --color-accent-200: rgba(243, 237, 225, 0.18);
+  --color-accent-500: var(--ft-testo);
+  --color-accent-600: var(--ft-testo);
+  --color-accent-700: var(--ft-testo);
+  --color-accent-800: var(--ft-testo);
+  --color-accent-2-100: rgba(226, 184, 90, 0.14);
+  --color-accent-2-200: rgba(226, 184, 90, 0.24);
+  --color-accent-2-700: var(--ft-speranza);
+  --color-accent-2-800: var(--ft-speranza);
+  --color-accent-2-900: var(--ft-speranza);
+  --color-text-emphatic: var(--ft-testo);
+  --color-text-primary: var(--ft-testo);
+  --color-text-secondary: var(--ft-testo-2);
+  --color-text-subtle: var(--ft-testo-3);
+  --font-heading: var(--ft-titoli);
+  --font-body: var(--ft-corpo);
+  --font-quote: var(--ft-corpo);
+  --font-num: var(--ft-titoli);
+
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--ft-filo-forte);
+  border-radius: 14px;
+  background: var(--ft-notte);
+  font-family: var(--ft-corpo);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* Il quadro del personaggio, sfocato sotto un velo: come dietro la scheda. */
+#fcp-picker.fs-tema::before,
+#fcp-picker.fs-tema::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#fcp-picker.fs-tema::before {
+  z-index: -2;
+  background: var(--ft-notte) var(--sfondo, none) center 30% / cover no-repeat;
+  filter: blur(5px) saturate(1.05);
+  transform: scale(1.06);
+}
+#fcp-picker.fs-tema::after {
+  z-index: -1;
+  background: var(--ft-velo);
+}
+
+#fcp-picker.fs-tema .fcp-pk-kicker {
+  font: 400 15px/1.2 var(--ft-etichette);
+  color: var(--ft-testo-2);
+  letter-spacing: 0.02em;
+}
+#fcp-picker.fs-tema .fcp-pk-title h2 {
+  font: 400 32px/1.1 var(--ft-titoli);
+  color: var(--ft-testo);
+}
+#fcp-picker.fs-tema .fcp-ss-help {
+  font: italic 400 15px/1.35 var(--ft-titoli);
+  color: var(--ft-testo-2);
+}
+
+/* I contatori: pillole come i bottoni della scheda. */
+#fcp-picker.fs-tema .fcp-ss-chip {
+  padding: 3px 12px;
+  border: 1px solid var(--ft-filo-forte);
+  border-radius: 999px;
+  background: var(--ft-vetro-2);
+  font: 400 15px/1.3 var(--ft-etichette);
+  color: var(--ft-testo-2);
+}
+#fcp-picker.fs-tema .fcp-ss-chip b {
+  font: 400 17px var(--ft-titoli);
+  color: var(--ft-testo);
+}
+#fcp-picker.fs-tema .fcp-ss-chip.open {
+  border-color: var(--ft-testo);
+  background: var(--ft-tinta);
+  color: var(--ft-testo);
+}
+#fcp-picker.fs-tema .fcp-ss-chip.over {
+  border-color: var(--ft-testo);
+  background: var(--ft-testo);
+  color: var(--ft-notte);
+}
+#fcp-picker.fs-tema .fcp-ss-chip.over b {
+  color: var(--ft-notte);
+}
+#fcp-picker.fs-tema .fcp-ss-chip.warn {
+  border-color: var(--ft-speranza);
+  background: rgba(226, 184, 90, 0.14);
+  color: var(--ft-speranza);
+}
+
+#fcp-picker.fs-tema .fcp-pk-search {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--ft-filo-forte);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--ft-testo);
+  font: 400 16px var(--ft-corpo);
+  box-shadow: none;
+}
+#fcp-picker.fs-tema .fcp-pk-search::placeholder {
+  color: var(--ft-testo-3);
+}
+
+/* I due blocchi: vetro, con le etichette in maiuscoletto come le sezioni della scheda. */
+#fcp-picker.fs-tema .fcp-pk-list {
+  padding-right: 4px;
+  scrollbar-color: var(--ft-filo-forte) transparent;
+}
+#fcp-picker.fs-tema .fcp-ss-Mine {
+  padding: 0 10px 8px;
+  border: 1px solid var(--ft-filo);
+  border-radius: 12px;
+  background: var(--ft-vetro);
+}
+#fcp-picker.fs-tema .fcp-ss-title {
+  border-bottom: 1px solid var(--ft-filo-forte);
+  font: 400 19px/1.2 var(--ft-etichette);
+  letter-spacing: 0.02em;
+  color: var(--ft-testo);
+}
+#fcp-picker.fs-tema .fcp-ss-Choose .fcp-ss-title {
+  color: var(--ft-testo-2);
+}
+#fcp-picker.fs-tema .fcp-pk-group {
+  margin: 14px 0 4px;
+  font: 400 15px var(--ft-etichette);
+  color: var(--ft-testo-3);
+}
+#fcp-picker.fs-tema .fcp-pk-row {
+  border-bottom: 1px solid var(--ft-filo);
+  border-radius: 6px;
+}
+#fcp-picker.fs-tema .fcp-pk-row:hover {
+  background: rgba(255, 250, 240, 0.05);
+}
+#fcp-picker.fs-tema :is(.fcp-pk-row.on, .fcp-ss-row.is-prepared, .fcp-ss-row.is-known) {
+  background: var(--ft-tinta);
+}
+#fcp-picker.fs-tema .fcp-pk-choose img {
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--ft-filo-forte);
+}
+#fcp-picker.fs-tema .fcp-pk-name {
+  font: 400 18px/1.2 var(--ft-titoli);
+  color: var(--ft-testo);
+}
+#fcp-picker.fs-tema :is(.fcp-pk-sub, .fcp-pk-pre) {
+  font: italic 400 14px var(--ft-titoli);
+  color: var(--ft-testo-3);
+}
+#fcp-picker.fs-tema .fcp-ss-state {
+  font: 400 14px var(--ft-etichette);
+  color: var(--ft-testo-3);
+}
+#fcp-picker.fs-tema :is(.fcp-ss-row.is-prepared, .fcp-ss-row.is-known) .fcp-ss-state {
+  color: var(--ft-testo);
+}
+#fcp-picker.fs-tema .fcp-pk-info {
+  font: italic 400 20px var(--ft-titoli);
+  color: var(--ft-testo-2);
+}
+#fcp-picker.fs-tema .fcp-pk-desc {
+  font: 400 15px/1.5 var(--ft-corpo);
+  color: var(--ft-testo-2);
+}
+
+/* Piede: conteggio in corsivo, bottoni a pillola; Conferma pieno, come un bottone della scheda al passaggio. */
+#fcp-picker.fs-tema .fcp-pk-count {
+  font: italic 400 16px/1.25 var(--ft-titoli);
+  color: var(--ft-testo-2);
+}
+#fcp-picker.fs-tema.fs-tema .fcp-pk-foot button {
+  min-height: 38px;
+  padding: 0 20px;
+  border: 1px solid var(--ft-filo-forte);
+  border-radius: 999px;
+  background: var(--ft-vetro-2);
+  box-shadow: none;
+  font: 400 17px/1 var(--ft-etichette);
+  color: var(--ft-testo);
+}
+#fcp-picker.fs-tema.fs-tema .fcp-pk-foot button:is(:hover, :focus-visible) {
+  background: rgba(243, 237, 225, 0.16);
+}
+#fcp-picker.fs-tema.fs-tema .fcp-pk-foot button.fcp-primary {
+  border-color: var(--ft-testo);
+  background: var(--ft-testo);
+  color: var(--ft-notte);
+}
+#fcp-picker.fs-tema.fs-tema .fcp-pk-foot button:disabled {
+  opacity: 0.4;
+}
+
+/* ───────────── wizard di level up (AdvancementManager di dnd5e) ───────────── */
+
+.application.fs-tema {
+  color-scheme: dark;
+  --color-text-primary: var(--ft-testo);
+  --color-text-secondary: var(--ft-testo-2);
+  --color-text-emphatic: var(--ft-testo);
+  --color-border: var(--ft-filo);
+  --dnd5e-color-gold: var(--ft-testo-2);
+  border: 1px solid var(--ft-filo-forte);
+  border-radius: 14px;
+  background: var(--ft-velo), var(--ft-notte) var(--sfondo, none) center 30% / cover no-repeat;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
+  color: var(--ft-testo);
+  font-family: var(--ft-corpo);
+}
+.application.fs-tema > .window-header {
+  border-bottom: 1px solid var(--ft-filo);
+  background: transparent;
+}
+.application.fs-tema > .window-content {
+  background: transparent;
+  color: var(--ft-testo);
+  font: 400 16px/1.4 var(--ft-corpo);
+}
+.application.fs-tema .window-title {
+  font: 400 30px/1.1 var(--ft-titoli);
+  color: var(--ft-testo);
+  text-shadow: none;
+}
+.application.fs-tema .window-subtitle {
+  font: 400 16px/1.2 var(--ft-etichette);
+  color: var(--ft-testo-2);
+}
+.application.fs-tema .window-content [data-application-part="header"] > h3 {
+  border-bottom: 1px solid var(--ft-filo-forte);
+  font: 400 24px/1.2 var(--ft-titoli);
+  color: var(--ft-testo);
+}
+.application.fs-tema .window-content :is(label, legend, .label, .hint) {
+  font-family: var(--ft-corpo);
+  color: var(--ft-testo-2);
+}
+.application.fs-tema .window-content legend,
+.application.fs-tema .window-content .label-top > label {
+  font: 400 15px/1.2 var(--ft-etichette);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ft-testo-2);
+}
+.application.fs-tema .window-content fieldset {
+  border: 1px solid var(--ft-filo);
+  border-radius: 12px;
+  background: var(--ft-vetro);
+}
+.application.fs-tema .window-content .breakdown span:not(.separator) {
+  font: 400 28px/1 var(--ft-titoli);
+  color: var(--ft-testo);
+}
+.application.fs-tema .window-content :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  border: 1px solid var(--ft-filo-forte);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--ft-testo);
+  font-family: var(--ft-corpo);
+}
+.application.fs-tema .window-content :is(input[type="checkbox"], input[type="radio"], dnd5e-checkbox) {
+  accent-color: var(--ft-testo);
+  --checkbox-checked-color: var(--ft-testo);
+  --checkbox-background-color: rgba(0, 0, 0, 0.3);
+  --checkbox-border-color: var(--ft-filo-forte);
+  --checkbox-checkmark-color: var(--ft-notte);
+}
+
+/* Le liste di oggetti (invocazioni, privilegi, incantesimi del patrono): vetro al posto delle fasce rosse di dnd5e. */
+.application.fs-tema .window-content .items-section {
+  overflow: hidden;
+  border: 1px solid var(--ft-filo);
+  border-radius: 12px;
+  background: var(--ft-vetro);
+  box-shadow: none;
+}
+.application.fs-tema .window-content .items-header {
+  border-bottom: 1px solid var(--ft-filo);
+  background: var(--ft-vetro-2);
+  box-shadow: none;
+}
+.application.fs-tema .window-content .items-header :is(h4, .item-name) {
+  border: none;
+  font: 400 17px/1.2 var(--ft-etichette);
+  letter-spacing: 0.02em;
+  color: var(--ft-testo-2);
+}
+.application.fs-tema .window-content .item-list > li {
+  border-bottom: 1px solid var(--ft-filo);
+}
+.application.fs-tema .window-content .item-list > li:last-child {
+  border-bottom: none;
+}
+.application.fs-tema .window-content .item-list > li:hover {
+  background: rgba(255, 250, 240, 0.05);
+}
+.application.fs-tema .window-content .item-list :is(.title, .name) {
+  font: 400 17px/1.2 var(--ft-titoli);
+  color: var(--ft-testo);
+}
+.application.fs-tema .window-content .item-list .subtitle {
+  font: italic 400 14px var(--ft-titoli);
+  color: var(--ft-testo-3);
+}
+.application.fs-tema .window-content img {
+  border: none;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--ft-filo-forte);
+}
+.application.fs-tema .window-content a.content-link {
+  border-color: var(--ft-filo-forte);
+  background: var(--ft-vetro-2);
+  color: var(--ft-testo);
+}
+
+/* I bottoni: pillole come quelle della scheda; Passo successivo / Completa pieno. */
+.application.fs-tema .window-content button {
+  min-height: 38px;
+  border: 1px solid var(--ft-filo-forte);
+  border-radius: 999px;
+  background: var(--ft-vetro-2);
+  box-shadow: none;
+  font: 400 17px/1 var(--ft-etichette);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--ft-testo);
+}
+.application.fs-tema .window-content button:is(:hover, :focus-visible) {
+  background: rgba(243, 237, 225, 0.16);
+  color: var(--ft-testo);
+}
+.application.fs-tema [data-application-part="manager"] > nav {
+  gap: 8px;
+}
+.application.fs-tema [data-application-part="manager"] > nav button:last-child {
+  border-color: var(--ft-testo);
+  background: var(--ft-testo);
+  color: var(--ft-notte);
+}
+.application.fs-tema [data-application-part="manager"] > nav button:last-child:is(:hover, :focus-visible) {
+  background: #fffaf0;
+  color: var(--ft-notte);
+}
+/* dnd5e colora di rosso il nome al passaggio: qui resta crema, schiarito. */
+.application.fs-tema .window-content .item-list > li:hover :is(.title, .name) {
+  color: #fffaf0;
+  text-shadow: none;
+}

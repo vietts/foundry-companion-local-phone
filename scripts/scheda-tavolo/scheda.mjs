@@ -19,25 +19,16 @@ import { schedaDnd } from "./ponte/scheda-dnd5e.mjs";
 import { vistaDnd } from "./portale/schede-dnd.mjs";
 import { h } from "./portale/schede-vista.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta } from "./monta.mjs";
-import { percorsoSlot, prossimoValoreSlot, sfondoPer } from "./regole.mjs";
+import { percorsoSlot, prossimoValoreSlot } from "./regole.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
+import { assicuraStile, installaTemaWizard, sfondoUrl } from "./tema.mjs";
 
-const ID_STILE = "fcp-scheda-tavolo-stile";
 
 /** Un'immagine di Foundry: i percorsi relativi del mondo passano dal prefisso di Foundry. */
 const immagine = p => (!p ? null : /^(https?:|data:|blob:|\/)/.test(p) ? p : foundry.utils.getRoute(p));
 
 /** Il CSS della scheda nel documento `doc` (una volta sola; anche nelle finestre staccate). */
-function assicuraStile(doc) {
-  if (doc.getElementById(ID_STILE)) return;
-  const v = game.modules.get(MODULE_ID)?.version ?? "0";
-  const link = doc.createElement("link");
-  link.id = ID_STILE;
-  link.rel = "stylesheet";
-  link.href = foundry.utils.getRoute(`modules/${MODULE_ID}/styles/scheda-tavolo.css?v=${v}`);
-  doc.head.append(link);
-}
 
 export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
   static DEFAULT_OPTIONS = {
@@ -104,7 +95,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const doc = content.ownerDocument;
     const div = (classe) => Object.assign(doc.createElement("div"), { className: classe });
     this.#cornice = div("fs-cornice");
-    this.#cornice.style.setProperty("--sfondo", `url("${foundry.utils.getRoute(`modules/${MODULE_ID}/assets/sfondi-schede/${sfondoPer(this.actor.id)}.webp`)}")`);
+    this.#cornice.style.setProperty("--sfondo", sfondoUrl(this.actor));
     this.#radice = div("schede-radice");
     this.#pannello = Object.assign(doc.createElement("aside"), { className: "info", hidden: true });
     this.#cornice.append(div("fs-fondo"), this.#radice, this.#pannello);
@@ -221,4 +212,5 @@ export function registraSchedaTavolo() {
     canBeDefault: false,
     label: "FCP.SchedaTavolo.Etichetta"
   });
+  installaTemaWizard();
 }

@@ -68,3 +68,12 @@ test("CSS: @font-face e @keyframes fuori, misure della finestra, tutto sotto la 
 test("le copie del ponte e del portale sono allineate agli originali", { skip: !fontiPresenti() && "repo del ponte o del portale assenti" }, () => {
   assert.deepEqual(sincronizza({ controlla: true }), [], "rifai `node tools/sincronizza-scheda.mjs`");
 });
+
+test("tema del wizard e degli incantesimi: ogni regola resta sotto fs-tema", () => {
+  const css = readFileSync(new URL("../styles/tema-tavolo.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  // Le virgole dentro :is(...) non separano selettori.
+  const dividi = t => { const out = [""]; let p = 0; for (const c of t) { if (c === "(") p++; if (c === ")") p--; if (c === "," && !p) out.push(""); else out[out.length - 1] += c; } return out; };
+  const selettori = [...css.matchAll(/([^{}]+)\{/g)].flatMap(m => dividi(m[1])).map(s => s.trim()).filter(Boolean);
+  assert.ok(selettori.length > 20);
+  for (const s of selettori) assert.match(s, /^(\.application\.fs-tema|#fcp-picker\.fs-tema)/, s);
+});
