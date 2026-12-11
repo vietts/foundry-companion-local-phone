@@ -90,3 +90,16 @@ export function applicaAzione(item, azione) {
   }[azione];
   return campo ? item.update(campo) : null;
 }
+
+/**
+ * Spegne il bottone mentre l'aggiornamento e' in volo. Di solito il ridisegno lo sostituisce; se l'aggiornamento non
+ * cambia niente (un'altra finestra l'aveva gia' fatto) il ridisegno non arriva e il bottone torna attivo qui.
+ */
+export async function suBottone(b, fn) {
+  b.disabled = true;
+  try {
+    return await fn();
+  } finally {
+    if (b.isConnected) b.disabled = false;
+  }
+}

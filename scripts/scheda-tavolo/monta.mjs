@@ -50,3 +50,13 @@ export function chiudiInfo(pannello) {
   pannello.hidden = true;
   pannello.parentElement?.querySelectorAll("[data-attivo]").forEach(x => x.removeAttribute("data-attivo"));
 }
+
+/** Ridisegna il riquadro senza perdere il punto di lettura ne' il fuoco su un bottone Equipaggia/Togli. */
+export function rifaiConservando(pannello, rifai) {
+  const alto = pannello.scrollTop;
+  const attivo = pannello.ownerDocument?.activeElement;
+  const azione = attivo && pannello.contains(attivo) ? attivo.dataset?.fsOgg : undefined;
+  rifai();
+  pannello.scrollTop = alto;
+  if (azione) [...pannello.querySelectorAll("[data-fs-ogg]")].find(x => x.dataset.fsOgg === azione)?.focus();
+}

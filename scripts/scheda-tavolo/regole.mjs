@@ -28,3 +28,13 @@ export function sfondoPer(id, quanti = 4) {
  */
 const PREPARANO_DOPO_RIPOSO = new Set(["cleric", "druid", "wizard", "paladin", "ranger", "artificer"]);
 export const preparaDopoRiposo = identificatore => PREPARANO_DOPO_RIPOSO.has(String(identificatore ?? "").toLowerCase());
+
+/**
+ * Chi vede la finestra degli incantesimi dopo un riposo lungo. Il riposo di gruppo lo fa il master per tutti, e nel
+ * suo client arriva un riposo per ogni PG: lui la vede solo per i PG che non gioca nessuna giocatrice.
+ */
+export function apriDopoRiposo(actor, user, utenti) {
+  if (!actor?.isOwner || !user) return false;
+  if (!user.isGM) return true;
+  return !(utenti ?? []).some(u => !u.isGM && (actor.ownership?.[u.id] ?? actor.ownership?.default ?? 0) >= 3);
+}

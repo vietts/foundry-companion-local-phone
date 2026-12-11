@@ -17,6 +17,32 @@ export function copiaGiaPresente(items, dati) {
   return null;
 }
 
+const AVVOLTO = Symbol("fcp-copia-ritrovata");
+
+/**
+ * dnd5e cerca la copia solo per compendio d'origine: se non torna (compendio cambiato, o il level up che toglie
+ * `_stats.compendiumSource`) non la trova, prova a crearne un'altra e il lancio dall'oggetto si rompe. Qui, se dnd5e
+ * non la trova, la cerchiamo per attivita' (`flags.dnd5e.cachedFor`), che e' quello che la lega davvero.
+ */
+export function installaCopiaRitrovata(Classe) {
+  const proto = Classe?.prototype;
+  if (!proto || proto[AVVOLTO]) return;
+  const originale = Object.getOwnPropertyDescriptor(proto, "cachedSpell")?.get;
+  if (!originale) return;
+  Object.defineProperty(proto, "cachedSpell", {
+    configurable: true,
+    get() {
+      const sua = originale.call(this);
+      if (sua) return sua;
+      for (const i of this.actor?.items ?? []) {
+        if (i?.type === "spell" && i.getFlag?.("dnd5e", "cachedFor") === this.relativeUUID) return i;
+      }
+      return undefined;
+    }
+  });
+  proto[AVVOLTO] = true;
+}
+
 let installato = false;
 // Copie appena chieste ma non ancora sul PG: dnd5e a volte ne crea piu' d'una nella stessa chiamata.
 const inArrivo = new Set();
@@ -24,6 +50,12 @@ const inArrivo = new Set();
 export function installaControlloDoppioni() {
   if (installato || game.system.id !== "dnd5e") return;
   installato = true;
+  installaCopiaRitrovata(CONFIG.DND5E?.activityTypes?.cast?.documentClass);
+  // Arrivata la copia, il controllo sopra basta: la finestra serve solo mentre la creazione e' in volo.
+  Hooks.on("createItem", (item) => {
+    const per = item.getFlag?.("dnd5e", "cachedFor");
+    if (per && item.parent) inArrivo.delete(`${item.parent.uuid}|${per}`);
+  });
   Hooks.on("preCreateItem", (item, dati) => {
     const actor = item.parent;
     if (!(actor instanceof Actor)) return;

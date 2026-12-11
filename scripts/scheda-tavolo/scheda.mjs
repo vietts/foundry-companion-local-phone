@@ -18,13 +18,13 @@ import { lettore } from "./ponte/comune.mjs";
 import { schedaDnd } from "./ponte/scheda-dnd5e.mjs";
 import { vistaDnd } from "./portale/schede-dnd.mjs";
 import { h } from "./portale/schede-vista.mjs";
-import { apriInfo, chiudiInfo, infoDi, monta } from "./monta.mjs";
+import { apriInfo, chiudiInfo, infoDi, monta, rifaiConservando } from "./monta.mjs";
 import { applicaPf, pannelloPf } from "./pf.mjs";
-import { abbinaOggetti, applicaAzione, azioniOggetto, contoSintonia, statoOggetto, testiFoundry } from "./equip.mjs";
+import { abbinaOggetti, applicaAzione, azioniOggetto, contoSintonia, statoOggetto, suBottone, testiFoundry } from "./equip.mjs";
 
 /** Gli oggetti che il ponte mette nell'inventario (le armi stanno a parte): stessi tipi di ponte/scheda-dnd5e.mjs. */
 const TIPI_INVENTARIO = new Set(["equipment", "loot", "consumable", "tool", "container", "backpack"]);
-import { percorsoSlot, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
+import { apriDopoRiposo, percorsoSlot, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
 import { assicuraStile, installaTemaWizard, sfondoUrl, usaSchedaTavolo } from "./tema.mjs";
@@ -162,8 +162,10 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     if (this.#pannello.hidden || !aperto) return;
     const b = [...this.#radice.querySelectorAll(".sez--armi .ic, .sez--inventario .ic")].find(x => this.#oggettoDi.get(x) === aperto);
     if (!b) return chiudiInfo(this.#pannello);
-    apriInfo(this.#pannello, infoDi.get(b), b);
-    this.#aggiungiAzioniOggetto(b);
+    rifaiConservando(this.#pannello, () => {
+      apriInfo(this.#pannello, infoDi.get(b), b);
+      this.#aggiungiAzioniOggetto(b);
+    });
   }
 
   /** In fondo al riquadro di un'arma o di un oggetto: Equipaggia / Togli, Sintonizza / Togli la sintonia. */
@@ -200,13 +202,11 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
   async #azioneOggetto(b) {
     const item = this.actor.items.get(b.closest(".fs-ogg")?.dataset.id);
     if (!item || b.disabled || !this.isEditable) return;
-    b.disabled = true;
     try {
-      await applicaAzione(item, b.dataset.fsOgg);
+      await suBottone(b, () => applicaAzione(item, b.dataset.fsOgg));
     } catch (err) {
       console.error(`${MODULE_ID} | equipaggiamento dalla scheda`, err);
       ui.notifications.error(err.message);
-      b.disabled = false;
     }
   }
 
@@ -336,9 +336,9 @@ export function registraSchedaTavolo() {
   });
   installaTemaWizard();
   // Dopo un riposo lungo, chi prepara ogni giorno (mago, paladino, ranger...) trova subito la finestra degli
-  // incantesimi: e' il momento in cui si cambiano. Gira solo nel client che ha fatto il riposo.
+  // incantesimi: e' il momento in cui si cambiano. Gira solo nel client che ha fatto il riposo (vedi apriDopoRiposo).
   Hooks.on("dnd5e.restCompleted", (actor, result) => {
-    if (!(result?.longRest || result?.type === "long") || actor?.type !== "character" || !actor.isOwner || !usaSchedaTavolo(actor)) return;
+    if (!(result?.longRest || result?.type === "long") || actor?.type !== "character" || !apriDopoRiposo(actor, game.user, game.users) || !usaSchedaTavolo(actor)) return;
     const classe = Object.values(actor.classes ?? {}).find(c => isCaster(c) && preparaDopoRiposo(c.system.identifier));
     if (classe) setTimeout(() => openSpellStep(actor, classe.id), 300);
   });
