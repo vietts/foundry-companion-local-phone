@@ -11,6 +11,7 @@
 import { haSchedaTavolo, vesti } from "../scheda-tavolo/tema.mjs";
 import { barra, deveSaltare, riassumiPasso } from "./passi.mjs";
 import { confronta } from "./confronto.mjs";
+import { dopoRender, fotoDelClone, fotografa, statoNuovo } from "./stato.mjs";
 
 const t = k => game.i18n.localize(k);
 const f = (k, d) => game.i18n.format(k, d);
@@ -31,7 +32,7 @@ export function guidaAttiva() {
 /** Stato della guida per ogni wizard: apertura ancora su, passi gia' saltati, riepilogo confermato. */
 const stati = new WeakMap();
 const statoDi = app => {
-  if (!stati.has(app)) stati.set(app, { apertura: true, saltati: new Set(), confermato: false });
+  if (!stati.has(app)) stati.set(app, statoNuovo());
   return stati.get(app);
 };
 
@@ -52,21 +53,6 @@ function grezzo(step, actor) {
     p.opzionale = !!adv.configuration?.optional;
   }
   return p;
-}
-
-/** Livello, PF massimi, slot e oggetti: per il confronto prima/dopo. */
-function fotografa(a) {
-  const slot = {};
-  for (const [k, v] of Object.entries(a.system.spells ?? {})) {
-    if (!(v?.max > 0)) continue;
-    slot[k] = k === "pact" ? { max: v.max, livello: v.level } : { max: v.max };
-  }
-  return {
-    livello: a.system.details?.level ?? 0,
-    pfMax: a.system.attributes?.hp?.max ?? 0,
-    slot,
-    oggetti: a.items.map(i => ({ id: i.id, name: i.name, type: i.type }))
-  };
 }
 
 const bottoneAvanti = el => el.querySelector('[data-application-part="manager"] nav [data-action="next"], [data-application-part="manager"] nav [data-action="complete"]');
@@ -98,7 +84,7 @@ function mostraApertura(app, el, contenuto, riass, livello, st) {
 
 function mostraRiepilogo(app, el, st) {
   const contenuto = el.querySelector(".window-content");
-  const { righe, nuovi } = confronta(fotografa(app.actor), fotografa(app.clone));
+  const { righe, nuovi } = confronta(fotografa(app.actor), fotoDelClone(app));
   const livello = app.clone.system.details?.level;
   const div = sovrapponi(contenuto, "fs-lu-riepilogo", `
     <h2>${esc(t("FCP.LU.Riepilogo"))}</h2>
@@ -131,6 +117,7 @@ function passoCorrente(app, el) {
 
 function cornice(app, el) {
   const st = statoDi(app);
+  dopoRender(st);
   const contenuto = el.querySelector(".window-content");
   if (!contenuto) return;
   const passi = app.steps.filter(s => s.flow?.advancement);

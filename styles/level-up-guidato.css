@@ -151,7 +151,8 @@
   color: var(--ft-notte);
 }
 
-/* Sul telefono: a tutto schermo, sopra il companion, sotto la lista delle scelte (#fcp-picker, z 9000). */
+/* Sul telefono: a tutto schermo. Lo z-index resta quello di Foundry, cosi' conferme, avvisi e schede degli
+   oggetti aperti dal wizard gli stanno sopra. */
 .application.fs-tema.fs-lu.fs-lu-telefono {
   position: fixed !important;
   inset: 0 !important;
@@ -161,7 +162,6 @@
   max-width: none !important;
   max-height: none !important;
   transform: none !important;
-  z-index: 8000 !important;
   border-radius: 0;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);

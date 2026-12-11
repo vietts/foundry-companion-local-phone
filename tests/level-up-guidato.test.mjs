@@ -70,3 +70,22 @@ test("deveSaltare: una volta sola per passo", async () => {
   assert.equal(deveSaltare(s, 2, new Set([2])), false);
   assert.equal(deveSaltare(riassumiPasso({ type: "HitPoints", title: "Punti Ferita", level: 5, pfMedia: 5 }), 0, new Set()), false);
 });
+
+test("riepilogo: il clone si ricalcola prima della foto (PF dell'ultimo passo)", async () => {
+  const { fotoDelClone } = await import("../scripts/level-up-guidato/stato.mjs");
+  const clone = {
+    system: { details: { level: 5 }, attributes: { hp: { max: 33 } }, spells: {} },
+    items: [{ id: "a", name: "Falcetto", type: "weapon" }],
+    reset() { this.system.attributes.hp.max = 40; }
+  };
+  assert.equal(fotoDelClone({ clone }).pfMax, 40);
+});
+
+test("riepilogo: dopo un render la conferma va richiesta di nuovo", async () => {
+  const { statoNuovo, dopoRender } = await import("../scripts/level-up-guidato/stato.mjs");
+  const st = statoNuovo();
+  assert.deepEqual([st.apertura, st.confermato, st.saltati.size], [true, false, 0]);
+  st.confermato = true;
+  dopoRender(st);
+  assert.equal(st.confermato, false);
+});
