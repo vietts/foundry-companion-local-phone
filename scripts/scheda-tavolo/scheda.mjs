@@ -20,6 +20,10 @@ import { vistaDnd } from "./portale/schede-dnd.mjs";
 import { h } from "./portale/schede-vista.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta } from "./monta.mjs";
 import { applicaPf, pannelloPf } from "./pf.mjs";
+import { abbinaOggetti, applicaAzione, azioniOggetto, contoSintonia, statoOggetto, testiFoundry } from "./equip.mjs";
+
+/** Gli oggetti che il ponte mette nell'inventario (le armi stanno a parte): stessi tipi di ponte/scheda-dnd5e.mjs. */
+const TIPI_INVENTARIO = new Set(["equipment", "loot", "consumable", "tool", "container", "backpack"]);
 import { percorsoSlot, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
@@ -84,6 +88,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     this.#preparaSlot();
     this.#preparaAzioni();
     this.#preparaPf();
+    this.#preparaOggetti();
     this.#radice.scrollTop = alto;
   }
 
@@ -120,9 +125,89 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const azione = t.closest("[data-fs-azione]");
     if (azione) return this.#azione(azione);
     if (t.closest(".info-chiudi")) return chiudiInfo(this.#pannello);
+    const ogg = t.closest("[data-fs-ogg]");
+    if (ogg && this.#pannello.contains(ogg)) return this.#azioneOggetto(ogg);
     const conInfo = t.closest("button");
-    if (conInfo && infoDi.has(conInfo)) return apriInfo(this.#pannello, infoDi.get(conInfo), conInfo);
+    if (conInfo && infoDi.has(conInfo)) {
+      apriInfo(this.#pannello, infoDi.get(conInfo), conInfo);
+      return this.#aggiungiAzioniOggetto(conInfo);
+    }
     if (!this.#pannello.hidden && !this.#pannello.contains(t)) chiudiInfo(this.#pannello);
+  }
+
+  /** Bottone dell'icona → id dell'oggetto di Foundry (vedi equip.mjs, abbinaOggetti). */
+  #oggettoDi = new WeakMap();
+
+  /**
+   * Abbina le icone di armi e inventario agli oggetti e segna le armi equipaggiate (nel disegno del portale il
+   * segno c'e' solo sull'inventario). Se il riquadro di un oggetto era aperto, lo riapre con i dati nuovi.
+   */
+  #preparaOggetti() {
+    this.#oggettoDi = new WeakMap();
+    const items = [...this.actor.items];
+    const gruppi = [
+      [".sez--armi .ic", items.filter(i => i.type === "weapon")],
+      [".sez--inventario .ic", items.filter(i => TIPI_INVENTARIO.has(i.type))]
+    ];
+    for (const [sel, candidati] of gruppi) {
+      const bottoni = [...this.#radice.querySelectorAll(sel)];
+      const ids = abbinaOggetti(bottoni.map(b => b.getAttribute("aria-label")), candidati.map(i => ({ id: i.id, name: i.name })));
+      bottoni.forEach((b, n) => {
+        if (!ids[n]) return;
+        this.#oggettoDi.set(b, ids[n]);
+        if (candidati[0]?.type === "weapon") b.classList.toggle("ic--segnata", !!this.actor.items.get(ids[n])?.system.equipped);
+      });
+    }
+    const aperto = this.#pannello.querySelector(".fs-ogg")?.dataset.id;
+    if (this.#pannello.hidden || !aperto) return;
+    const b = [...this.#radice.querySelectorAll(".sez--armi .ic, .sez--inventario .ic")].find(x => this.#oggettoDi.get(x) === aperto);
+    if (!b) return chiudiInfo(this.#pannello);
+    apriInfo(this.#pannello, infoDi.get(b), b);
+    this.#aggiungiAzioniOggetto(b);
+  }
+
+  /** In fondo al riquadro di un'arma o di un oggetto: Equipaggia / Togli, Sintonizza / Togli la sintonia. */
+  #aggiungiAzioniOggetto(bottone) {
+    const id = this.#oggettoDi.get(bottone);
+    const item = id && this.actor.items.get(id);
+    if (!item || !this.isEditable) return;
+    const azioni = azioniOggetto(statoOggetto(item), contoSintonia(this.actor), testiFoundry());
+    if (!azioni) return;
+    const doc = this.#pannello.ownerDocument;
+    const box = doc.createElement("div");
+    box.className = "fs-ogg";
+    box.dataset.id = id;
+    for (const a of azioni.bottoni) {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = `fs-ogg-bottone${a.azione === "equipaggia" || a.azione === "sintonizza" ? " fs-ogg-primario" : ""}`;
+      b.dataset.fsOgg = a.azione;
+      b.textContent = a.testo;
+      if (a.spento) b.disabled = true;
+      box.append(b);
+    }
+    if (azioni.nota) {
+      const p = doc.createElement("p");
+      p.className = "fs-ogg-nota";
+      p.textContent = azioni.nota;
+      box.append(p);
+    }
+    // Subito sotto il titolo: e' la cosa da fare, la descrizione viene dopo.
+    const dopo = this.#pannello.querySelector(".info-righe, .info-sotto, .info-titolo");
+    (dopo ?? this.#pannello.querySelector(".info-corpo"))?.[dopo ? "after" : "append"](box);
+  }
+
+  async #azioneOggetto(b) {
+    const item = this.actor.items.get(b.closest(".fs-ogg")?.dataset.id);
+    if (!item || b.disabled || !this.isEditable) return;
+    b.disabled = true;
+    try {
+      await applicaAzione(item, b.dataset.fsOgg);
+    } catch (err) {
+      console.error(`${MODULE_ID} | equipaggiamento dalla scheda`, err);
+      ui.notifications.error(err.message);
+      b.disabled = false;
+    }
   }
 
   /** Il cuore dei PF si apre con un clic (o Invio) per chi puo' modificare il PG. */

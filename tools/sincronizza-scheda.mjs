@@ -151,7 +151,15 @@ const EXTRA = `/* ── dentro la finestra di Foundry ── */
 .fs-pf-ferita{border-color:#b9483a;background:rgba(185,72,58,.28)}
 .fs-pf-cura{border-color:#6f9a5a;background:rgba(111,154,90,.26)}
 .fs-pf-piccoli .fs-pf-bottone{flex:0 0 auto;min-height:36px;padding:0 16px;font-size:16px;line-height:36px}
-.fs-pf-piccoli .fs-pf-temp{flex:1}`;
+.fs-pf-piccoli .fs-pf-temp{flex:1}
+/* equipaggiare e sintonizzare: nel riquadro di un'arma o di un oggetto (equip.mjs) */
+.fs-ogg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.fs-ogg-bottone{flex:1;min-width:130px;min-height:44px;border-radius:999px;border:1px solid var(--filo-forte);background:var(--vetro-2);
+  text-align:center;font:400 18px/44px var(--etichette);color:var(--testo);transition:background .15s,color .15s}
+.fs-ogg-primario{background:var(--testo);color:var(--notte);border-color:var(--testo)}
+.fs-ogg-bottone:hover:not(:disabled),.fs-ogg-bottone:focus-visible{background:var(--testo);color:var(--notte);outline:none}
+.fs-ogg-bottone:disabled{opacity:.45;cursor:not-allowed}
+.fs-ogg-nota{flex-basis:100%;margin:2px 0 0;font:400 14px var(--etichette);color:var(--testo-3)}`;
 
 // Fuori dalla cornice: la finestra di Foundry senza margini interni, il disegno arriva fino al bordo.
 const FINESTRA = `.application.fs-scheda>.window-content{padding:0;overflow:hidden;background:#0e0d0b}`;

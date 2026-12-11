@@ -395,5 +395,11 @@
   "FCP.PF.Cura": "Heal",
   "FCP.PF.DaiTemp": "Give as temporary",
   "FCP.PF.ConTemp": "+{n} temporary",
-  "FCP.PF.TempGiaPiu": "Already has {n} temporary HP: they don't stack, it stays {n}."
+  "FCP.PF.TempGiaPiu": "Already has {n} temporary HP: they don't stack, it stays {n}.",
+  "FCP.Equip.Equipaggia": "Equip",
+  "FCP.Equip.Togli": "Unequip",
+  "FCP.Equip.Sintonizza": "Attune",
+  "FCP.Equip.TogliSintonia": "End attunement",
+  "FCP.Equip.Conto": "{usate} of {max} items attuned",
+  "FCP.Equip.Pieno": "{usate} of {max} items attuned: end one to attune this"
 }
