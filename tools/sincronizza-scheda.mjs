@@ -159,7 +159,14 @@ const EXTRA = `/* ── dentro la finestra di Foundry ── */
 .fs-ogg-primario{background:var(--testo);color:var(--notte);border-color:var(--testo)}
 .fs-ogg-bottone:hover:not(:disabled),.fs-ogg-bottone:focus-visible{background:var(--testo);color:var(--notte);outline:none}
 .fs-ogg-bottone:disabled{opacity:.45;cursor:not-allowed}
-.fs-ogg-nota{flex-basis:100%;margin:2px 0 0;font:400 14px var(--etichette);color:var(--testo-3)}`;
+.fs-ogg-nota{flex-basis:100%;margin:2px 0 0;font:400 14px var(--etichette);color:var(--testo-3)}
+/* i tiri dalla scheda (tiri.mjs): medaglioni, tiro salvezza, abilita', iniziativa */
+.fs-tiro{cursor:pointer;transition:transform .1s,background .15s}
+.fs-tiro:hover{transform:scale(1.05)}
+.fs-tiro:focus-visible{outline:2px solid var(--testo);outline-offset:3px}
+.abilita-voce.fs-tiro{border-radius:8px}
+.abilita-voce.fs-tiro:hover{transform:none;background:var(--vetro-2)}
+.medaglione-ts.fs-tiro:hover{transform:scale(1.2)}`;
 
 // Fuori dalla cornice: la finestra di Foundry senza margini interni, il disegno arriva fino al bordo.
 const FINESTRA = `.application.fs-scheda>.window-content{padding:0;overflow:hidden;background:#0e0d0b}`;
