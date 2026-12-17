@@ -1,0 +1,11 @@
+{
+  "name": "foundry-companion-local-phone",
+  "private": true,
+  "description": "Solo per i test: il modulo Foundry non usa dipendenze npm.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
