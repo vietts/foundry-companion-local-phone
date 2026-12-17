@@ -166,7 +166,10 @@ const EXTRA = `/* ── dentro la finestra di Foundry ── */
 .fs-tiro:focus-visible{outline:2px solid var(--testo);outline-offset:3px}
 .abilita-voce.fs-tiro{border-radius:8px}
 .abilita-voce.fs-tiro:hover{transform:none;background:var(--vetro-2)}
-.medaglione-ts.fs-tiro:hover{transform:scale(1.2)}`;
+.medaglione-ts.fs-tiro:hover{transform:scale(1.2)}
+/* un oggetto trascinato sopra la scheda (trascina.mjs) */
+&.fs-rilascio::after{content:"";position:absolute;inset:6px;z-index:5;pointer-events:none;border:2px dashed var(--testo);border-radius:14px;
+  background:rgba(255,255,255,.06)}`;
 
 // Fuori dalla cornice: la finestra di Foundry senza margini interni, il disegno arriva fino al bordo.
 const FINESTRA = `.application.fs-scheda>.window-content{padding:0;overflow:hidden;background:#0e0d0b}`;
