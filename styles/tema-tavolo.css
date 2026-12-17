@@ -434,6 +434,7 @@
   --ft-velo: linear-gradient(transparent, transparent);
   --ft-verde: #1d5c63;
   --ft-verde-scuro: #123f45;
+  --ft-verde-testo: #fff;
   color-scheme: light;
   box-shadow: 0 1px 3px rgba(31, 26, 20, 0.08), 0 12px 40px rgba(31, 26, 20, 0.18);
 }
@@ -481,19 +482,17 @@
   font-family: "Source Serif 4", Georgia, serif;
 }
 /* Il bottone che manda avanti (Passo successivo, Completa, Conferma, Riposo, il tiro «Normale»): verde pieno.
-   La configurazione del tiro ha tre bottoni «submit» in .dialog-buttons: verde solo quello predefinito. */
+   Nelle finestre di Foundry tutti i bottoni sono «submit»: verde solo il predefinito, o l'unico. */
 .application.fs-tema.fs-chiaro [data-application-part="manager"] > nav button:last-child,
 .application.fs-tema.fs-chiaro .fs-lu-bottoni button.fs-lu-primario,
-.application.fs-tema.fs-chiaro .window-content .form-footer button:is([type="submit"], .default, [autofocus]),
-.application.fs-tema.fs-chiaro .window-content .dialog-buttons button:is(.default, [autofocus]) {
+.application.fs-tema.fs-chiaro .window-content :is(.form-footer, .dialog-buttons) button:is(.default, [autofocus], :only-child) {
   border-color: var(--ft-verde);
   background: var(--ft-verde);
   color: #fff;
 }
 .application.fs-tema.fs-chiaro [data-application-part="manager"] > nav button:last-child:is(:hover, :focus-visible),
 .application.fs-tema.fs-chiaro .fs-lu-bottoni button.fs-lu-primario:is(:hover, :focus-visible),
-.application.fs-tema.fs-chiaro .window-content .form-footer button:is([type="submit"], .default, [autofocus]):is(:hover, :focus-visible),
-.application.fs-tema.fs-chiaro .window-content .dialog-buttons button:is(.default, [autofocus]):is(:hover, :focus-visible) {
+.application.fs-tema.fs-chiaro .window-content :is(.form-footer, .dialog-buttons) button:is(.default, [autofocus], :only-child):is(:hover, :focus-visible) {
   background: var(--ft-verde-scuro);
   color: #fff;
 }
@@ -523,4 +522,35 @@
   color: var(--ft-verde-scuro);
   font-style: normal;
   font-weight: 600;
+}
+
+/* ───────────── dettagli di dnd5e nei due vestiti ───────────── */
+
+/* Configurazione del tiro: il dado e la sua etichetta («d20») nei colori del vestito, non nel riquadro nero. */
+.application.fs-tema.roll-configuration .rolls .dice dnd5e-icon {
+  --icon-fill: var(--ft-filo-forte);
+}
+.application.fs-tema.roll-configuration .rolls .dice .label {
+  border: 1px solid var(--ft-filo);
+  border-radius: 999px;
+  background: var(--ft-vetro-2);
+  font: 600 13px/1.2 var(--ft-etichette);
+  color: var(--ft-testo-2);
+}
+
+/* La conferma «Ferma l'Avanzamento»: «Continua» e' la strada normale, fermarsi butta le scelte.
+   Classe ripetuta: deve vincere sul verde del bottone predefinito (che qui e' «Ferma»), anche al passaggio. */
+.application.fs-tema.fs-lu-conferma.fs-lu-conferma.fs-lu-conferma .form-footer button[data-action="no"] {
+  border-color: var(--ft-verde, var(--ft-testo));
+  background: var(--ft-verde, var(--ft-testo));
+  color: var(--ft-verde-testo, var(--ft-notte));
+}
+.application.fs-tema.fs-lu-conferma.fs-lu-conferma.fs-lu-conferma .form-footer button[data-action="yes"] {
+  border-color: var(--ft-filo-forte);
+  background: var(--ft-vetro-2);
+  color: var(--ft-sangue);
+}
+.application.fs-tema.fs-lu-conferma .window-content p {
+  font: 400 16px/1.4 var(--ft-corpo);
+  color: var(--ft-testo);
 }

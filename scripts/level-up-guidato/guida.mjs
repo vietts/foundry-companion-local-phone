@@ -173,6 +173,19 @@ function cornice(app, el) {
   else passoCorrente(app, el);
 }
 
+/** I wizard guidati per chiave, perche' la loro conferma di chiusura sappia di chi e'. */
+const conferme = new Map();
+let chiaviConferma = 0;
+
+/** Una volta per wizard: la conferma che apre (_confirmDialog di dnd5e) porta con se' la chiave del wizard. */
+function marcaConferma(app) {
+  if (app.fsLuChiave || typeof app._confirmDialog !== "function") return;
+  app.fsLuChiave = `fs-lu-${++chiaviConferma}`;
+  conferme.set(app.fsLuChiave, app);
+  const originale = app._confirmDialog.bind(app);
+  app._confirmDialog = config => originale({ ...config, fsLuConferma: app.fsLuChiave });
+}
+
 let installato = false;
 
 export function installaLevelUpGuidato() {
@@ -181,6 +194,7 @@ export function installaLevelUpGuidato() {
   Hooks.on("renderAdvancementManager", (app, element) => {
     if (!app.fsGuidato) return;
     aperti.add(app);
+    marcaConferma(app);
     vesti(element, app.actor, { ovunque: true }) || vestiTelefono(element, app.actor);
     element.classList.add("fs-lu");
     element.classList.toggle("fs-lu-telefono", element.ownerDocument.body.classList.contains("fcp-active"));
@@ -198,5 +212,16 @@ export function installaLevelUpGuidato() {
       console.error("foundry-companion-local-phone | level up guidato: cornice non riuscita", err);
     }
   });
-  Hooks.on("closeAdvancementManager", app => aperti.delete(app));
+  Hooks.on("closeAdvancementManager", app => {
+    aperti.delete(app);
+    // Dopo un attimo: la conferma si chiude insieme al wizard.
+    setTimeout(() => conferme.delete(app.fsLuChiave), 1000);
+  });
+  // La conferma «Ferma l'Avanzamento» (DialogV2 figlia del wizard): stesso vestito del level up guidato.
+  Hooks.on("renderDialogV2", (dialog, element) => {
+    const app = conferme.get(dialog.options?.fsLuConferma);
+    if (!app) return;
+    vesti(element, app.actor, { ovunque: true }) || vestiTelefono(element, app.actor);
+    element.classList.add("fs-lu-conferma");
+  });
 }
