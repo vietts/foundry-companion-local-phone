@@ -401,5 +401,12 @@
   "FCP.Ogg.Sintonizza": "Sintonizza",
   "FCP.Ogg.TogliSintonia": "Togli la sintonia",
   "FCP.Ogg.Conto": "{usate} su {max} oggetti sintonizzati",
-  "FCP.Ogg.Pieno": "{usate} su {max} oggetti sintonizzati: per questo devi toglierne uno"
+  "FCP.Ogg.Pieno": "{usate} su {max} oggetti sintonizzati: per questo devi toglierne uno",
+  "FCP.Tiro.Prova": "Prova di {nome}",
+  "FCP.Tiro.Salvezza": "Tiro salvezza su {nome}",
+  "FCP.Tiro.Abilita": "Prova di {nome}",
+  "FCP.Tiro.Iniziativa": "Tira l'iniziativa",
+  "FCP.Tiro.Lancia": "Lancia",
+  "FCP.Tiro.Attacca": "Attacca",
+  "FCP.Tiro.Usa": "Usa"
 }

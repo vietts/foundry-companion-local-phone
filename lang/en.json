@@ -401,5 +401,12 @@
   "FCP.Ogg.Sintonizza": "Attune",
   "FCP.Ogg.TogliSintonia": "End attunement",
   "FCP.Ogg.Conto": "{usate} of {max} items attuned",
-  "FCP.Ogg.Pieno": "{usate} of {max} items attuned: end one to attune this"
+  "FCP.Ogg.Pieno": "{usate} of {max} items attuned: end one to attune this",
+  "FCP.Tiro.Prova": "{nome} check",
+  "FCP.Tiro.Salvezza": "{nome} saving throw",
+  "FCP.Tiro.Abilita": "{nome} check",
+  "FCP.Tiro.Iniziativa": "Roll initiative",
+  "FCP.Tiro.Lancia": "Cast",
+  "FCP.Tiro.Attacca": "Attack",
+  "FCP.Tiro.Usa": "Use"
 }
