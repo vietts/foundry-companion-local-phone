@@ -1,7 +1,9 @@
 /**
  * Il vestito della Scheda del tavolo fuori dalla scheda: il wizard di level up di dnd5e e la finestra degli
- * incantesimi di classe lo prendono quando il PG usa la Scheda del tavolo e non siamo sul telefono
- * (sul telefono quelle finestre hanno il tema chiaro del companion).
+ * incantesimi di classe lo prendono quando il PG usa la Scheda del tavolo e non siamo sul telefono.
+ * Sul telefono le finestre di Foundry che il giocatore apre davvero (level up, riposi, configurazione del tiro,
+ * domanda dell'armatura di Daggerheart) prendono lo stesso vestito, scuro con la Scheda del tavolo e chiaro
+ * («Tavolo», i colori del companion) per tutti gli altri: `vestiTelefono`.
  */
 import { MODULE_ID } from "../constants.mjs";
 import { sfondoPer } from "./regole.mjs";
@@ -55,6 +57,22 @@ export function vesti(el, actor, { ovunque = false } = {}) {
   return true;
 }
 
+/** Siamo sul telefono (companion aperto in questo documento)? */
+const sulTelefono = doc => !!doc?.body?.classList.contains("fcp-active");
+
+/**
+ * Sul telefono: il vestito scuro se il PG ha la Scheda del tavolo, altrimenti quello chiaro del companion
+ * (classe `fs-chiaro`, che in tema-tavolo.css rimappa i colori). Fuori dal telefono non fa niente.
+ */
+export function vestiTelefono(el, actor) {
+  if (!el || !sulTelefono(el.ownerDocument)) return false;
+  if (vesti(el, actor, { ovunque: true })) return true;
+  assicuraStile(el.ownerDocument);
+  el.classList.add("fs-tema", "fs-chiaro");
+  el.classList.remove("theme-dark");
+  return true;
+}
+
 let installato = false;
 
 /** Il wizard di dnd5e e le finestre di riposo: a ogni render, se il PG usa la Scheda del tavolo, su il nostro vestito. */
@@ -65,8 +83,30 @@ export function installaTemaWizard() {
     // Il level up guidato si veste da se' (guida.mjs), anche sul telefono.
     if (!app.fsGuidato) vesti(element, app.actor ?? app.clone?.parent ?? null);
   });
-  // Le finestre di riposo di dnd5e (dai bottoni della scheda o dalla richiesta del GM).
+  // Le finestre di riposo di dnd5e (dai bottoni della scheda o dalla richiesta del GM). Sul telefono ci pensa
+  // installaFinestreTelefono.
   for (const nome of ["ShortRestDialog", "LongRestDialog"]) {
     Hooks.on(`render${nome}`, (app, element) => vesti(element, app.actor ?? app.document ?? null));
+  }
+}
+
+let installateTelefono = false;
+
+/** L'attore dietro una finestra di Foundry, dove c'e'. */
+const attoreDi = app => {
+  const a = app.actor ?? app.document ?? app.config?.subject?.actor ?? app.config?.subject ?? null;
+  return a?.documentName === "Actor" ? a : null;
+};
+
+/**
+ * Sul telefono, le altre finestre di Foundry che il giocatore apre davvero, nel vestito del companion:
+ * riposi e configurazione del tiro di dnd5e, domanda dell'armatura (riduzione del danno) di Daggerheart.
+ * I nomi delle classi che non esistono nel sistema attivo non fanno niente.
+ */
+export function installaFinestreTelefono() {
+  if (installateTelefono) return;
+  installateTelefono = true;
+  for (const nome of ["ShortRestDialog", "LongRestDialog", "RollConfigurationDialog", "DamageReductionDialog"]) {
+    Hooks.on(`render${nome}`, (app, element) => vestiTelefono(element, attoreDi(app)));
   }
 }

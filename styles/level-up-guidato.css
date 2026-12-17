@@ -192,3 +192,44 @@
   transform: translateX(-50%);
   padding: 20px 24px;
 }
+
+/* Sul telefono (#21): un solo bottone pieno in fondo, a tutta larghezza («Passo successivo» o «Completa»);
+   «Passo precedente» e «Riavvia» piccoli, come link, sopra di lui. */
+.application.fs-tema.fs-lu.fs-lu-telefono [data-application-part="manager"] > nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.application.fs-tema.fs-lu.fs-lu-telefono [data-application-part="manager"] > nav button:is([data-action="previous"], [data-action="restart"]) {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  font-size: 15px;
+  color: var(--ft-testo-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.application.fs-tema.fs-lu.fs-lu-telefono [data-application-part="manager"] > nav button:is([data-action="previous"], [data-action="restart"]) i {
+  display: none;
+}
+.application.fs-tema.fs-lu.fs-lu-telefono [data-application-part="manager"] > nav button:is([data-action="next"], [data-action="complete"]) {
+  flex: 1 0 100%;
+  min-height: 52px;
+  font-size: 17px;
+}
+/* Gli oggetti concessi: righe con icona da 40 px e nome, niente tabella. */
+.application.fs-tema.fs-lu.fs-lu-telefono .window-content .item-list > li {
+  min-height: 56px;
+  padding: 8px 12px;
+}
+.application.fs-tema.fs-lu.fs-lu-telefono .window-content .item-list img {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+}
+.application.fs-tema.fs-lu.fs-lu-telefono .window-content .item-list .item-controls {
+  flex: 0 0 auto;
+}
