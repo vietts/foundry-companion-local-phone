@@ -19,6 +19,7 @@ import { registerRemoteRefresh } from "./journal/doc-editor.mjs";
 import { startWakeLock } from "./wake-lock.mjs";
 import { installPicker } from "./app/picker.mjs";
 import { installAdvancementTheme } from "./app/advancement.mjs";
+import { installaFinestreTelefono } from "./scheda-tavolo/tema.mjs";
 import { installSpellStep, openSpellStep } from "./app/spell-step.mjs";
 import { installRecovery, reportError } from "./errors.mjs";
 import { logEvent, setLogContext, flushLogQueue, readLog } from "./error-log.mjs";
@@ -119,6 +120,8 @@ function activateCompanion() {
     installPicker();
     installAdvancementTheme();
   }
+  // Riposi, configurazione del tiro, armatura di Daggerheart: nel vestito del companion (#21).
+  installaFinestreTelefono();
   keepNoticesReadable();
   setLogContext(() => ({ tab: app?.activeTab ?? null, live: !!app?.live, companion: true, character: app?.actor?.name ?? null }));
   installRecovery();

@@ -7,8 +7,9 @@
  *  - i passi senza scelta (valori di scala, privilegi non opzionali) avanzati da soli, una volta sola;
  *  - il riepilogo «prima → dopo» al posto del salvataggio diretto: «Completa» lo apre, «Conferma» salva.
  * Uguale su computer e telefono (sul telefono a tutto schermo). Progetto: docs/superpowers/specs/2026-12-11-level-up-guidato-design.md
+ * Sul telefono vale per tutti i PG: chi non ha la Scheda del tavolo lo vede nel vestito chiaro del companion (#21).
  */
-import { haSchedaTavolo, vesti } from "../scheda-tavolo/tema.mjs";
+import { haSchedaTavolo, vestiTelefono, vesti } from "../scheda-tavolo/tema.mjs";
 import { barra, deveSaltare, passiVisibili, riassumiPasso } from "./passi.mjs";
 import { confronta } from "./confronto.mjs";
 import { attoreGuidaAttiva, dopoRender, fotoDelClone, fotografa, livelloNuovo, statoNuovo } from "./stato.mjs";
@@ -17,8 +18,9 @@ const t = k => game.i18n.localize(k);
 const f = (k, d) => game.i18n.format(k, d);
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
-/** Il level up di questo PG va guidato? (Scheda del tavolo, su qualsiasi schermo.) */
-export const usaGuidato = actor => actor?.type === "character" && haSchedaTavolo(actor);
+/** Il level up di questo PG va guidato? Scheda del tavolo su qualsiasi schermo; sul telefono sempre. */
+export const usaGuidato = actor => actor?.type === "character"
+  && (haSchedaTavolo(actor) || document.body.classList.contains("fcp-active"));
 
 /** I wizard guidati aperti: la lista delle scelte (picker.mjs) li usa per sapere se e per chi vestirsi. */
 const aperti = new Set();
@@ -179,7 +181,7 @@ export function installaLevelUpGuidato() {
   Hooks.on("renderAdvancementManager", (app, element) => {
     if (!app.fsGuidato) return;
     aperti.add(app);
-    vesti(element, app.actor, { ovunque: true });
+    vesti(element, app.actor, { ovunque: true }) || vestiTelefono(element, app.actor);
     element.classList.add("fs-lu");
     element.classList.toggle("fs-lu-telefono", element.ownerDocument.body.classList.contains("fcp-active"));
     element.classList.remove("theme-dark", "theme-light", "themed");

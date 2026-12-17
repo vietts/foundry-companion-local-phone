@@ -408,3 +408,116 @@
   color: #fffaf0;
   text-shadow: none;
 }
+
+/* ───────────── vestito chiaro: il telefono senza Scheda del tavolo (#21) ───────────── */
+
+/*
+ * Le finestre di Foundry aperte dal telefono (level up, riposi, configurazione del tiro, armatura di Daggerheart)
+ * per i PG senza la Scheda del tavolo: stesse regole del vestito scuro, con i colori e i font «Tavolo» del companion.
+ * tema.mjs (vestiTelefono) mette `fs-tema fs-chiaro`. Il verde e' solo per il bottone che manda avanti.
+ */
+.application.fs-tema.fs-chiaro {
+  --ft-notte: #f3ede1;
+  --ft-vetro: #fffcf6;
+  --ft-vetro-2: #faf6ee;
+  --ft-filo: #ebe3d3;
+  --ft-filo-forte: #ddd3c0;
+  --ft-testo: #1f1a14;
+  --ft-testo-2: #5b5145;
+  --ft-testo-3: #6b6052;
+  --ft-tinta: #e2eeed;
+  --ft-sangue: #a3302a;
+  --ft-speranza: #b07a12;
+  --ft-titoli: "Cinzel", Georgia, serif;
+  --ft-etichette: "Montserrat", system-ui, sans-serif;
+  --ft-corpo: "Montserrat", system-ui, sans-serif;
+  --ft-velo: linear-gradient(transparent, transparent);
+  --ft-verde: #1d5c63;
+  --ft-verde-scuro: #123f45;
+  color-scheme: light;
+  box-shadow: 0 1px 3px rgba(31, 26, 20, 0.08), 0 12px 40px rgba(31, 26, 20, 0.18);
+}
+.application.fs-tema.fs-chiaro .window-content :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  background: #fffcf6;
+}
+.application.fs-tema.fs-chiaro .window-content :is(input[type="checkbox"], input[type="radio"], dnd5e-checkbox) {
+  accent-color: var(--ft-verde);
+  --checkbox-checked-color: var(--ft-verde);
+  --checkbox-background-color: #fffcf6;
+  --checkbox-checkmark-color: #fff;
+}
+.application.fs-tema.fs-chiaro .window-content .item-list > li:hover {
+  background: #f6f0e4;
+}
+.application.fs-tema.fs-chiaro .window-content .item-list > li:hover :is(.title, .name) {
+  color: var(--ft-testo);
+}
+.application.fs-tema.fs-chiaro .window-content button {
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.application.fs-tema.fs-chiaro .window-content button:is(:hover, :focus-visible) {
+  background: #ece5d7;
+}
+.application.fs-tema.fs-chiaro .window-title {
+  font: 700 22px/1.15 var(--ft-titoli);
+}
+.application.fs-tema.fs-chiaro .window-content [data-application-part="header"] > h3 {
+  font: 700 20px/1.2 var(--ft-titoli);
+}
+.application.fs-tema.fs-chiaro .window-content .items-header :is(h4, .item-name),
+.application.fs-tema.fs-chiaro .window-content legend,
+.application.fs-tema.fs-chiaro .window-content .label-top > label {
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.application.fs-tema.fs-chiaro .window-content .item-list :is(.title, .name) {
+  font: 600 15px/1.25 var(--ft-corpo);
+}
+.application.fs-tema.fs-chiaro .window-content .breakdown span:not(.separator) {
+  font-family: "Source Serif 4", Georgia, serif;
+}
+/* Il bottone che manda avanti (Passo successivo, Completa, Conferma, Tira, Riposa): verde pieno. */
+.application.fs-tema.fs-chiaro [data-application-part="manager"] > nav button:last-child,
+.application.fs-tema.fs-chiaro .fs-lu-bottoni button.fs-lu-primario,
+.application.fs-tema.fs-chiaro .window-content .form-footer button:is([type="submit"], .default, [autofocus]) {
+  border-color: var(--ft-verde);
+  background: var(--ft-verde);
+  color: #fff;
+}
+.application.fs-tema.fs-chiaro [data-application-part="manager"] > nav button:last-child:is(:hover, :focus-visible),
+.application.fs-tema.fs-chiaro .fs-lu-bottoni button.fs-lu-primario:is(:hover, :focus-visible),
+.application.fs-tema.fs-chiaro .window-content .form-footer button:is([type="submit"], .default, [autofocus]):is(:hover, :focus-visible) {
+  background: var(--ft-verde-scuro);
+  color: #fff;
+}
+/* La barra dei passi: il passo di adesso in verde, come quello che si tocca. */
+.application.fs-tema.fs-chiaro .fs-lu-tappa.ora {
+  border-color: var(--ft-verde);
+  background: var(--ft-verde);
+  color: #fff;
+}
+.application.fs-tema.fs-chiaro .fs-lu-tappa {
+  font-weight: 600;
+  font-size: 13px;
+}
+.application.fs-tema.fs-chiaro .fs-lu-guida {
+  font: 500 15px/1.4 var(--ft-corpo);
+  font-style: normal;
+}
+.application.fs-tema.fs-chiaro .fs-lu-sopra :is(li, p, dd) {
+  font-family: var(--ft-corpo);
+  font-size: 16px;
+}
+.application.fs-tema.fs-chiaro .fs-lu-sopra h2 {
+  font: 700 24px/1.15 var(--ft-titoli);
+}
+.application.fs-tema.fs-chiaro .fs-lu-sopra li em {
+  background: var(--ft-tinta);
+  color: var(--ft-verde-scuro);
+  font-style: normal;
+  font-weight: 600;
+}
