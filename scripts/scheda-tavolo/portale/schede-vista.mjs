@@ -1,4 +1,4 @@
-// COPIA di tavolo-daggerheart/.deploy/portale/schede-vista.mjs (feat/schede-slot-patto): non modificare qui,
+// COPIA di tavolo-daggerheart/.deploy/portale/schede-vista.mjs (origin/main): non modificare qui,
 // cambia l'originale e rifai `node tools/sincronizza-scheda.mjs`.
 // La pagina Schede: i mattoni del disegno. Puro (niente DOM): le viste costruiscono un albero di nodi
 // { tag, props, figli, info } che schede.js monta nel documento. Cosi' i test leggono il disegno senza browser.
