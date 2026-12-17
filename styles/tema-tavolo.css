@@ -480,17 +480,20 @@
 .application.fs-tema.fs-chiaro .window-content .breakdown span:not(.separator) {
   font-family: "Source Serif 4", Georgia, serif;
 }
-/* Il bottone che manda avanti (Passo successivo, Completa, Conferma, Tira, Riposa): verde pieno. */
+/* Il bottone che manda avanti (Passo successivo, Completa, Conferma, Riposo, il tiro «Normale»): verde pieno.
+   La configurazione del tiro ha tre bottoni «submit» in .dialog-buttons: verde solo quello predefinito. */
 .application.fs-tema.fs-chiaro [data-application-part="manager"] > nav button:last-child,
 .application.fs-tema.fs-chiaro .fs-lu-bottoni button.fs-lu-primario,
-.application.fs-tema.fs-chiaro .window-content .form-footer button:is([type="submit"], .default, [autofocus]) {
+.application.fs-tema.fs-chiaro .window-content .form-footer button:is([type="submit"], .default, [autofocus]),
+.application.fs-tema.fs-chiaro .window-content .dialog-buttons button:is(.default, [autofocus]) {
   border-color: var(--ft-verde);
   background: var(--ft-verde);
   color: #fff;
 }
 .application.fs-tema.fs-chiaro [data-application-part="manager"] > nav button:last-child:is(:hover, :focus-visible),
 .application.fs-tema.fs-chiaro .fs-lu-bottoni button.fs-lu-primario:is(:hover, :focus-visible),
-.application.fs-tema.fs-chiaro .window-content .form-footer button:is([type="submit"], .default, [autofocus]):is(:hover, :focus-visible) {
+.application.fs-tema.fs-chiaro .window-content .form-footer button:is([type="submit"], .default, [autofocus]):is(:hover, :focus-visible),
+.application.fs-tema.fs-chiaro .window-content .dialog-buttons button:is(.default, [autofocus]):is(:hover, :focus-visible) {
   background: var(--ft-verde-scuro);
   color: #fff;
 }
