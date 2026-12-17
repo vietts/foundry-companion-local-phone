@@ -5,7 +5,8 @@
  * mai la predefinita.
  *
  * Per chi possiede il PG: caselle degli slot, PF, equipaggiamento, riposi, level up e i tiri (tiri.mjs): prove,
- * tiri salvezza, abilita', iniziativa e «Lancia» / «Attacca» / «Usa» nel riquadro di incantesimi, armi e capacita'.
+ * tiri salvezza, abilita', iniziativa e «Lancia» / «Attacca» / «Usa» nel riquadro di incantesimi, armi e capacita';
+ * oggetti trascinati sulla scheda con le regole di dnd5e (trascina.mjs).
  *
  * Trappole (vedi la ricerca dell'11/12/2026):
  * - il nome della classe e' parte dell'id salvato in flags.core.sheetClass: non rinominarla;
@@ -32,6 +33,7 @@ import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
 import { assicuraStile, installaTemaWizard, sfondoUrl, usaSchedaTavolo } from "./tema.mjs";
 import { leggiTiro, segnaTiri, testiTiri, tira, usoDi } from "./tiri.mjs";
+import { evidenziaRilascio, protoDnd5e, tipiRifiutati } from "./trascina.mjs";
 
 
 /** Un'immagine di Foundry: i percorsi relativi del mondo passano dal prefisso di Foundry. */
@@ -54,6 +56,28 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
   #tab = null;
   /** I dati del ponte dell'ultimo disegno (servono gli id delle abilita', che il disegno non porta). */
   #scheda = null;
+
+  /* ---------------- Trascinare oggetti sulla scheda (trascina.mjs) ---------------- */
+
+  /** Letti dalle funzioni di rilascio di dnd5e, che girano con questa scheda come `this`. */
+  static get unsupportedItemTypes() { return tipiRifiutati(); }
+  get inventorySource() { return this.actor; }
+
+  /**
+   * Un oggetto lasciato sulla scheda: come nella scheda PG di dnd5e (avanzamenti, level up della classe, consumabili
+   * sommati). Un oggetto del PG stesso non fa niente: qui non c'e' un elenco da riordinare.
+   */
+  async _onDropItem(event, item) {
+    if (!this.isEditable) return null;
+    if (this.actor.uuid === item.parent?.uuid) return null;
+    const dnd5e = protoDnd5e();
+    if (!dnd5e) return super._onDropItem(event, item);
+    return dnd5e._onDropCreateItems.call(this, event, [item]);
+  }
+
+  _onDropSingleItem(...args) { return protoDnd5e()._onDropSingleItem.apply(this, args); }
+  _onDropResetData(...args) { return protoDnd5e()._onDropResetData.apply(this, args); }
+  _onDropStackConsumables(...args) { return protoDnd5e()._onDropStackConsumables.apply(this, args); }
 
   /** Senza la classe "sheet": Carolingian UI attacca le sue regole a `.application.sheet`. */
   _initializeApplicationOptions(options) {
@@ -117,6 +141,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     content.replaceChildren(this.#cornice);
     this.#cornice.addEventListener("click", ev => this.#clic(ev));
     this.#cornice.addEventListener("keydown", ev => this.#tasto(ev));
+    evidenziaRilascio(this.#cornice, () => this.isEditable);
   }
 
   #clic(ev) {
