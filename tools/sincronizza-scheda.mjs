@@ -289,10 +289,14 @@ function scrivi(dest, dati, controlla, diversi) {
   writeFileSync(p, nuovo);
 }
 
+/** Le schede d'esempio vengono da un tavolo vero: in questo repo, pubblico, il personaggio non ha il suo nome. */
+const anonimo = (testo, a) => a !== "tests/fixtures/scheda-daggerheart.json" ? testo : testo
+  .replace(/^( "nome": )".*"/m, '$1"Personaggio di prova"').replace(/^( "ritratto": )".*"/m, '$1"assets/ritratto.webp"');
+
 export function sincronizza({ controlla = false } = {}) {
   const diversi = [];
   for (const [fonte, da, a] of TESTI) {
-    const testo = leggi(fonte, da);
+    const testo = anonimo(leggi(fonte, da), a);
     scrivi(a, a.endsWith(".json") ? testo : intestazione(fonte, da) + testo, controlla, diversi);
   }
   for (const [fonte, da, a] of BINARI) scrivi(a, leggi(fonte, da, true), controlla, diversi);
