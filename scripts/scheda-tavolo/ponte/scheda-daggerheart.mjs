@@ -37,7 +37,9 @@ export function schedaDaggerheart(vista, l) {
   const oggetti = elenco(vista.items);
   const nomePg = vista.name;
   const armatura = oggetti.find((o) => o.type === "armor" && o.system?.equipped) ?? oggetti.find((o) => o.type === "armor");
-  const punteggio = typeof s.armorScore === "object" ? s.armorScore?.value ?? null : s.armorScore ?? null;
+  // armorScore.max è il punteggio (armatura, scudi, effetti), .value le caselle GIÀ SEGNATE; nelle versioni vecchie era un numero
+  const totale = typeof s.armorScore === "object" ? s.armorScore : null;
+  const punteggio = totale ? totale.max ?? null : s.armorScore ?? null;
 
   return {
     ...schedaComune(vista, "daggerheart", {
@@ -57,8 +59,8 @@ export function schedaDaggerheart(vista, l) {
       evasione: s.evasion ?? null,
       armatura: {
         punteggio: punteggio ?? armatura?.system?.armor?.max ?? null,
-        segnati: armatura?.system?.armor?.current ?? 0,
-        max: armatura?.system?.armor?.max ?? punteggio ?? null,
+        segnati: totale?.value ?? armatura?.system?.armor?.current ?? 0,
+        max: totale?.max ?? armatura?.system?.armor?.max ?? punteggio ?? null,
       },
       soglie: { maggiore: s.damageThresholds?.major ?? null, grave: s.damageThresholds?.severe ?? null },
       pf: risorsa(s.resources?.hitPoints),
