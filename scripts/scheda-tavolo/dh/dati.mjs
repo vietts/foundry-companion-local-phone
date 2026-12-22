@@ -7,7 +7,7 @@ import { getSetting } from "../../settings.mjs";
 import { vistaDi } from "../ponte/vista.mjs";
 import { lettore } from "../ponte/comune.mjs";
 import { schedaDaggerheart } from "../ponte/scheda-daggerheart.mjs";
-import { comandiDaRighe, disegnoDh, idsDi } from "./disegno.mjs";
+import { comandiDaRighe, conArmatura, disegnoDh, idsDi } from "./disegno.mjs";
 
 /** Un percorso di Foundry → URL; i percorsi relativi del mondo passano dal prefisso di Foundry. */
 const url = p => (!p ? null : /^(https?:|data:|blob:|\/)/.test(p) ? p : foundry.utils.getRoute(p));
@@ -36,7 +36,7 @@ export async function preparaDisegno(actor, adapter, { mio = actor.isOwner, dadi
       { testo: t("FCP.Rest.Long"), dati: { "data-action": "rest", "data-kind": "long" } });
     if (s.deathMoveViable) azioni.push({ testo: t("FCP.DH.DeathMove"), dati: { "data-action": "rest", "data-kind": "deathMove" } });
   }
-  return disegnoDh(schedaDaggerheart(vista, lettore(vista, [], actor.name)), {
+  return disegnoDh(conArmatura(schedaDaggerheart(vista, lettore(vista, [], actor.name)), s.armorScore), {
     ids: idsDi(vista.items),
     img: url,
     arte,

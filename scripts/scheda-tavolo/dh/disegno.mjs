@@ -28,6 +28,16 @@ export function fileDaOrigine(origine) {
   return nome ? `${nome}.webp` : null;
 }
 
+/**
+ * L'armatura come la conta Foundry: `armorScore.max` e' il punteggio (armatura, scudi ed effetti), `value` le caselle gia'
+ * segnate. Il lettore del ponte prende `value` per il punteggio, e i massimi dal solo oggetto indossato.
+ */
+export function conArmatura(scheda, punteggio) {
+  if (!scheda.dh || !Number.isFinite(punteggio?.max)) return scheda;
+  const { max, value } = punteggio;
+  return { ...scheda, dh: { ...scheda.dh, armatura: { punteggio: max, segnati: value ?? 0, max } } };
+}
+
 /** Gli id degli oggetti nell'ordine in cui il disegno li mette (stessi filtri di ponte/scheda-daggerheart.mjs). */
 export function idsDi(items) {
   const di = f => items.filter(f).map(i => i._id);

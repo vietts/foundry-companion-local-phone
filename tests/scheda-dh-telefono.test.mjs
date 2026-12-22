@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { comandiDaRighe, disegnoDh, fileCarta, fileDaOrigine, idsDi } from "../scripts/scheda-tavolo/dh/disegno.mjs";
+import { comandiDaRighe, conArmatura, disegnoDh, fileCarta, fileDaOrigine, idsDi } from "../scripts/scheda-tavolo/dh/disegno.mjs";
 import { vistaDh } from "../scripts/scheda-tavolo/portale/schede-dh.mjs";
 import { testoDi, trova, tutti } from "../scripts/scheda-tavolo/portale/schede-vista.mjs";
 
@@ -129,4 +129,14 @@ test("le carte vive: dritte al centro, mai oltre i gradi previsti, col riflesso 
   assert.ok(nelloScorrere(-1).rx > 0 && nelloScorrere(1).rx < 0);
   assert.deepEqual(sottoIlMouse(0.5, 0.5), { rx: 0, ry: 0, gx: 50, gy: 50 });
   assert.ok(sottoIlMouse(1, 0).rx > 0 && sottoIlMouse(1, 0).ry > 0 && sottoIlMouse(1, 0).gx === 100);
+});
+
+test("lo scudo dice l'armatura totale, non le caselle segnate", () => {
+  const d = disegnoDh(conArmatura(esempio(), { value: 1, max: 4 }), gioco());
+  const scudo = tutti(d, conClasse("stemma--scudo"))[1];
+  const testi = n => (typeof n === "object" ? (n?.figli ?? []).flatMap(testi) : [String(n)]);
+  assert.ok(testi(scudo).includes("4") && !testi(scudo).includes("1"), testi(scudo).join("|"));
+  assert.equal(tutti(d, n => n.props?.["data-key"] === "armor").length, 4);
+  const senza = esempio();
+  assert.equal(conArmatura(senza, undefined), senza);
 });
