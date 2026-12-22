@@ -5,6 +5,7 @@
  */
 import { h } from "../portale/schede-vista.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta } from "../monta.mjs";
+import { carteVive } from "./carte-vive.mjs";
 
 export class CorniceDh {
   #radice;
@@ -14,6 +15,7 @@ export class CorniceDh {
   /** L'oggetto del riquadro aperto (data-fs-chiave), per riaprirlo dopo un ridisegno. */
   #aperto = null;
   #attore = null;
+  #carte;
 
   constructor(doc, { telefono = false } = {}) {
     const div = classe => Object.assign(doc.createElement("div"), { className: classe });
@@ -22,6 +24,7 @@ export class CorniceDh {
     this.#pannello = Object.assign(doc.createElement("aside"), { className: "info", hidden: true });
     this.el.append(div("fs-fondo"), this.#radice, this.#pannello);
     this.#radice.addEventListener("scroll", () => { if (this.el.isConnected) this.#alto = this.#radice.scrollTop; }, { passive: true });
+    this.#carte = carteVive(this.#radice);
     this.el.addEventListener("click", ev => this.#clic(ev));
     this.el.addEventListener("keydown", ev => this.#tasto(ev));
   }
@@ -38,6 +41,7 @@ export class CorniceDh {
     this.#applicaTab();
     this.#riapri();
     this.#radice.scrollTop = this.#alto = alto;
+    this.#carte();
   }
 
   #clic(ev) {

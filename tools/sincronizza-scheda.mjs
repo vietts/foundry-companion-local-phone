@@ -214,6 +214,14 @@ const EXTRA = `/* ── dentro la finestra di Foundry ── */
 .pg-carte .carta-nome{display:none}
 .pg-carte .mazzo--vault .carta{filter:none}
 .pg-carte .mazzo--vault .carta img{filter:saturate(.55) brightness(.85)}
+/* carte vere: spessore, ombra sul tavolo, inclinazione e riflesso (le variabili le scrive dh/carte-vive.mjs) */
+.pg-carte .carta-posto{perspective:900px}
+.pg-carte .carta:not(.carta--testo,.senza-img),.pg-carte .carta:not(.carta--testo,.senza-img):hover{border:0;
+transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out,box-shadow .18s ease-out;
+box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 2px 3px rgba(0,0,0,.5),calc(var(--ry,0deg)/1deg*-1.4px) calc(14px + var(--rx,0deg)/1deg*1.4px) 28px rgba(0,0,0,.55)}
+.pg-carte .carta:not(.carta--testo,.senza-img)::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+background:radial-gradient(circle at var(--gx,50%) var(--gy,-10%),rgba(255,255,255,.3),rgba(255,255,255,.07) 35%,transparent 60%);mix-blend-mode:soft-light}
+@media (prefers-reduced-motion:reduce){.pg-carte .carta:not(.carta--testo,.senza-img){transition:none}}
 .carta-testo{display:none;padding:18px 18px 20px;text-align:left}
 .carta-testo b{display:block;font:400 25px/1.1 var(--titoli);color:var(--testo)}
 .carta-testo small{display:block;margin:3px 0 10px;font:400 15px var(--etichette);color:var(--testo-3)}

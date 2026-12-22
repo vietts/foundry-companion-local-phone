@@ -113,3 +113,12 @@ test("il vestito scuro del resto dell'app sta tutto sotto la sua classe, e solo 
   const fuori = [...css.matchAll(/(?:^|[}{;])\s*([^@{};]+)\{/g)].map(m => m[1].trim()).filter(sel => !/fcp-notte/.test(sel));
   assert.deepEqual(fuori, []);
 });
+
+test("le carte vive: dritte al centro, mai oltre i gradi previsti, col riflesso dalla parte del mouse", async () => {
+  const { nelloScorrere, sottoIlMouse } = await import("../scripts/scheda-tavolo/dh/carte-vive.mjs");
+  for (const d of [0, 0.1, -0.15]) assert.equal(Math.abs(nelloScorrere(d).rx), 0);
+  assert.equal(nelloScorrere(5).rx, nelloScorrere(1).rx);
+  assert.ok(nelloScorrere(-1).rx > 0 && nelloScorrere(1).rx < 0);
+  assert.deepEqual(sottoIlMouse(0.5, 0.5), { rx: 0, ry: 0, gx: 50, gy: 50 });
+  assert.ok(sottoIlMouse(1, 0).rx > 0 && sottoIlMouse(1, 0).ry > 0 && sottoIlMouse(1, 0).gx === 100);
+});
