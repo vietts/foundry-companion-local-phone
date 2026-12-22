@@ -54,6 +54,17 @@ export function registerSettings() {
     default: ""
   });
 
+  // Daggerheart: the module ships no card art (it belongs to its publisher); the GM points at a folder of their own.
+  game.settings.register(MODULE_ID, SETTINGS.CARD_ART, {
+    name: "FCP.Settings.CardArt.Name",
+    hint: "FCP.Settings.CardArt.Hint",
+    scope: "world",
+    config: game.system.id === "daggerheart",
+    type: String,
+    default: "assets/carte-daggerheart",
+    requiresReload: true
+  });
+
   game.settings.registerMenu(MODULE_ID, "liveAccess", {
     name: "FCP.Live.Menu.Name",
     label: "FCP.Live.Menu.Label",

@@ -8,7 +8,8 @@ import { FOG_FLAG } from "../fog.mjs";
 import { GmNotes } from "./gm-notes.mjs";
 import { setDesktopForSession, isLivePlayer } from "../device.mjs";
 import { reportError, errorPart } from "../errors.mjs";
-import { sfondoUrl } from "../scheda-tavolo/tema.mjs";
+import { assicuraStile, sfondoUrl } from "../scheda-tavolo/tema.mjs";
+import { CorniceDh } from "../scheda-tavolo/dh/cornice.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const T = `modules/${MODULE_ID}/templates/parts`;
@@ -465,7 +466,10 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         context.chat = this.#diceBar();
         break;
       case "sheet":
-        context.sheet = actor ? await this.adapter.prepareSheet(actor) : { sections: [], rests: [] };
+        context.sheet = actor ? await this.adapter.prepareSheet(actor, {
+          dice: this.diceEnabled, pinned: this.pin?.actorId === actor.id ? this.pin.key : null
+        }) : { sections: [], rests: [] };
+        this.#disegno = context.sheet.disegno ?? null;
         context.hpDraft = this.#draft("hpAmount");
         if (!this.diceEnabled) this.#stripRolls(context.sheet);
         if (context.panes) {
@@ -841,9 +845,25 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
+  /** The tree of the portal's sheet for systems that draw it (Daggerheart), and the frame that keeps it on screen. */
+  #disegno = null;
+  #cornice = null;
+
+  /** The part is replaced at every render, the frame is not: scroll, open tab and open card stay where they were. */
+  #mountSheet() {
+    const place = this.element.querySelector("[data-fs-disegno]");
+    if (!place || !this.#disegno) return;
+    assicuraStile(document);
+    this.#cornice ??= new CorniceDh(document, { telefono: true });
+    place.append(this.#cornice.el);
+    this.#cornice.aggiorna(this.#disegno, { attore: this.actor?.id });
+    this.#disegno = null;
+  }
+
   async _onRender(context, options) {
     await super._onRender(context, options);
     const el = this.element;
+    this.#mountSheet();
     for (const strip of el.querySelectorAll(".fcp-targets-strip")) {
       const left = this._stripScroll?.[strip.closest("[data-application-part]")?.dataset.applicationPart];
       if (left) strip.scrollLeft = left;
@@ -992,7 +1012,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
   onChatChanged(message, { deleted = false, created = false } = {}) {
     this._chatCache.delete(message.id);
     // Rows that show a chat card's buttons (Daggerheart's «Damage» after an attack).
-    if (this.adapter.actionsFollowChat && message.system?.source?.actor === this.actor?.uuid) this.markDirty("actions");
+    if (this.adapter.actionsFollowChat && message.system?.source?.actor === this.actor?.uuid) this.markDirty("actions", "sheet");
     if (!deleted && !message.visible) return;
     // Only new messages are unread: an edit (a roll resolving, a card updating) is not news.
     if (this.activeTab !== "chat" && created) {
@@ -1172,7 +1192,8 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         ui.notifications.warn(game.i18n.localize("FCP.HpNotApplied"));
         return;
       }
-      input.value = "";
+      // The redraw that follows may have replaced the field already.
+      for (const field of [input, ...this.element.querySelectorAll("input[name=hpAmount]")]) field.value = "";
     } catch (err) {
       ui.notifications.error(game.i18n.format("FCP.Error.Action", { message: reportError("hp", err, actor) }));
     }

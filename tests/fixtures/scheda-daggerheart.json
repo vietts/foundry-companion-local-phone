@@ -1,0 +1,255 @@
+{
+ "versione": 1,
+ "sistema": "daggerheart",
+ "nome": "Personaggio di prova",
+ "ritratto": "assets/ritratto.webp",
+ "livello": 1,
+ "classe": "Druid",
+ "sottoclasse": "Warden of Renewal",
+ "stirpe": "Drakona/Firbolg",
+ "origine": "Wildborne",
+ "denaro": [
+  {
+   "nome": "handfuls",
+   "valore": 1
+  }
+ ],
+ "inventario": [
+  {
+   "nome": "Minor Health Potion",
+   "icona": "icons/consumables/potions/potion-tube-corked-red.webp",
+   "tipo": "consumable",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": "Clear 1d4 HP."
+  },
+  {
+   "nome": "50ft of Rope",
+   "icona": "icons/sundries/survival/rope-coiled-tan.webp",
+   "tipo": "loot",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": ""
+  },
+  {
+   "nome": "Basic Supplies",
+   "icona": "icons/containers/bags/sack-leather-stitched-brown.webp",
+   "tipo": "loot",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": ""
+  },
+  {
+   "nome": "Strange Dirty Pendant",
+   "icona": "icons/equipment/neck/necklace-carved-stone-spiral.webp",
+   "tipo": "loot",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": ""
+  },
+  {
+   "nome": "Leather Armor",
+   "icona": "icons/equipment/chest/breastplate-layered-leather-brown.webp",
+   "tipo": "armor",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": ""
+  },
+  {
+   "nome": "Torch",
+   "icona": "icons/sundries/lights/torch-brown-lit.webp",
+   "tipo": "loot",
+   "quantita": 1,
+   "equipaggiato": false,
+   "testo": ""
+  }
+ ],
+ "capacita": [
+  {
+   "nome": "Warden's Protection",
+   "icona": "icons/magic/nature/barrier-shield-wood-vines.webp",
+   "fonte": "Warden of Renewal",
+   "testo": "Once per long rest, spend 2 Hope to clear 2 Hit Points on 1d4 allies within Close range.",
+   "usi": null
+  },
+  {
+   "nome": "Evolution",
+   "icona": "icons/magic/nature/wolf-paw-glow-large-orange.webp",
+   "fonte": "Druid",
+   "testo": "**Spend 3 Hope** to transform into a Beastform without marking a Stress. When you do, choose one trait to raise by +1 until you drop out of that Beastform.",
+   "usi": null
+  },
+  {
+   "nome": "Unshakeable",
+   "icona": "icons/magic/control/buff-flight-wings-runes-blue-white.webp",
+   "fonte": "Drakona/Firbolg",
+   "testo": "When you would mark a Stress, roll a **d6**. On a result of 6, don't mark it.",
+   "usi": null
+  },
+  {
+   "nome": "Defender",
+   "icona": "icons/magic/defensive/shield-barrier-flaming-diamond-acid.webp",
+   "fonte": "Warden of Renewal",
+   "testo": "Your animal transformation embodies a healing guardian spirit. When you're in Beastform and an ally within Close range marks 2 or more Hit Points, you can mark a Stress to reduce the number of Hit Points they mark by 1.",
+   "usi": null
+  },
+  {
+   "nome": "Regeneration",
+   "icona": "icons/magic/nature/beam-hand-leaves-green.webp",
+   "fonte": "Warden of Renewal",
+   "testo": "Touch a creature and spend 3 Hope. That creature clears 1d4 Hit Points.",
+   "usi": null
+  },
+  {
+   "nome": "Beastform",
+   "icona": "icons/magic/nature/wolf-paw-glow-large-green.webp",
+   "fonte": "Druid",
+   "testo": "Mark a Stress to magically transform into a creature of your tier or lower from the Beastform list. You can drop out of this form at any time. While transformed, you can't use weapons or cast spells from domain cards, but you can still use other features or abilities you have access to. Spells you cast before you transform stay active and last for their normal duration, and you can talk and communicate as normal. Additionally, you gain the Beastform's features, add their Evasion bonus to your Evasion, and use the trait specified in their statistics for your attack. While you're in a Beastform, your armor becomes part of your body and you mark Armor Slots as usual; when you drop out of a Beastform, those marked Armor Slots remain marked. If you mark your last Hit Point, you automatically drop out of this form.",
+   "usi": null
+  },
+  {
+   "nome": "Lightfoot",
+   "icona": "icons/magic/control/debuff-energy-snare-blue.webp",
+   "fonte": "Wildborne",
+   "testo": "Your movement is naturally silent. You have advantage on rolls to move without being heard.",
+   "usi": null
+  },
+  {
+   "nome": "Clarity of Nature",
+   "icona": "icons/magic/nature/tree-twisted-glow-yellow.webp",
+   "fonte": "Warden of Renewal",
+   "testo": "Once per long rest, you can create a space of natural serenity within Close range. When you spend a few minutes resting within the space, clear Stress equal to your Instinct, distributed as you choose between you and your allies.",
+   "usi": null
+  },
+  {
+   "nome": "Wildtouch",
+   "icona": "icons/magic/nature/beam-hand-leaves-green.webp",
+   "fonte": "Druid",
+   "testo": "You can perform harmless, subtle effects that involve nature—such as causing a flower to rapidly grow, summoning a slight gust of wind, or starting a campfire— at will.",
+   "usi": null
+  },
+  {
+   "nome": "Regenerative Reach",
+   "icona": "icons/magic/nature/root-vines-entwined-leaves.webp",
+   "fonte": "Warden of Renewal",
+   "testo": "You can target creatures within Very Close range with your \"Regeneration\" feature.",
+   "usi": null
+  },
+  {
+   "nome": "Scales",
+   "icona": "icons/commodities/leather/scales-brown.webp",
+   "fonte": "Drakona/Firbolg",
+   "testo": "Your scales act as natural protection. When you would take Severe damage, you can **mark a Stress** to mark 1 fewer Hit Points.",
+   "usi": null
+  }
+ ],
+ "dh": {
+  "tratti": [
+   {
+    "id": "agility",
+    "nome": "Agilità",
+    "valore": 1
+   },
+   {
+    "id": "strength",
+    "nome": "Forza",
+    "valore": 0
+   },
+   {
+    "id": "finesse",
+    "nome": "Astuzia",
+    "valore": 1
+   },
+   {
+    "id": "instinct",
+    "nome": "Istinto",
+    "valore": 2
+   },
+   {
+    "id": "presence",
+    "nome": "Presenza",
+    "valore": -1
+   },
+   {
+    "id": "knowledge",
+    "nome": "Conoscenza",
+    "valore": 0
+   }
+  ],
+  "evasione": 10,
+  "armatura": {
+   "punteggio": 3,
+   "segnati": 0,
+   "max": 3
+  },
+  "soglie": {
+   "maggiore": 7,
+   "grave": 14
+  },
+  "pf": {
+   "valore": 2,
+   "max": 6
+  },
+  "stress": {
+   "valore": 1,
+   "max": 6
+  },
+  "speranza": {
+   "valore": 2,
+   "max": 6
+  },
+  "competenza": 1,
+  "esperienze": [
+   {
+    "nome": "Animal Whisperer",
+    "valore": 2
+   },
+   {
+    "nome": "Helpful",
+    "valore": 2
+   }
+  ],
+  "armi": [
+   {
+    "nome": "Shortstaff",
+    "icona": "icons/weapons/staves/staff-simple-carved.webp",
+    "slot": "primaria",
+    "tratto": "instinct",
+    "gittata": "Close",
+    "danno": "prof×d8+1 mag",
+    "testo": ""
+   },
+   {
+    "nome": "Round Shield",
+    "icona": "icons/equipment/shield/buckler-wooden-boss-brown.webp",
+    "slot": "secondaria",
+    "tratto": "strength",
+    "gittata": "Melee",
+    "danno": "prof×d4 phy",
+    "testo": ""
+   }
+  ],
+  "carte": [
+   {
+    "nome": "Gifted Tracker",
+    "icona": "systems/daggerheart/assets/icons/domains/domain-card/sage.png",
+    "dominio": "sage",
+    "livello": 1,
+    "richiamo": 0,
+    "tipo": "ability",
+    "testo": "When you're tracking a specific creature or group of creatures based on signs of their passage, you **can spend any number of Hope** and ask the GM that many questions from the following list.\n- What direction did they go?\n- How long ago did they pass through?\n- What were they doing in this location?\n- How many of them were here?\nWhen you encounter creatures you've tracked in this way, gain a +1 bonus to your Evasion against them.",
+    "nelVault": false
+   },
+   {
+    "nome": "Vicious Entangle",
+    "icona": "systems/daggerheart/assets/icons/domains/domain-card/sage.png",
+    "dominio": "sage",
+    "livello": 1,
+    "richiamo": 1,
+    "tipo": "spell",
+    "testo": "Make a **Spellcast Roll** against a target within Far range. On a success, roots and vines reach out from the ground, dealing **1d8+1** physical damage and temporarily _Restraining_ the target.\nAdditionally on a success, you can **spend a Hope** to temporarily _Restrain_ another adversary within Very Close range of your target.",
+    "nelVault": false
+   }
+  ]
+ }
+}

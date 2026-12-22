@@ -294,5 +294,66 @@ button{font:inherit;color:inherit}
 /* un oggetto trascinato sopra la scheda (trascina.mjs) */
 &.fs-rilascio::after{content:"";position:absolute;inset:6px;z-index:5;pointer-events:none;border:2px dashed var(--testo);border-radius:14px;
   background:rgba(255,255,255,.06)}
+/* ── Daggerheart (dh/): il disegno e' quello del portale, qui solo i comandi e le carte sotto ── */
+/* dopo il primo disegno niente entrata animata: la scheda si ridisegna a ogni cambio dell'attore */
+&.fs-fermo :is(.testata,.pg-cuore,.pg-vita,.pg-schede,.pg-carte){animation:none}
+.fs-tocca{cursor:pointer;transition:transform .1s,background .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.fs-tocca:focus-visible{outline:2px solid var(--testo);outline-offset:3px}
+.medaglione.fs-tocca:active,.stemma.fs-tocca:active{transform:scale(.94)}
+.medaglione.fs-fissato{background:var(--testo)}
+.medaglione.fs-fissato>*{color:var(--notte)}
+.casella.fs-tocca{position:relative}
+.casella.fs-tocca::after{content:"";position:absolute;inset:-10px -3px}
+.casella--rombo.fs-tocca::after{inset:-6px}
+[data-risorsa="armatura"] .piena{background:#7f9ab5;border-color:#c0d2e4}
+.info [data-risorsa="armatura"]{margin-top:12px}
+.info .casella{width:26px;height:26px}
+.info .fila-caselle{gap:10px}
+.sez-titolo.fs-con-bottone{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sez-titolo .fs-bottone{font-size:14px;padding:5px 12px}
+.esperienza.fs-tocca{padding-left:8px;padding-right:8px;margin:0 -8px}
+.esperienza.fs-scelta{border-radius:6px;background:var(--speranza);color:var(--notte)}
+.esperienza.fs-scelta b{color:var(--notte)}
+.riga:has(.ic){cursor:pointer}
+.fs-chips{display:flex;flex-wrap:wrap;gap:7px}
+.fs-chip{padding:6px 13px;border-radius:999px;border:1px solid var(--filo);font:400 15px/1.2 var(--etichette);color:var(--testo-3)}
+.fs-chip[aria-pressed="true"]{background:var(--testo);border-color:var(--testo);color:var(--notte)}
+.fs-effetto{margin:8px 0 0;font-size:15px;color:var(--testo-2)}
+/* le carte: sotto a tutto, grandi abbastanza da leggerle; colonne uguali, una sola quando e' stretto */
+.pg-carte{grid-area:carte;animation:sale .5s ease-out .24s both}
+.pg--dh{grid-template-areas:"testata" "cuore" "vita" "schede" "carte"}
+@container fs (min-width:1000px){
+  .pg--dh{grid-template-areas:"vita testata schede" "vita cuore schede" "carte carte carte";grid-template-rows:auto 1fr auto}
+  /* fermo in cima resterebbe dietro alle carte, che qui stanno sotto */
+  .pg--dh .pg-cuore{position:relative;top:auto}
+}
+.pg-carte .mazzo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 16px;align-items:start}
+.carta-posto{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;margin:0 auto}
+.pg-carte .carta{display:block;width:100%;border-radius:14px}
+.pg-carte .carta:hover{transform:none}
+.pg-carte .carta-nome{display:none}
+.pg-carte .mazzo--vault .carta{filter:none}
+.pg-carte .mazzo--vault .carta img{filter:saturate(.55) brightness(.85)}
+.carta-testo{display:none;padding:18px 18px 20px;text-align:left}
+.carta-testo b{display:block;font:400 25px/1.1 var(--titoli);color:var(--testo)}
+.carta-testo small{display:block;margin:3px 0 10px;font:400 15px var(--etichette);color:var(--testo-3)}
+.carta-testo p{margin:0 0 8px;font-size:16px;line-height:1.45;color:var(--testo-2)}
+.carta-testo strong{color:var(--testo);font-weight:600}
+/* senza illustrazione la carta e' il suo testo, alta quanto serve */
+.pg-carte .carta:is(.senza-img,.carta--testo){aspect-ratio:auto}
+.pg-carte .carta:is(.senza-img,.carta--testo) .carta-testo{display:block}
+.carta-comandi{display:flex;flex-wrap:wrap;gap:8px}
+.carta-comandi .fs-ogg-bottone{min-width:0;flex:1 1 auto;padding:0 14px}
+/* sul telefono: dentro la tab Scheda del companion, che ha gia' il quadro dietro */
+&.fs-telefono .fs-fondo{display:none}
+&.fs-telefono .schede-radice{padding:14px 14px 24px;-webkit-overflow-scrolling:touch}
+&.fs-telefono .testata{padding:0 44px}
+.pg-vita .fs-azioni{margin-top:14px}
+&.fs-telefono .fs-bottone{padding:9px 16px}
+&.fs-telefono .casella{width:20px;height:20px}
+&.fs-telefono .fila-caselle{gap:8px}
+&.fs-telefono .fila{grid-template-columns:6.4em 1fr auto;padding:9px 0}
+&.fs-telefono .medaglione-nome{font-size:clamp(11px,3vw,14px)}
+&.fs-telefono .carta:hover,&.fs-telefono .ic:hover{transform:none}
 }
 .application.fs-scheda>.window-content{padding:0;overflow:hidden;background:#0e0d0b}

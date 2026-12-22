@@ -4,6 +4,7 @@
  * (una finestra staccata di Foundry 14 vive in un altro documento: niente `document` globale).
  */
 import { h } from "./portale/schede-vista.mjs";
+import { grassetti } from "./testo.mjs";
 
 /** Le info di ogni nodo montato che ne ha (l'icona → il riquadro da aprire). */
 export const infoDi = new WeakMap();
@@ -21,19 +22,14 @@ export function monta(n, doc) {
   return e;
 }
 
-/** **grassetto** e _corsivo_ del testo piano del ponte → nodi. */
-function grassetti(riga) {
-  return riga.split(/(\*\*[^*]+\*\*|_[^_]+_)/).filter(Boolean).map(t =>
-    t.startsWith("**") ? h("strong", {}, t.slice(2, -2)) : t.startsWith("_") && t.endsWith("_") && t.length > 2 ? h("em", {}, t.slice(1, -1)) : t);
-}
-
-/** Il contenuto del riquadro descrittivo (albero puro). */
+/** Il contenuto del riquadro descrittivo (albero puro). `info.dentro`: nodi in piu', subito sotto il titolo. */
 export function corpoInfo(info) {
   return h("div", { class: "info-corpo" },
     h("button", { type: "button", class: "info-chiudi", "aria-label": "Chiudi" }, "×"),
     info.arte ? h("img", { class: "info-arte", src: info.arte, alt: "" }) : null,
     h("h3", { class: "info-titolo" }, info.titolo),
     info.sotto ? h("p", { class: "info-sotto" }, info.sotto) : null,
+    info.dentro ?? null,
     info.righe?.length ? h("dl", { class: "info-righe" }, info.righe.map(([k, v]) => h("div", { class: "info-riga" }, h("dt", {}, k), h("dd", {}, v)))) : null,
     info.testo ? h("div", { class: "info-testo" }, info.testo.split("\n").map(p => h("p", {}, ...grassetti(p)))) : null);
 }

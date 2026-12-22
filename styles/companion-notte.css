@@ -1,6 +1,6 @@
 /*
  * «Notte»: the look of the portal's sheet (dark glass over a blurred painting, IM Fell type) on the phone.
- * Only colours, type and the halo: sizes to tap, layout and behaviour stay those of companion.css. The class is on the
+ * Only colours and type (the sheet itself is the portal's, see scheda-tavolo/dh): sizes to tap, layout and behaviour stay those of companion.css. The class is on the
  * body, set by the companion when the system's adapter asks for it (`night`); every rule here starts from it.
  * One rule of colour, as in the light look: cream means «tap and something happens in the game».
  */
@@ -65,7 +65,7 @@ body.fcp-notte :is(#fcp-app, #fcp-picker) {
 }
 
 /* The painting: one still layer behind everything. The cards have no blur of their own, which would slow the scroll. */
-body.fcp-notte #fcp-app { overflow: hidden; isolation: isolate; }
+body.fcp-notte #fcp-app { overflow: clip; isolation: isolate; }
 body.fcp-notte #fcp-app::before,
 body.fcp-notte #fcp-app::after {
   content: "";
@@ -89,12 +89,6 @@ body.fcp-notte #fcp-app .fcp-header { background: none; position: relative; z-in
 body.fcp-notte #fcp-app .fcp-name b { font: 400 21px/1.1 var(--font-heading); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6); }
 body.fcp-notte #fcp-app .fcp-name small { font: 400 15px/1.25 var(--font-label); }
 body.fcp-notte #fcp-app .fcp-portrait { box-shadow: 0 0 0 1.5px rgba(255, 250, 240, 0.6); }
-
-/* Sheet: the portrait is in the halo, the name takes the whole line. */
-body.fcp-notte #fcp-app .fcp-header.big .fcp-portrait { display: none; }
-body.fcp-notte #fcp-app .fcp-header.big .fcp-identity { padding-left: var(--fcp-tap); }
-body.fcp-notte #fcp-app .fcp-header.big .fcp-name { text-align: center; }
-body.fcp-notte #fcp-app .fcp-header.big .fcp-name b { font-size: 28px; line-height: 1.05; white-space: normal; text-wrap: balance; }
 
 body.fcp-notte #fcp-app .fcp-more-menu { background: var(--fcp-solid); box-shadow: 0 0 0 1px var(--fcp-line-2), 0 16px 40px rgba(0, 0, 0, 0.6); }
 body.fcp-notte #fcp-app .fcp-nav { background: rgba(14, 13, 11, 0.9); }
@@ -171,66 +165,23 @@ body.fcp-notte #fcp-app .fcp-thresholds .cut span {
 body.fcp-notte #fcp-app .fcp-thresholds .band { text-align: center; }
 body.fcp-notte #fcp-app .fcp-thresholds .band small { font-size: 13px; }
 
-/* ---------- The halo: portrait, traits to roll, evasion and proficiency ---------- */
+/* ---------- The sheet: the portal's page, full height, scrolling by itself ---------- */
 
-.fcp-halo-wrap { display: flex; justify-content: center; margin: -10px 0 6px; }
-.fcp-halo { position: relative; width: min(100%, 304px); aspect-ratio: 1; }
-.fcp-halo-ring,
-.fcp-halo-face { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
-.fcp-halo-ring { width: 78%; border: 1px solid var(--fcp-line-2); background: rgba(10, 9, 8, 0.22); }
-.fcp-halo-face {
-  width: 57%;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  background: rgba(24, 22, 19, 0.78);
-  border: 2px solid rgba(255, 250, 240, 0.7);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
-}
-.fcp-halo-face img { width: 100%; height: 100%; border: 0; object-fit: cover; object-position: 50% 15%; }
-.fcp-halo-face span { font: 400 96px/1 var(--font-heading); color: var(--fcp-muted); }
+body.fcp-notte #fcp-app .fcp-tab[data-tab="sheet"]:has(> .fcp-disegno) { padding: 0; overflow: hidden; }
+body.fcp-notte #fcp-app .fcp-tab[data-tab="sheet"].active:has(> .fcp-disegno),
+body.fcp-notte #fcp-app.fcp-wide .fcp-tab[data-tab="sheet"]:has(> .fcp-disegno) { display: flex; flex-direction: column; }
+body.fcp-notte #fcp-app .fcp-disegno { flex: 1; min-height: 0; position: relative; }
+body.fcp-notte #fcp-app .fcp-tab:has(> .fcp-disegno) > .fcp-actorpicker { flex: none; padding: var(--fcp-s2) 56px 0 var(--fcp-s4); }
 
-#fcp-app .fcp-medal {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 21.5%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 2px;
-  border-radius: 50%;
-  background: rgba(24, 22, 19, 0.94);
-  box-shadow: inset 0 0 0 1px var(--fcp-line-2), 0 6px 14px rgba(0, 0, 0, 0.45);
-  color: var(--fcp-ink);
-}
-#fcp-app .fcp-medal b { font: 400 28px/1 var(--font-num); }
-#fcp-app .fcp-medal span { font: 400 11.5px/1 var(--font-label); color: var(--fcp-ink-2); }
-#fcp-app .fcp-medal:active { background: var(--fcp-ink); color: #14120f; }
-#fcp-app .fcp-medal:active span { color: inherit; }
-#fcp-app .fcp-medal.pinned { box-shadow: inset 0 0 0 2px var(--fcp-ink); }
-
-.fcp-emblem { position: absolute; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.fcp-emblem.shield { left: -14px; }
-.fcp-emblem.banner { right: -14px; }
-.fcp-emblem-shape { position: relative; display: grid; place-items: center; width: 50px; height: 56px; }
-.fcp-emblem-shape::before,
-.fcp-emblem-shape::after { content: ""; position: absolute; inset: 0; background: var(--fcp-line-2); clip-path: var(--shape); }
-.fcp-emblem-shape::after { inset: 2px; }
-.fcp-emblem.shield { --shape: polygon(50% 100%, 8% 72%, 0 12%, 50% 0, 100% 12%, 92% 72%); }
-.fcp-emblem.banner { --shape: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
-.fcp-emblem.shield .fcp-emblem-shape::after { background: linear-gradient(180deg, #46596d, #26313d); }
-.fcp-emblem.banner .fcp-emblem-shape { width: 48px; }
-.fcp-emblem.banner .fcp-emblem-shape::after { background: linear-gradient(180deg, #6b2820, #3a1410); }
-.fcp-emblem-shape b { position: relative; z-index: 1; font: 400 26px/1 var(--font-num); color: #f3ede1; }
-.fcp-emblem.banner b { margin-top: -8px; }
-.fcp-emblem-label { font: 400 14px/1 var(--font-label); color: var(--fcp-ink-2); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
-
-/* A short phone: a smaller halo, so the tracks are still on the first screen. */
-@media (max-height: 700px) and (max-width: 739px) { .fcp-halo { width: min(100%, 272px); } #fcp-app .fcp-medal span { font-size: 10.5px; } }
+/* Name, class and portrait are in the page: the header leaves only its menu, floating in the corner. */
+body.fcp-notte #fcp-app .fcp-header.big { position: absolute; top: 0; right: 0; z-index: 6; padding: calc(var(--fcp-safe-top) + 8px) 8px 0; border: 0; }
+body.fcp-notte #fcp-app .fcp-header.big :is(.fcp-portrait, .fcp-name) { display: none; }
+body.fcp-notte #fcp-app .fcp-header.big .fcp-more > summary { border-radius: 50%; background: rgba(14, 13, 11, 0.6); }
+body.fcp-notte #fcp-app .fcp-header.big .fcp-pin { position: fixed; left: 14px; right: 60px; top: calc(var(--fcp-safe-top) + 10px); margin: 0; background: var(--fcp-ink); color: #14120f; }
+body.fcp-notte #fcp-app:not(.fcp-wide):has(> .fcp-header.big) { padding-top: var(--fcp-safe-top); }
 
 /* ---------- Tablet ---------- */
 
 body.fcp-notte #fcp-app.fcp-wide > .fcp-header { background: none; }
+body.fcp-notte #fcp-app.fcp-wide > .fcp-tab[data-tab="sheet"] { grid-row: 1 / 4; grid-column: 1; }
+body.fcp-notte #fcp-app.fcp-wide > .fcp-header.big { position: relative; justify-self: end; align-self: start; grid-area: 1 / 1; padding-right: 12px; }

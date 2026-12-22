@@ -143,8 +143,6 @@
   "FCP.DH.Consumables": "Consumabili",
   "FCP.DH.Loot": "Bottino",
   "FCP.DH.Gold": "Oro",
-  "FCP.DH.Evasion": "Evasione",
-  "FCP.DH.Proficiency": "Competenza",
   "FCP.DH.Setup": "Setup: crea il personaggio",
   "FCP.DH.DeathMove": "Mossa di morte",
   "FCP.DH.ExperienceHint": "Tocca per aggiungerla al prossimo tiro (costa 1 Speranza)",
@@ -411,5 +409,11 @@
   "FCP.Tiro.Iniziativa": "Tira l'iniziativa",
   "FCP.Tiro.Lancia": "Lancia",
   "FCP.Tiro.Attacca": "Attacca",
-  "FCP.Tiro.Usa": "Usa"
+  "FCP.Tiro.Usa": "Usa",
+  "FCP.DH.DamageOrHeal": "Danno o cura",
+  "FCP.DH.DamageHint": "Danno: scrivi il totale, soglie e armatura le conta Foundry. Cura: scrivi i PF da togliere.",
+  "FCP.DH.ArmorHint": "Tocca una casella per segnarla o liberarla",
+  "FCP.DH.DropElsewhere": "Classe, stirpe, comunità e trasformazioni si aggiungono dalla scheda di Daggerheart (ingranaggio → Scheda).",
+  "FCP.Settings.CardArt.Name": "Illustrazioni delle carte",
+  "FCP.Settings.CardArt.Hint": "Cartella dei dati di Foundry con le carte di dominio illustrate, per esempio core_domain_card_a_soldiers_bond.webp. Dove manca il file, la carta mostra il suo testo."
 }

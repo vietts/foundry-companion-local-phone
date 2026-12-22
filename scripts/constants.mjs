@@ -21,7 +21,8 @@ export const SETTINGS = {
   LIVE_DAY: "liveDay",
   LIVE_LOGIN_URL: "liveLoginUrl",
   LIVE_DISPLAY: "liveDisplay",
-  MAP_COLLAPSED: "mapCollapsed"
+  MAP_COLLAPSED: "mapCollapsed",
+  CARD_ART: "cardArt"
 };
 
 /* Order of the bottom bar: what a player touches most often first, the map last. */

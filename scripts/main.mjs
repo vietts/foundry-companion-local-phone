@@ -13,6 +13,7 @@ import { activeScene } from "./movement.mjs";
 import { fogRecorder, registerFogHooks, FOG_FLAG } from "./fog.mjs";
 import { registerDocSheet } from "./journal/doc-sheet.mjs";
 import { registraSchedaTavolo } from "./scheda-tavolo/scheda.mjs";
+import { registraSchedaTavoloDh } from "./scheda-tavolo/dh/scheda-dh.mjs";
 import { installaControlloDoppioni } from "./app/doppioni.mjs";
 import { installaLevelUpGuidato } from "./level-up-guidato/guida.mjs";
 import { registerRemoteRefresh } from "./journal/doc-editor.mjs";
@@ -44,6 +45,7 @@ Hooks.once("init", () => {
   registerRemoteRefresh();
   // dnd5e: la scheda del portale come scheda di Foundry, da scegliere attore per attore
   registraSchedaTavolo();
+  registraSchedaTavoloDh();
   installaControlloDoppioni();
   installaLevelUpGuidato();
   // Runs on every client but only records on the active GM's (the one with a canvas).

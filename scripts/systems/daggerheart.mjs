@@ -2,11 +2,7 @@ import { SystemAdapter, loc, signed, equipToggle, plainText } from "./base.mjs";
 import { SETTINGS } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
 import { openCharacterSetup } from "../app/dh-setup.mjs";
-import { arco } from "../scheda-tavolo/portale/schede-vista.mjs";
-
-const TRAITS = ["agility", "strength", "finesse", "instinct", "presence", "knowledge"];
-/** Where each trait sits around the portrait, in % of the square: same arc as the portal, a little wider for thumbs. */
-const HALO = arco(TRAITS.length, { cx: 50, cy: 50, r: 39, da: 189, a: -9 });
+import { preparaDisegno } from "../scheda-tavolo/dh/dati.mjs";
 
 /** Text for one system label; icon-only information (recall cost, damage type) is rendered as text. */
 /** Number of entries of an Array or a Foundry Collection/Set (which has .size, not .length). */
@@ -130,103 +126,13 @@ export class DaggerheartAdapter extends SystemAdapter {
 
   /* ---------------- Sheet ---------------- */
 
-  async prepareSheet(actor) {
-    const s = actor.system;
-    const t = key => game.i18n.localize(key);
-    const traitLabel = key => {
-      const cfg = CONFIG.DH?.ACTOR?.abilities?.[key];
-      return cfg?.label ? game.i18n.localize(cfg.label) : key;
-    };
-
-    const sections = [
-      {
-        // The portrait with the traits around it, as on the portal: the template draws it before the tracks.
-        title: loc("DAGGERHEART.GENERAL.Trait.plural", "Traits"),
-        layout: "halo",
-        name: actor.name,
-        initial: (actor.name ?? "").trim().charAt(0).toUpperCase() || "?",
-        img: /mystery-man/.test(actor.img ?? "") ? null : actor.img,
-        emblems: [
-          { shape: "shield", label: loc("DAGGERHEART.GENERAL.evasion", t("FCP.DH.Evasion")), value: s.evasion },
-          { shape: "banner", label: loc("DAGGERHEART.GENERAL.proficiency", t("FCP.DH.Proficiency")), value: s.proficiency }
-        ].filter(e => e.value !== undefined && e.value !== null),
-        tiles: TRAITS.map((key, i) => {
-          const label = traitLabel(key);
-          const mod = signed(s.traits?.[key]?.value);
-          return {
-            label,
-            value: mod,
-            pos: HALO[i],
-            action: "roll",
-            data: { kind: "trait", key }
-          };
-        })
-      }
-    ];
-
-    const th = s.damageThresholds;
-    if (th?.major && th?.severe) {
-      const hp = t("FCP.DH.HPShort");
-      sections.push({
-        title: loc("DAGGERHEART.GENERAL.DamageThresholds.plural", t("FCP.DH.Thresholds")),
-        layout: "thresholds",
-        bands: [
-          { range: `1 – ${th.major - 1}`, sub: `1 ${hp}` },
-          { cut: th.major, range: `${th.major} – ${th.severe - 1}`, sub: `2 ${hp}` },
-          { cut: th.severe, range: `${th.severe} +`, sub: `3 ${hp}` }
-        ]
-      });
-    }
-
-    const experiences = Object.entries(s.experiences ?? {}).map(([id, e]) => ({
-      label: e.name || "—",
-      value: signed(e.value),
-      sub: this.selectedExperiences.has(id) ? t("FCP.DH.ExperienceSelected") : null,
-      prof: this.selectedExperiences.has(id),
-      action: "roll",
-      data: { kind: "experience", key: id }
-    }));
-    if (experiences.length) {
-      sections.push({ title: loc("DAGGERHEART.GENERAL.Experience.plural", "Experiences"), layout: "list", tiles: experiences });
-    }
-
-    // Conditions are rendered here by the template, between experiences and effects.
-    sections.push({ title: t("FCP.Conditions"), layout: "conditions" });
-
-    const effects = actor.effects
-      .filter(e => e.name && !e.disabled && !e.isSuppressed && !e.statuses?.size)
-      .map(e => ({ label: e.name, note: e.duration?.label ?? "" }));
-    if (effects.length) sections.push({ title: t("FCP.DH.ActiveEffects"), layout: "notes", lines: effects });
-
-    const passives = actor.items
-      .filter(i => i.type === "feature" && !count(i.system.actionsList) && this.#isAvailable(actor, i))
-      .map(i => ({ name: i.name, text: plainText(i.system.description, 200) }));
-    if (passives.length) sections.push({ title: t("FCP.DH.Passives"), layout: "passives", entries: passives });
-
-    const community = s.community?.name;
-    const bio = plainText(s.biography?.background, 420);
-    if (community || bio) {
-      sections.push({ title: t("FCP.DH.AboutTitle"), layout: "about", headline: community ?? "", note: community ? t("FCP.DH.Community") : "", text: bio });
-    }
-
-    const rests = [
-      { kind: "short", label: t("FCP.Rest.Short") },
-      { kind: "long", label: t("FCP.Rest.Long") }
-    ];
-    if (s.deathMoveViable) rests.push({ kind: "deathMove", label: t("FCP.DH.DeathMove") });
-
-    return {
-      modes: null,
-      // An empty character starts from the system's own creation window (dh-setup.mjs makes it tappable).
-      setup: s.needsCharacterSetup ? { action: "charSetup", label: t("FCP.DH.Setup") } : null,
-      sections,
-      rests,
-      conditionsInline: true
-    };
+  /** The portal's sheet, playable: drawn in scheda-tavolo/dh, the same as the desktop window. */
+  async prepareSheet(actor, { dice = true, pinned = null } = {}) {
+    return { sections: [], rests: [], disegno: await preparaDisegno(actor, this, { mio: true, dadi: dice, fissato: pinned, telefono: true }) };
   }
 
   /** Whether a feature applies to the character (e.g. subclass features not yet unlocked are hidden). */
-  #isAvailable(actor, item) {
+  isAvailable(actor, item) {
     try {
       return actor.system.isItemAvailable ? !!actor.system.isItemAvailable(item) : true;
     } catch (err) {
@@ -249,6 +155,7 @@ export class DaggerheartAdapter extends SystemAdapter {
         name: list.length > 1 && action.name && action.name !== item.name ? `${item.name}: ${action.name}` : item.name,
         img: action.img || item.img,
         meta: [base, this.#costText(action)].filter(Boolean).join(" · "),
+        cost: this.#costText(action),
         uses: this.#actionUses(action, item),
         action: "useItem",
         actionLabel: actionLabel ?? game.i18n.localize("FCP.Use"),
@@ -331,7 +238,7 @@ export class DaggerheartAdapter extends SystemAdapter {
 
     // Features with actions (class, subclass, ancestry, community, beastform...).
     const featureRows = [];
-    for (const f of actor.items.filter(i => i.type === "feature" && this.#isAvailable(actor, i))) {
+    for (const f of actor.items.filter(i => i.type === "feature" && this.isAvailable(actor, i))) {
       featureRows.push(...this.#actionRows(f).map(r => ({ ...r, uses: r.uses ?? this.#itemResource(f) })));
     }
     if (featureRows.length) groups.push({ title: game.i18n.localize("FCP.DH.Features"), items: featureRows });
@@ -533,11 +440,25 @@ export class DaggerheartAdapter extends SystemAdapter {
       case "rollDamage": return this.#rollDamage(data);
       case "rest": return this.rest(actor, data.kind);
       case "charSetup": return openCharacterSetup(actor);
+      case "levelUp": return this.#levelUp(actor);
       case "counter":
         if (data.box !== undefined) return this.setBox(actor, data.key, Number(data.box));
         return this.counter(actor, data.key, Number(data.delta));
     }
     return false;
+  }
+
+  /** Same as the system sheet: raise the level, then its own window does the rest. */
+  async #levelUp(actor) {
+    const { value, subclass } = actor.system.class ?? {};
+    if (!value || !subclass) return ui.notifications.error(game.i18n.localize("DAGGERHEART.UI.Notifications.missingClassOrSubclass"));
+    const LevelUp = game.system.api?.applications?.levelup?.CharacterLevelup;
+    if (!LevelUp) return false;
+    const { level } = actor.system.levelData;
+    if (level.changed <= level.current) await actor.updateLevel(level.current + 1);
+    // At the top level nothing changed: the system has already said so.
+    if (actor.system.levelData.canLevelUp) new LevelUp(actor).render({ force: true });
+    return true;
   }
 
   async #roll(actor, { kind, key }) {
