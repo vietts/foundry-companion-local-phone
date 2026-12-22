@@ -334,10 +334,21 @@ button{font:inherit;color:inherit}
 }
 @container fs (min-width:1000px){
   .pg--dh{grid-template-columns:minmax(330px,1fr) minmax(380px,1.15fr) minmax(330px,1fr);column-gap:22px;
-    grid-template-areas:"vita testata schede" "vita cuore schede" "carte carte carte";grid-template-rows:auto 1fr auto}
+    grid-template-areas:"vita testata schede" "vita cuore schede" "capacita capacita capacita" "carte carte carte";grid-template-rows:auto 1fr auto auto}
+  /* le capacita' sono tante (classe, stirpe, comunita'): una fascia sotto al ritratto, non in fondo alla colonna */
+  .pg--dh :is(.pg-schede,.tab){display:contents}
+  .pg--dh .tab-pannello{grid-area:schede;margin:0;animation:sale .5s ease-out .18s both}
+  .pg--dh .tab-pannello[data-pannello="capacita"]{grid-area:capacita}
+  &.fs-fermo .pg--dh .tab-pannello{animation:none}
   /* fermo in cima resterebbe dietro alle carte, che qui stanno sotto */
   .pg--dh .pg-cuore{position:relative;top:auto}
 }
+@container fs (min-width:700px){
+  .pg--dh .sez--capacita{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
+  .pg--dh .sez--capacita .riga{border:0}
+  .pg--dh .sez--capacita>.sez-titolo{grid-column:1/-1}
+}
+@container fs (min-width:1000px){.pg--dh .sez--capacita{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* tutte le carte della stessa misura, nel loadout e nel vault: tante colonne quante ne servono, da 3 a 5 */
 .pg-carte .mazzo{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 16px;align-items:flex-start}
 @container fs (min-width:700px){.pg-carte .carta-posto{width:calc((100% - 16px*(var(--colonne,3) - 1))/var(--colonne,3));margin:0}}
