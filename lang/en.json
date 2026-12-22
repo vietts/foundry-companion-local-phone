@@ -168,6 +168,7 @@
   "FCP.Unequip": "Unequip",
   "FCP.LevelShort": "Lv.",
   "FCP.DH.HPMarked": "HP marked",
+  "FCP.DH.MarkHP": "Mark HP",
   "FCP.DH.HPShort": "HP",
   "FCP.DH.Hope": "Hope",
   "FCP.DH.RollDamage": "Damage",

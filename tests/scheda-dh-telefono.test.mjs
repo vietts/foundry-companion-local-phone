@@ -140,3 +140,9 @@ test("lo scudo dice l'armatura totale, non le caselle segnate", () => {
   const senza = esempio();
   assert.equal(conArmatura(senza, undefined), senza);
 });
+
+test("toccare una soglia segna i suoi PF: 1, 2, 3", () => {
+  const soglie = g => tutti(disegnoDh(esempio(), g), conClasse("soglia")).map(n => [n.props["data-action"], n.props["data-key"], n.props["data-delta"]]);
+  assert.deepEqual(soglie(gioco()), [["counter", "hp", "1"], ["counter", "hp", "2"], ["counter", "hp", "3"]]);
+  assert.ok(soglie({}).every(([azione]) => azione === undefined));
+});

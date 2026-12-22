@@ -180,6 +180,8 @@ const EXTRA = `/* ── dentro la finestra di Foundry ── */
 .fs-tocca{cursor:pointer;transition:transform .1s,background .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .fs-tocca:focus-visible{outline:2px solid var(--testo);outline-offset:3px}
 .medaglione.fs-tocca:active,.stemma.fs-tocca:active{transform:scale(.94)}
+.soglia.fs-tocca:hover{background:var(--vetro-2)}
+.soglia.fs-tocca:active{background:rgba(185,72,58,.45)}
 .medaglione.fs-fissato{background:var(--testo)}
 .medaglione.fs-fissato>*{color:var(--notte)}
 .casella.fs-tocca{position:relative}

@@ -168,6 +168,7 @@
   "FCP.Unequip": "Togli",
   "FCP.LevelShort": "Liv.",
   "FCP.DH.HPMarked": "PF segnati",
+  "FCP.DH.MarkHP": "Segna PF",
   "FCP.DH.HPShort": "PF",
   "FCP.DH.Hope": "Speranza",
   "FCP.DH.RollDamage": "Danni",

@@ -151,6 +151,9 @@ export function disegnoDh(scheda, {
     if (scelte.has(e.id)) aggiungi(n, "fs-scelta");
   });
 
+  // Minore, Maggiore, Grave: un tocco segna i PF scritti sotto. L'armatura si segna a parte, o con «Danno o cura».
+  tutti(albero, conClasse("soglia")).forEach((n, i) =>
+    tocca(n, { "data-action": "counter", "data-key": "hp", "data-delta": String(i + 1) }, `${t("FCP.DH.MarkHP")}: ${i + 1}`));
   armatura(albero, scheda, t);
   dannoECura(albero, scheda, t);
   const vita = trova(albero, conClasse("pg-vita"));

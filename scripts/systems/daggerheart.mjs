@@ -443,7 +443,7 @@ export class DaggerheartAdapter extends SystemAdapter {
       case "levelUp": return this.#levelUp(actor);
       case "counter":
         if (data.box !== undefined) return this.setBox(actor, data.key, Number(data.box));
-        return this.counter(actor, data.key, Number(data.delta));
+        return this.#enqueue(() => this.counter(actor, data.key, Number(data.delta)));
     }
     return false;
   }
