@@ -143,6 +143,8 @@
   "FCP.DH.Consumables": "Consumables",
   "FCP.DH.Loot": "Loot",
   "FCP.DH.Gold": "Gold",
+  "FCP.DH.Evasion": "Evasion",
+  "FCP.DH.Proficiency": "Proficiency",
   "FCP.DH.Setup": "Setup: create your character",
   "FCP.DH.DeathMove": "Death move",
   "FCP.DH.ExperienceHint": "Tap to add to the next roll (costs 1 Hope)",

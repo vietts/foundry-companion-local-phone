@@ -68,6 +68,12 @@ export function vestiTelefono(el, actor) {
   if (!el || !sulTelefono(el.ownerDocument)) return false;
   if (vesti(el, actor, { ovunque: true })) return true;
   assicuraStile(el.ownerDocument);
+  // Il companion scuro (Daggerheart): stesso vestito scuro, col quadro del PG.
+  if (el.ownerDocument.body.classList.contains("fcp-notte")) {
+    el.classList.add("fs-tema");
+    if (actor) el.style.setProperty("--sfondo", sfondoUrl(actor));
+    return true;
+  }
   el.classList.add("fs-tema", "fs-chiaro");
   el.classList.remove("theme-dark");
   return true;

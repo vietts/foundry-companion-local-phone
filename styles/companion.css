@@ -3,6 +3,8 @@
 /* Fonts and icons ship with the module (no CDN): Cinzel and Montserrat for the interface, Source
    Serif 4 for quiet running text, all OFL, and Phosphor duotone (MIT). */
 @import url("./vendor/phosphor.css");
+/* The dark look of the «Scheda del tavolo», only under body.fcp-notte (Daggerheart). */
+@import url("./companion-notte.css");
 
 @font-face {
   font-family: "Cinzel";

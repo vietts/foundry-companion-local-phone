@@ -8,6 +8,7 @@ import { FOG_FLAG } from "../fog.mjs";
 import { GmNotes } from "./gm-notes.mjs";
 import { setDesktopForSession, isLivePlayer } from "../device.mjs";
 import { reportError, errorPart } from "../errors.mjs";
+import { sfondoUrl } from "../scheda-tavolo/tema.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const T = `modules/${MODULE_ID}/templates/parts`;
@@ -849,6 +850,10 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     el.classList.toggle("fcp-wide", this.wide);
     el.classList.toggle("fcp-live", this.live);
+    // On the body: the pickers open next to the companion, not inside it. The GM's notes stay on light paper.
+    const night = !!this.adapter.night && !this.gmMode;
+    document.body.classList.toggle("fcp-notte", night);
+    if (night && this.actor) document.body.style.setProperty("--fcp-sfondo", sfondoUrl(this.actor));
     if (options.isFirstRender) {
       this.wideQuery?.addEventListener("change", this.#onWideChange);
       this.padQuery?.addEventListener("change", this.#onPadChange);

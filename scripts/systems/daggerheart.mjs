@@ -2,8 +2,11 @@ import { SystemAdapter, loc, signed, equipToggle, plainText } from "./base.mjs";
 import { SETTINGS } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
 import { openCharacterSetup } from "../app/dh-setup.mjs";
+import { arco } from "../scheda-tavolo/portale/schede-vista.mjs";
 
 const TRAITS = ["agility", "strength", "finesse", "instinct", "presence", "knowledge"];
+/** Where each trait sits around the portrait, in % of the square: same arc as the portal, a little wider for thumbs. */
+const HALO = arco(TRAITS.length, { cx: 50, cy: 50, r: 39, da: 189, a: -9 });
 
 /** Text for one system label; icon-only information (recall cost, damage type) is rendered as text. */
 /** Number of entries of an Array or a Foundry Collection/Set (which has .size, not .length). */
@@ -36,6 +39,7 @@ function labelsToText(item) {
 export class DaggerheartAdapter extends SystemAdapter {
   static id = "daggerheart";
 
+  night = true;
   mode = "action"; // action | reaction | advantage | disadvantage
   defaultMode = "action";
   selectedExperiences = new Set();
@@ -136,15 +140,23 @@ export class DaggerheartAdapter extends SystemAdapter {
 
     const sections = [
       {
+        // The portrait with the traits around it, as on the portal: the template draws it before the tracks.
         title: loc("DAGGERHEART.GENERAL.Trait.plural", "Traits"),
-        layout: "grid",
-        cols: 3,
-        tiles: TRAITS.map(key => {
+        layout: "halo",
+        name: actor.name,
+        initial: (actor.name ?? "").trim().charAt(0).toUpperCase() || "?",
+        img: /mystery-man/.test(actor.img ?? "") ? null : actor.img,
+        emblems: [
+          { shape: "shield", label: loc("DAGGERHEART.GENERAL.evasion", t("FCP.DH.Evasion")), value: s.evasion },
+          { shape: "banner", label: loc("DAGGERHEART.GENERAL.proficiency", t("FCP.DH.Proficiency")), value: s.proficiency }
+        ].filter(e => e.value !== undefined && e.value !== null),
+        tiles: TRAITS.map((key, i) => {
           const label = traitLabel(key);
           const mod = signed(s.traits?.[key]?.value);
           return {
             label,
             value: mod,
+            pos: HALO[i],
             action: "roll",
             data: { kind: "trait", key }
           };
@@ -158,7 +170,6 @@ export class DaggerheartAdapter extends SystemAdapter {
       sections.push({
         title: loc("DAGGERHEART.GENERAL.DamageThresholds.plural", t("FCP.DH.Thresholds")),
         layout: "thresholds",
-        note: s.evasion !== undefined ? `${loc("DAGGERHEART.GENERAL.evasion")} ${s.evasion}` : "",
         bands: [
           { range: `1 – ${th.major - 1}`, sub: `1 ${hp}` },
           { cut: th.major, range: `${th.major} – ${th.severe - 1}`, sub: `2 ${hp}` },

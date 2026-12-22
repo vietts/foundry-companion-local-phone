@@ -17,6 +17,21 @@
   </div>
   {{/if}}
 
+  {{#each sheet.sections}}{{#if (eq this.layout "halo")}}
+  <div class="fcp-halo-wrap">
+    <div class="fcp-halo" role="group" aria-label="{{this.title}}">
+      <div class="fcp-halo-ring"></div>
+      <div class="fcp-halo-face">{{#if this.img}}<img src="{{this.img}}" alt="{{this.name}}">{{else}}<span>{{this.initial}}</span>{{/if}}</div>
+      {{#each this.tiles}}
+      <button type="button" class="fcp-medal {{#if this.rolls}}rolls{{/if}} {{#if this.pinned}}pinned{{/if}}" style="--x:{{this.pos.x}}%;--y:{{this.pos.y}}%" data-action="{{this.action}}" {{#each this.data}}data-{{@key}}="{{this}}" {{/each}}><b>{{this.value}}</b><span>{{this.label}}</span></button>
+      {{/each}}
+      {{#each this.emblems}}
+      <div class="fcp-emblem {{this.shape}}"><span class="fcp-emblem-shape"><b>{{this.value}}</b></span><span class="fcp-emblem-label">{{this.label}}</span></div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}{{/each}}
+
   {{#if header.meters}}
   <div class="fcp-section fcp-card fcp-meters">
     {{#each header.meters}}
@@ -101,7 +116,7 @@
   </div>
   {{/if}}
 
-  {{#each sheet.sections}}
+  {{#each sheet.sections}}{{#unless (eq this.layout "halo")}}
   <div class="fcp-section fcp-card fcp-layout-{{#if this.layout}}{{this.layout}}{{else}}grid{{/if}}">
     {{#if (eq this.layout "thresholds")}}
     <div class="fcp-headrow"><span class="fcp-label">{{this.title}}</span>{{#if this.note}}<span class="fcp-section-note">{{this.note}}</span>{{/if}}</div>
@@ -217,7 +232,7 @@
     </div>
     {{/if}}
   </div>
-  {{/each}}
+  {{/unless}}{{/each}}
 
   {{#unless sheet.conditionsInline}}
   {{#if conditions.length}}
