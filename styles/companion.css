@@ -3737,3 +3737,95 @@ body.fcp-active:has(#fcp-app) #fcp-reload { display: none; }
   text-align: center;
   opacity: 0.85;
 }
+
+/* ---------- Daggerheart character creation on the phone (dh-setup.mjs) ---------- */
+
+#fcp-app .fcp-setup button {
+  width: 100%;
+  min-height: 56px;
+  font-size: 17px;
+}
+
+/* The system's window is 700 px wide with fixed columns: full screen, one column, bigger things to tap. */
+@media (max-width: 739px), (max-height: 500px) {
+  body.fcp-active .application.fcp-dh-setup {
+    position: fixed !important;
+    top: calc(var(--fcp-safe-top) + 8px) !important;
+    left: 8px !important;
+    width: calc(100vw - 16px) !important;
+    height: calc(100dvh - var(--fcp-safe-top) - var(--fcp-safe-bottom) - 16px) !important;
+    max-height: none !important;
+    transform: none !important;
+  }
+  body.fcp-active .application.fcp-dh-setup > .window-content {
+    padding: 8px;
+    gap: 8px;
+  }
+  body.fcp-active .application.fcp-dh-setup .tab-navigation line-div { display: none; }
+  body.fcp-active .application.fcp-dh-setup .tab-navigation nav {
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+  }
+  body.fcp-active .application.fcp-dh-setup .tab-navigation nav a { min-height: 32px; }
+  body.fcp-active .application.fcp-dh-setup .tab-navigation nav a .descriptor { display: none; }
+  body.fcp-active .application.fcp-dh-setup .tab.active {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  body.fcp-active .application.fcp-dh-setup .selections-outer-container {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  body.fcp-active .application.fcp-dh-setup .selections-outer-container.enlarged { height: auto; }
+  body.fcp-active .application.fcp-dh-setup .selections-outer-container .selections-container {
+    width: 140px;
+    height: 200px;
+  }
+  body.fcp-active .application.fcp-dh-setup .ancestry-name input { width: 100%; }
+  body.fcp-active .application.fcp-dh-setup .traits-container { flex-direction: column; }
+  body.fcp-active .application.fcp-dh-setup .traits-container .section-inner-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  body.fcp-active .application.fcp-dh-setup .traits-container .section-inner-container .action-button {
+    position: static;
+    width: 100%;
+    height: 44px;
+  }
+  body.fcp-active .application.fcp-dh-setup .traits-container .traits-inner-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+    gap: 12px 4px;
+  }
+  body.fcp-active .application.fcp-dh-setup .traits-container .trait-container {
+    width: 100%;
+    height: auto;
+    align-items: center;
+    gap: 4px;
+  }
+  body.fcp-active .application.fcp-dh-setup .traits-container .trait-container select {
+    width: 72px;
+    height: 44px;
+  }
+  body.fcp-active .application.fcp-dh-setup .experiences-inner-container input { min-height: 44px; }
+  body.fcp-active .application.fcp-dh-setup .main-equipment-selection,
+  body.fcp-active .application.fcp-dh-setup .main-equipment-selection.triple { grid-template-columns: 1fr; }
+  body.fcp-active .application.fcp-dh-setup .equipment-selection .equipment-subsection {
+    justify-content: center;
+    gap: 12px;
+  }
+  body.fcp-active .application.fcp-dh-setup .equipment-selection .selections-container {
+    width: 140px;
+    min-height: 180px;
+    align-self: center;
+  }
+  body.fcp-active .application.fcp-dh-setup .suggestion-container { align-self: center; }
+  body.fcp-active .application.fcp-dh-setup .creation-action-footer { gap: 8px; }
+  body.fcp-active .application.fcp-dh-setup .creation-action-footer button { min-height: 48px; }
+}

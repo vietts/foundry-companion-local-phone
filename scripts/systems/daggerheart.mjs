@@ -1,6 +1,7 @@
 import { SystemAdapter, loc, signed, equipToggle, plainText } from "./base.mjs";
 import { SETTINGS } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
+import { openCharacterSetup } from "../app/dh-setup.mjs";
 
 const TRAITS = ["agility", "strength", "finesse", "instinct", "presence", "knowledge"];
 
@@ -205,6 +206,8 @@ export class DaggerheartAdapter extends SystemAdapter {
 
     return {
       modes: null,
+      // An empty character starts from the system's own creation window (dh-setup.mjs makes it tappable).
+      setup: s.needsCharacterSetup ? { action: "charSetup", label: t("FCP.DH.Setup") } : null,
       sections,
       rests,
       conditionsInline: true
@@ -518,6 +521,7 @@ export class DaggerheartAdapter extends SystemAdapter {
       case "toggleItem": return this.#toggleItem(actor, data);
       case "rollDamage": return this.#rollDamage(data);
       case "rest": return this.rest(actor, data.kind);
+      case "charSetup": return openCharacterSetup(actor);
       case "counter":
         if (data.box !== undefined) return this.setBox(actor, data.key, Number(data.box));
         return this.counter(actor, data.key, Number(data.delta));

@@ -167,6 +167,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       toggleItem: CompanionApp.#onAdapterAction,
       rest: CompanionApp.#onAdapterAction,
       levelUp: CompanionApp.#onAdapterAction,
+      charSetup: CompanionApp.#onAdapterAction,
       addSpells: CompanionApp.#onAdapterAction,
       spendUse: CompanionApp.#onAdapterAction,
       endConcentration: CompanionApp.#onAdapterAction,
