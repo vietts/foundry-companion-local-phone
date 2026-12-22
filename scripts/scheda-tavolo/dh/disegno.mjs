@@ -6,6 +6,7 @@
  * - le carte di dominio escono dalle schede (tab) e vanno sotto a tutto, grandi, col loro testo se manca l'illustrazione;
  * - si aggiunge quello che al portale non serve e al tavolo si': danno e cura, armatura, condizioni, riposi.
  */
+import { CARTE } from "./carte-id.mjs";
 import { vistaDh } from "../portale/schede-dh.mjs";
 import { caselle, h, maiusc, trova, tutti } from "../portale/schede-vista.mjs";
 import { grassetti } from "../testo.mjs";
@@ -18,6 +19,13 @@ export function fileCarta(nome, dominio) {
   const slug = String(nome ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "")
     .replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
   return slug ? `${dominio === "dread" ? "the_void" : "core"}_domain_card_${slug}.webp` : null;
+}
+
+/** Lo stesso file, dalla provenienza della carta (`_stats.compendiumSource`): vale anche coi nomi tradotti. */
+export function fileDaOrigine(origine) {
+  const id = String(origine ?? "").split(".").pop();
+  const nome = Object.hasOwn(CARTE, id) ? CARTE[id] : null;
+  return nome ? `${nome}.webp` : null;
 }
 
 /** Gli id degli oggetti nell'ordine in cui il disegno li mette (stessi filtri di ponte/scheda-daggerheart.mjs). */
@@ -84,6 +92,7 @@ function toccaCaselle(fila, chiave, nome) {
  * @param {object} o.ids        gli id degli oggetti (idsDi)
  * @param {Function} o.img      percorso di Foundry → URL
  * @param {Function} o.arte     file dell'illustrazione → URL, o null
+ * @param {Record<string,string>} o.origini  nome della carta → compendiumSource
  * @param {boolean} o.mio       chi guarda puo' giocare il PG? Se no il disegno resta da leggere
  * @param {boolean} o.dadi      si tira dalla scheda (altrimenti un tratto mostra cosa tirare al tavolo)
  * @param {string} o.fissato    il tratto mostrato, senza dadi
@@ -96,11 +105,11 @@ function toccaCaselle(fila, chiave, nome) {
  * @param {Function} o.t        chiave → testo
  */
 export function disegnoDh(scheda, {
-  ids = {}, img = p => p || null, arte = () => null, mio = false, dadi = true, fissato = null, esperienze = [],
+  ids = {}, img = p => p || null, arte = () => null, origini = {}, mio = false, dadi = true, fissato = null, esperienze = [],
   scelte = new Set(), comandi = {}, condizioni = [], effetti = [], azioni = [], t = k => k
 } = {}) {
   const domini = new Map((scheda.dh?.carte ?? []).map(c => [c.nome, c.dominio]));
-  const albero = vistaDh(scheda, { img, artCarta: nome => { const f = fileCarta(nome, domini.get(nome)); return f && arte(f); } });
+  const albero = vistaDh(scheda, { img, artCarta: nome => { const f = fileDaOrigine(origini[nome]) ?? fileCarta(nome, domini.get(nome)); return f && arte(f); } });
 
   // Ogni riquadro sa di quale oggetto parla: dopo un ridisegno si riapre lo stesso, coi numeri nuovi.
   const lega = (id, sel) => tutti(trova(albero, n => n.props?.["data-sezione"] === id), sel).forEach((n, i) => {

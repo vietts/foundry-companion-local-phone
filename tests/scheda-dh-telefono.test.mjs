@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { comandiDaRighe, disegnoDh, fileCarta, idsDi } from "../scripts/scheda-tavolo/dh/disegno.mjs";
+import { comandiDaRighe, disegnoDh, fileCarta, fileDaOrigine, idsDi } from "../scripts/scheda-tavolo/dh/disegno.mjs";
 import { vistaDh } from "../scripts/scheda-tavolo/portale/schede-dh.mjs";
 import { testoDi, trova, tutti } from "../scripts/scheda-tavolo/portale/schede-vista.mjs";
 
@@ -96,6 +96,14 @@ test("il file della carta: come sul portale, col dominio Dread a parte", () => {
   assert.equal(fileCarta("A Soldier's Bond", "blade"), "core_domain_card_a_soldiers_bond.webp");
   assert.equal(fileCarta("Umbral Veil", "dread"), "the_void_domain_card_umbral_veil.webp");
   assert.equal(fileCarta("", "sage"), null);
+});
+
+test("una carta col nome tradotto trova la sua illustrazione dalla provenienza", () => {
+  const file = "core_domain_card_vicious_entangle.webp";
+  assert.equal(fileDaOrigine("Compendium.daggerheart.domains.Item.qvpvTnkAoRn9vYO4"), file);
+  assert.equal(fileDaOrigine("Compendium.world.domains-it.Item.qvpvTnkAoRn9vYO4"), file);
+  assert.equal(fileDaOrigine(null), null);
+  assert.equal(fileDaOrigine("Compendium.mio.carte.Item.constructor"), null);
 });
 
 test("il vestito scuro del resto dell'app sta tutto sotto la sua classe, e solo per Daggerheart", () => {

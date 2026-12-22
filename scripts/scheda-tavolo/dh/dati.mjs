@@ -40,6 +40,7 @@ export async function preparaDisegno(actor, adapter, { mio = actor.isOwner, dadi
     ids: idsDi(vista.items),
     img: url,
     arte,
+    origini: Object.fromEntries(actor.items.filter(i => i.type === "domainCard").map(i => [i.name, i._stats?.compendiumSource])),
     mio, dadi, fissato, t, azioni,
     esperienze: Object.entries(s.experiences ?? {}).filter(([, e]) => e?.name).map(([id, e]) => ({ id, nome: e.name })),
     scelte: adapter.selectedExperiences,
