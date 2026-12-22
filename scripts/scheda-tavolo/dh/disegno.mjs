@@ -144,12 +144,7 @@ export function disegnoDh(scheda, {
   armatura(albero, scheda, t);
   dannoECura(albero, scheda, t);
   const vita = trova(albero, conClasse("pg-vita"));
-  if (condizioni.length || effetti.length) vita.figli.push(h("section", { class: "sez sez--condizioni" },
-    h("h2", { class: "sez-titolo" }, t("FCP.Conditions")),
-    condizioni.length ? h("div", { class: "fs-chips" }, condizioni.map(c => h("button", {
-      type: "button", class: "fs-chip", "data-action": "toggleStatus", "data-status-id": c.id, "aria-pressed": String(!!c.active)
-    }, c.name))) : null,
-    effetti.map(e => h("p", { class: "fs-effetto" }, e))));
+  if (condizioni.length || effetti.length) vita.figli.push(condizioniChiuse(condizioni, effetti, t));
   // La testa resta quella del portale: riposi e livello in fondo alla colonna. Sopra solo «crea il personaggio».
   for (const [dove, sue] of [["testata", azioni.filter(a => a.sopra)], ["pg-vita", azioni.filter(a => !a.sopra)]]) {
     if (sue.length) trova(albero, conClasse(dove)).figli.push(h("div", { class: "fs-azioni" }, sue.map(a => bottone(a.testo, a.dati))));
@@ -188,19 +183,31 @@ function carteSotto(albero, scheda, comandi) {
       return h("div", { class: "carta-posto" }, n, suoi.length ? h("div", { class: "carta-comandi" }, bottoni(suoi)) : null);
     });
   }
-  albero.figli.push(h("div", { class: "pg-carte" }, pannello.figli));
+  const colonne = Math.min(5, Math.max(3, carte.filter(c => !c.nelVault).length));
+  albero.figli.push(h("div", { class: "pg-carte", style: `--colonne:${colonne}` }, pannello.figli));
 }
 
-/** Lo scudo dell'armatura apre le sue caselle: sul portale e' un numero solo. */
+/** Le caselle dell'armatura fra le Risorse, da segnare come le altre: sul portale lo scudo dice solo il conto. */
 function armatura(albero, scheda, t) {
   const a = scheda.dh?.armatura;
-  const scudo = tutti(albero, conClasse("stemma--scudo"))[1];
-  if (!scudo || !(a?.max > 0)) return;
+  const risorse = trova(albero, n => n.props?.["data-sezione"] === "risorse");
+  if (!risorse || !(a?.max > 0)) return;
   const nome = t("FCP.DH.ArmorLabel");
   const fila = caselle("armatura", { valore: a.segnati, max: a.max }, { titolo: nome });
   toccaCaselle(fila, "armor", nome);
-  tocca(scudo, { "data-fs-chiave": "armatura" }, `${nome} ${a.segnati}/${a.max}`);
-  scudo.info = { titolo: nome, sotto: t("FCP.DH.ArmorHint"), dentro: [fila] };
+  risorse.figli.push(fila);
+}
+
+/** Condizioni ed effetti: chiusi, col nome di quelli attivi nel titolo. Resta aperto se lo si apre (cornice.mjs). */
+function condizioniChiuse(condizioni, effetti, t) {
+  const attive = [...condizioni.filter(c => c.active).map(c => c.name), ...effetti];
+  return h("details", { class: "sez sez--condizioni", "data-fs-piega": "condizioni" },
+    h("summary", { class: "sez-titolo" }, h("span", {}, t("FCP.Conditions")),
+      attive.length ? h("span", { class: "fs-attive" }, attive.join(" · ")) : null),
+    condizioni.length ? h("div", { class: "fs-chips" }, condizioni.map(c => h("button", {
+      type: "button", class: "fs-chip", "data-action": "toggleStatus", "data-status-id": c.id, "aria-pressed": String(!!c.active)
+    }, c.name))) : null,
+    effetti.map(e => h("p", { class: "fs-effetto" }, e)));
 }
 
 /** «Danno o cura», accanto al titolo delle soglie: il numero passa da soglie e armatura come dalla chat. */

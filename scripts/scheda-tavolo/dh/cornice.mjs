@@ -36,8 +36,11 @@ export class CorniceDh {
     if (sfondo) this.el.style.setProperty("--sfondo", sfondo);
     const alto = this.#alto;
     const primo = !this.#radice.childElementCount;
+    // Le sezioni a scomparsa aperte restano aperte: si guardano qui, un evento "toggle" arriverebbe tardi.
+    const aperte = altro ? [] : [...this.#radice.querySelectorAll("details[data-fs-piega][open]")].map(d => d.dataset.fsPiega);
     this.#radice.replaceChildren(monta(albero ?? h("p", { class: "vuoto" }, "Questa scheda non si riesce a mostrare."), this.el.ownerDocument));
     this.el.classList.toggle("fs-fermo", !primo && !altro);
+    this.#radice.querySelectorAll("details[data-fs-piega]").forEach(d => { d.open = aperte.includes(d.dataset.fsPiega); });
     this.#applicaTab();
     this.#riapri();
     this.#radice.scrollTop = this.#alto = alto;

@@ -36,8 +36,16 @@ test("PF, Stress, Speranza e armatura: ogni casella dice quale e'", () => {
     const caselle = tutti(trova(d, n => n.props?.["data-risorsa"] === risorsa), conClasse("casella"));
     assert.deepEqual(caselle.map(c => [c.props["data-key"], c.props["data-box"]]), Array.from({ length: 6 }, (_, i) => [key, String(i + 1)]));
   }
-  const scudo = trova(d, n => n.props?.["data-fs-chiave"] === "armatura");
-  assert.equal(tutti(scudo.info.dentro[0], n => n.props?.["data-key"] === "armor").length, 3);
+  const risorse = trova(d, n => n.props?.["data-sezione"] === "risorse");
+  assert.equal(tutti(risorse, n => n.props?.["data-key"] === "armor").length, 3);
+});
+
+test("le condizioni stanno chiuse, con le attive nel titolo", () => {
+  const d = disegnoDh(esempio(), gioco({ condizioni: [{ id: "v", name: "Vulnerabile", active: true }, { id: "n", name: "Nascosto", active: false }], effetti: ["Benedizione"] }));
+  const p = trova(d, n => n.tag === "details");
+  assert.ok(!("open" in p.props));
+  assert.deepEqual(trova(p, conClasse("fs-attive")).figli, ["Vulnerabile · Benedizione"]);
+  assert.equal(tutti(p, n => n.props?.["data-action"] === "toggleStatus").length, 2);
 });
 
 test("le carte stanno sotto a tutto, fuori dalle tab, coi loro bottoni e il testo di riserva", () => {
