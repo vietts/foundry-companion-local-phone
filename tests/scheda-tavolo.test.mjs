@@ -69,7 +69,7 @@ test("le copie del ponte e del portale sono allineate agli originali", { skip: !
   assert.deepEqual(sincronizza({ controlla: true }), [], "rifai `node tools/sincronizza-scheda.mjs`");
 });
 
-for (const foglio of ["tema-tavolo.css", "level-up-guidato.css"]) test(`${foglio}: ogni regola resta sotto fs-tema`, () => {
+for (const foglio of ["tema-tavolo.css", "level-up-guidato.css", "livello-dh.css"]) test(`${foglio}: ogni regola resta sotto fs-tema`, () => {
   const css = readFileSync(new URL(`../styles/${foglio}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   // Le virgole dentro :is(...) non separano selettori.
   const dividi = t => { const out = [""]; let p = 0; for (const c of t) { if (c === "(") p++; if (c === ")") p--; if (c === "," && !p) out.push(""); else out[out.length - 1] += c; } return out; };

@@ -18,8 +18,8 @@ function arte(file) {
   return cartella ? url(`${cartella}/${file}`) : null;
 }
 
-/** L'albero da montare per questo attore (vedi disegnoDh). `telefono`: niente level up, che vuole il trascinamento. */
-export async function preparaDisegno(actor, adapter, { mio = actor.isOwner, dadi = true, fissato = null, telefono = false } = {}) {
+/** L'albero da montare per questo attore (vedi disegnoDh). */
+export async function preparaDisegno(actor, adapter, { mio = actor.isOwner, dadi = true, fissato = null } = {}) {
   const t = k => game.i18n.localize(k);
   const vista = await vistaDi(actor);
   vista.items = vista.items.filter(i => i.type !== "feature" || adapter.isAvailable(actor, actor.items.get(i._id)));
@@ -28,9 +28,9 @@ export async function preparaDisegno(actor, adapter, { mio = actor.isOwner, dadi
   const azioni = [];
   if (mio) {
     if (s.needsCharacterSetup) azioni.push({ sopra: true, testo: t("FCP.DH.Setup"), dati: { "data-action": "charSetup" } });
-    else if (!telefono) {
+    else {
       const livello = s.levelData?.level?.current ?? 1;
-      azioni.push({ testo: game.i18n.format("FCP.D5.LevelUp", { n: Math.max(s.levelData?.level?.changed ?? 0, livello + 1) }), dati: { "data-action": "levelUp" } });
+      azioni.push({ testo: game.i18n.format("FCP.D5.LevelUp", { n: livello + 1 }), dati: { "data-action": "levelUp" } });
     }
     azioni.push({ testo: t("FCP.Rest.Short"), dati: { "data-action": "rest", "data-kind": "short" } },
       { testo: t("FCP.Rest.Long"), dati: { "data-action": "rest", "data-kind": "long" } });

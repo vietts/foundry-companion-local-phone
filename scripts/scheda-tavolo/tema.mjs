@@ -11,7 +11,8 @@ import { sfondoPer } from "./regole.mjs";
 const FOGLI = [
   ["fcp-scheda-tavolo-stile", "styles/scheda-tavolo.css"],
   ["fcp-tema-tavolo-stile", "styles/tema-tavolo.css"],
-  ["fcp-level-up-guidato-stile", "styles/level-up-guidato.css"]
+  ["fcp-level-up-guidato-stile", "styles/level-up-guidato.css"],
+  ["fcp-livello-dh-stile", "styles/livello-dh.css"]
 ];
 
 /** I due fogli di stile, una volta per documento (le finestre staccate di v14 hanno il loro). */
