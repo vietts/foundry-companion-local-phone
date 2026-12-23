@@ -289,6 +289,10 @@
 .application.fs-tema.fs-lu-dh .fs-lu-testo p {
   margin: 0 0 6px;
 }
+.application.fs-tema.fs-lu-dh .fs-lu-pagina .fs-lu-testo strong {
+  font: inherit;
+  font-weight: 700;
+}
 
 .application.fs-tema.fs-lu-dh .window-content > .fs-lu-bottoni {
   flex: 0 0 auto;
