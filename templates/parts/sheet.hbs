@@ -11,6 +11,17 @@
   <div class="fcp-empty">{{localize "FCP.NoActor"}}</div>
   {{else}}
 
+  {{#if sheet.disegno}}
+  {{!-- The portal's sheet: drawn and kept by scheda-tavolo/dh/cornice.mjs, mounted here after each render. --}}
+  <div class="fcp-disegno" data-fs-disegno></div>
+  {{else}}
+
+  {{#if sheet.setup}}
+  <div class="fcp-section fcp-setup">
+    <button type="button" class="fcp-primary" data-action="{{sheet.setup.action}}">{{sheet.setup.label}}</button>
+  </div>
+  {{/if}}
+
   {{#if header.meters}}
   <div class="fcp-section fcp-card fcp-meters">
     {{#each header.meters}}
@@ -240,6 +251,7 @@
     <button type="button" data-action="levelUp" data-class-id="{{this.classId}}">{{this.label}}</button>
     {{/each}}
   </div>
+  {{/if}}
   {{/if}}
   {{/unless}}
 </section>

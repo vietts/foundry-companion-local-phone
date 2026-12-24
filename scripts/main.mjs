@@ -13,6 +13,7 @@ import { activeScene } from "./movement.mjs";
 import { fogRecorder, registerFogHooks, FOG_FLAG } from "./fog.mjs";
 import { registerDocSheet } from "./journal/doc-sheet.mjs";
 import { registraSchedaTavolo } from "./scheda-tavolo/scheda.mjs";
+import { registraSchedaTavoloDh } from "./scheda-tavolo/dh/scheda-dh.mjs";
 import { installaControlloDoppioni } from "./app/doppioni.mjs";
 import { installaLevelUpGuidato } from "./level-up-guidato/guida.mjs";
 import { registerRemoteRefresh } from "./journal/doc-editor.mjs";
@@ -20,6 +21,7 @@ import { startWakeLock } from "./wake-lock.mjs";
 import { installPicker } from "./app/picker.mjs";
 import { installAdvancementTheme } from "./app/advancement.mjs";
 import { installaFinestreTelefono } from "./scheda-tavolo/tema.mjs";
+import { installCharacterSetup } from "./app/dh-setup.mjs";
 import { installSpellStep, openSpellStep } from "./app/spell-step.mjs";
 import { installRecovery, reportError } from "./errors.mjs";
 import { logEvent, setLogContext, flushLogQueue, readLog } from "./error-log.mjs";
@@ -43,6 +45,7 @@ Hooks.once("init", () => {
   registerRemoteRefresh();
   // dnd5e: la scheda del portale come scheda di Foundry, da scegliere attore per attore
   registraSchedaTavolo();
+  registraSchedaTavoloDh();
   installaControlloDoppioni();
   installaLevelUpGuidato();
   // Runs on every client but only records on the active GM's (the one with a canvas).
@@ -122,6 +125,7 @@ function activateCompanion() {
   }
   // Riposi, configurazione del tiro, armatura di Daggerheart: nel vestito del companion (#21).
   installaFinestreTelefono();
+  if (game.system.id === "daggerheart") installCharacterSetup();
   keepNoticesReadable();
   setLogContext(() => ({ tab: app?.activeTab ?? null, live: !!app?.live, companion: true, character: app?.actor?.name ?? null }));
   installRecovery();

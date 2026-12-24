@@ -56,6 +56,9 @@ export class SystemAdapter {
   /** @type {string} */
   static id = "generic";
 
+  /** Dark look of the «Scheda del tavolo» (styles/companion-notte.css) instead of the light «Tavolo». */
+  night = false;
+
   /** Roll mode currently selected on the phone (adv/dis/normal for dnd5e). */
   mode = "normal";
   /** The mode a roll goes back to once done: advantage or a reaction is chosen for one roll, not for the evening. */

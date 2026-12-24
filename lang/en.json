@@ -143,6 +143,7 @@
   "FCP.DH.Consumables": "Consumables",
   "FCP.DH.Loot": "Loot",
   "FCP.DH.Gold": "Gold",
+  "FCP.DH.Setup": "Setup: create your character",
   "FCP.DH.DeathMove": "Death move",
   "FCP.DH.ExperienceHint": "Tap to add to the next roll (costs 1 Hope)",
   "FCP.DH.ExperienceSelected": "Added to the next roll",
@@ -167,6 +168,7 @@
   "FCP.Unequip": "Unequip",
   "FCP.LevelShort": "Lv.",
   "FCP.DH.HPMarked": "HP marked",
+  "FCP.DH.MarkHP": "Mark HP",
   "FCP.DH.HPShort": "HP",
   "FCP.DH.Hope": "Hope",
   "FCP.DH.RollDamage": "Damage",
@@ -408,5 +410,10 @@
   "FCP.Tiro.Iniziativa": "Roll initiative",
   "FCP.Tiro.Lancia": "Cast",
   "FCP.Tiro.Attacca": "Attack",
-  "FCP.Tiro.Usa": "Use"
+  "FCP.Tiro.Usa": "Use",
+  "FCP.DH.DamageOrHeal": "Damage or heal",
+  "FCP.DH.DamageHint": "Damage: type the total, Foundry applies thresholds and armor. Heal: type the HP to clear.",
+  "FCP.DH.DropElsewhere": "Class, ancestry, community and beastforms are added from the Daggerheart sheet (cog → Sheet).",
+  "FCP.Settings.CardArt.Name": "Domain card art",
+  "FCP.Settings.CardArt.Hint": "Folder in Foundry's data with the illustrated domain cards, for example core_domain_card_a_soldiers_bond.webp. Where a file is missing, the card shows its text."
 }
