@@ -2,6 +2,7 @@ import { SystemAdapter, loc, signed, equipToggle, plainText } from "./base.mjs";
 import { SETTINGS } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
 import { openCharacterSetup } from "../app/dh-setup.mjs";
+import { apriLivello } from "../level-up-dh/finestra.mjs";
 import { preparaDisegno } from "../scheda-tavolo/dh/dati.mjs";
 
 /** Text for one system label; icon-only information (recall cost, damage type) is rendered as text. */
@@ -128,7 +129,7 @@ export class DaggerheartAdapter extends SystemAdapter {
 
   /** The portal's sheet, playable: drawn in scheda-tavolo/dh, the same as the desktop window. */
   async prepareSheet(actor, { dice = true, pinned = null } = {}) {
-    return { sections: [], rests: [], disegno: await preparaDisegno(actor, this, { mio: true, dadi: dice, fissato: pinned, telefono: true }) };
+    return { sections: [], rests: [], disegno: await preparaDisegno(actor, this, { mio: true, dadi: dice, fissato: pinned }) };
   }
 
   /** Whether a feature applies to the character (e.g. subclass features not yet unlocked are hidden). */
@@ -440,25 +441,12 @@ export class DaggerheartAdapter extends SystemAdapter {
       case "rollDamage": return this.#rollDamage(data);
       case "rest": return this.rest(actor, data.kind);
       case "charSetup": return openCharacterSetup(actor);
-      case "levelUp": return this.#levelUp(actor);
+      case "levelUp": return apriLivello(actor);
       case "counter":
         if (data.box !== undefined) return this.setBox(actor, data.key, Number(data.box));
         return this.#enqueue(() => this.counter(actor, data.key, Number(data.delta)));
     }
     return false;
-  }
-
-  /** Same as the system sheet: raise the level, then its own window does the rest. */
-  async #levelUp(actor) {
-    const { value, subclass } = actor.system.class ?? {};
-    if (!value || !subclass) return ui.notifications.error(game.i18n.localize("DAGGERHEART.UI.Notifications.missingClassOrSubclass"));
-    const LevelUp = game.system.api?.applications?.levelup?.CharacterLevelup;
-    if (!LevelUp) return false;
-    const { level } = actor.system.levelData;
-    if (level.changed <= level.current) await actor.updateLevel(level.current + 1);
-    // At the top level nothing changed: the system has already said so.
-    if (actor.system.levelData.canLevelUp) new LevelUp(actor).render({ force: true });
-    return true;
   }
 
   async #roll(actor, { kind, key }) {
