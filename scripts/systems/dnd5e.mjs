@@ -4,6 +4,7 @@ import { getSetting } from "../settings.mjs";
 import { spellSources, openSpellStep, isCaster } from "../app/spell-step.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { preparaDisegnoDnd } from "../scheda-tavolo/dnd/dati.mjs";
+import { tempNuovi } from "../scheda-tavolo/pf.mjs";
 
 const t = key => game.i18n.localize(key);
 const f = (key, data) => game.i18n.format(key, data);
@@ -605,6 +606,19 @@ export class Dnd5eAdapter extends SystemAdapter {
 
   async applyHealing(actor, amount) {
     return actor.applyDamage(-Math.abs(amount));
+  }
+
+  /**
+   * Temporary hit points do not add up: the higher number stays. False when the character already has as many,
+   * with a notice that says so (same rule as the table sheet on the computer, scheda-tavolo/pf.mjs).
+   */
+  async giveTempHP(actor, amount) {
+    const now = Number(actor.system.attributes.hp.temp) || 0;
+    if (tempNuovi(now, amount) === now) {
+      ui.notifications.info(f("FCP.PF.TempGiaPiu", { n: now }));
+      return false;
+    }
+    return actor.update({ "system.attributes.hp.temp": amount });
   }
 
   /* ---------------- Boxes ---------------- */

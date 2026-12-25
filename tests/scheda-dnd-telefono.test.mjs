@@ -55,6 +55,7 @@ test("il cuore apre danno e cura; i dadi vita le loro caselle e il tiro", () => 
   const dentro = { tag: "div", props: {}, figli: cuore.info.dentro };
   assert.equal(trova(dentro, n => n.tag === "input").props.name, "hpAmount");
   assert.deepEqual(tutti(dentro, azione("hpApply")).map(n => n.props["data-sign"]), ["-1", "1"]);
+  assert.equal(tutti(dentro, azione("hpTemp")).length, 1);
 
   const dv = trova(d, n => n.props?.["data-fs-chiave"] === "dadi-vita");
   const suo = { tag: "div", props: {}, figli: dv.info.dentro };

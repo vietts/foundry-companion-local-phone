@@ -110,7 +110,7 @@ export function disegnoDnd(scheda, {
     cuore.info = {
       titolo: t("FCP.PF.Titolo"),
       sotto: [`${pf.valore ?? 0} / ${pf.max ?? 0}`, pf.temp ? t("FCP.PF.ConTemp", { n: pf.temp }) : null].filter(Boolean).join(" · "),
-      dentro: pfDentro(t, t("FCP.PF.Aiuto"))
+      dentro: pfDentro(t, t("FCP.PF.Aiuto"), { temporanei: true })
     };
   }
 

@@ -201,6 +201,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       logOut: CompanionApp.#onLogOut,
       hpDelta: CompanionApp.#onHpDelta,
       hpApply: CompanionApp.#onHpApply,
+      hpTemp: CompanionApp.#onHpTemp,
       counter: CompanionApp.#onAdapterAction,
       pin: CompanionApp.#onPin,
       setMode: CompanionApp.#onSetMode,
@@ -1269,6 +1270,26 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     } finally {
       this.#hpBusy = false;
       for (const btn of this.element.querySelectorAll("[data-action=hpApply]")) btn.disabled = false;
+    }
+  }
+
+  /** The number in the hit point field, given as temporary hit points (systems that have them). */
+  static async #onHpTemp(event, target) {
+    const actor = this.actor;
+    if (!actor || this.#hpBusy || !this.adapter.giveTempHP) return;
+    const input = this.element.querySelector("input[name=hpAmount]");
+    const amount = Math.min(Math.trunc(Math.abs(Number(input?.value) || 0)), 999);
+    if (!amount) return;
+    this.#hpBusy = true;
+    target.disabled = true;
+    try {
+      const done = await this.#queueHp(() => this.adapter.giveTempHP(actor, amount));
+      if (done) for (const field of [input, ...this.element.querySelectorAll("input[name=hpAmount]")]) field.value = "";
+    } catch (err) {
+      ui.notifications.error(game.i18n.format("FCP.Error.Action", { message: reportError("hp", err, actor) }));
+    } finally {
+      this.#hpBusy = false;
+      target.disabled = false;
     }
   }
 

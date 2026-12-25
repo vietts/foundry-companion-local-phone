@@ -45,13 +45,18 @@ export function condizioniChiuse(condizioni, effetti, t) {
     effetti.map(e => h("p", { class: "fs-effetto" }, e)));
 }
 
-/** Dentro il riquadro dei PF: la casella col numero, «Ferita» e «Cura» (`hpApply`, col numero letto da chi ospita). */
-export function pfDentro(t, aiuto) {
+/**
+ * Dentro il riquadro dei PF: la casella col numero, «Ferita» e «Cura» (`hpApply`, col numero letto da chi ospita) e,
+ * dove il sistema li ha, «Dai come temporanei» (`hpTemp`).
+ */
+export function pfDentro(t, aiuto, { temporanei = false } = {}) {
   return [
     aiuto ? h("p", { class: "fs-pf-aiuto" }, aiuto) : null,
     h("input", { type: "text", inputmode: "numeric", class: "fs-pf-casella", name: "hpAmount", placeholder: "0", autocomplete: "off", "aria-label": t("FCP.PF.Quanti") }),
     h("div", { class: "fs-pf-fila" },
       h("button", { type: "button", class: "fs-pf-bottone fs-pf-ferita", "data-action": "hpApply", "data-sign": "-1" }, t("FCP.PF.Ferita")),
-      h("button", { type: "button", class: "fs-pf-bottone fs-pf-cura", "data-action": "hpApply", "data-sign": "1" }, t("FCP.PF.Cura")))
+      h("button", { type: "button", class: "fs-pf-bottone fs-pf-cura", "data-action": "hpApply", "data-sign": "1" }, t("FCP.PF.Cura"))),
+    temporanei ? h("div", { class: "fs-pf-fila fs-pf-piccoli" },
+      h("button", { type: "button", class: "fs-pf-bottone fs-pf-temp", "data-action": "hpTemp" }, t("FCP.PF.DaiTemp"))) : null
   ].filter(Boolean);
 }
