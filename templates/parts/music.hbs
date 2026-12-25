@@ -1,0 +1,62 @@
+<section class="fcp-tab fcp-gm fcp-music {{#if (eq activeTab 'music')}}active{{/if}}" data-tab="music">
+  {{#if gm.empty}}
+  <p class="fcp-empty">{{localize "FCP.Gm.Music.Empty"}}</p>
+  {{else}}
+  <div class="fcp-gm-top">
+    <input type="search" name="gmMusicQuery" placeholder="{{localize 'FCP.Gm.Music.Search'}}" autocomplete="off" autocapitalize="off" value="{{gm.query}}">
+    {{#if gm.anyPlaying}}<button type="button" class="fcp-btn danger" data-action="gmMusicStopAll"><i class="ph-duotone ph-stop"></i>{{localize "FCP.Gm.Music.StopAll"}}</button>{{/if}}
+  </div>
+
+  {{#if gm.now.length}}
+  <div class="fcp-music-now">
+    {{#each gm.now}}
+    <section class="fcp-card fcp-gm-card fcp-music-live {{#if this.paused}}paused{{/if}}">
+      <div class="fcp-music-head">
+        <i class="ph-duotone ph-music-notes"></i>
+        <span><b>{{this.name}}</b><small>{{this.playlist}}{{#if this.paused}} · {{localize "FCP.Gm.Music.Paused"}}{{/if}}</small></span>
+      </div>
+      <div class="fcp-music-keys">
+        {{#if this.steps}}<button type="button" data-action="gmMusicStep" data-direction="-1" data-playlist-id="{{this.playlistId}}" data-sound-id="{{this.soundId}}" title="{{localize 'FCP.Gm.Music.Previous'}}" aria-label="{{localize 'FCP.Gm.Music.Previous'}}"><i class="ph-duotone ph-skip-back"></i></button>{{/if}}
+        <button type="button" data-action="gmMusicPause" data-playlist-id="{{this.playlistId}}" data-sound-id="{{this.soundId}}" title="{{#if this.paused}}{{localize 'FCP.Gm.Music.Resume'}}{{else}}{{localize 'FCP.Gm.Music.Pause'}}{{/if}}" aria-label="{{#if this.paused}}{{localize 'FCP.Gm.Music.Resume'}}{{else}}{{localize 'FCP.Gm.Music.Pause'}}{{/if}}"><i class="ph-duotone {{#if this.paused}}ph-play{{else}}ph-pause{{/if}}"></i></button>
+        <button type="button" data-action="gmMusicStop" data-playlist-id="{{this.playlistId}}" data-sound-id="{{this.soundId}}" title="{{localize 'FCP.Gm.Music.Stop'}}" aria-label="{{localize 'FCP.Gm.Music.Stop'}}"><i class="ph-duotone ph-stop"></i></button>
+        {{#if this.steps}}<button type="button" data-action="gmMusicStep" data-direction="1" data-playlist-id="{{this.playlistId}}" data-sound-id="{{this.soundId}}" title="{{localize 'FCP.Gm.Music.Next'}}" aria-label="{{localize 'FCP.Gm.Music.Next'}}"><i class="ph-duotone ph-skip-forward"></i></button>{{/if}}
+      </div>
+      <label class="fcp-music-volume"><i class="ph-duotone ph-speaker-high"></i><input type="range" name="gmMusicVolume" min="0" max="1" step="0.05" value="{{this.volume}}" data-playlist-id="{{this.playlistId}}" data-sound-id="{{this.soundId}}" aria-label="{{localize 'FCP.Gm.Music.Volume'}}"></label>
+    </section>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  <p class="fcp-empty fcp-music-none" hidden>{{localize "FCP.Gm.Music.NoMatch"}}</p>
+
+  {{#each gm.boards}}
+  <h3 class="fcp-label fcp-music-group">{{this.name}}</h3>
+  <div class="fcp-music-pads">
+    {{#each this.sounds}}
+    <button type="button" class="fcp-music-pad {{#if this.playing}}on{{/if}}" data-action="gmMusicSound" data-playlist-id="{{../id}}" data-sound-id="{{this.id}}" data-name="{{this.name}}">{{this.name}}</button>
+    {{/each}}
+  </div>
+  {{/each}}
+
+  {{#if gm.lists.length}}
+  <h3 class="fcp-label fcp-music-group">{{localize "FCP.Gm.Music.Playlists"}}</h3>
+  <ul class="fcp-gm-list fcp-music-lists">
+    {{#each gm.lists}}
+    <li class="fcp-music-list {{#if this.playing}}on{{/if}}">
+      <button type="button" class="fcp-gm-folder" data-action="gmMusicList" data-playlist-id="{{this.id}}"><i class="ph-duotone {{#if this.open}}ph-minus{{else}}ph-plus{{/if}}"></i><span><b>{{this.name}}</b><small>{{this.sub}}</small></span></button>
+      <button type="button" class="fcp-music-key" data-action="gmMusicPlaylist" data-playlist-id="{{this.id}}" title="{{#if this.playing}}{{localize 'FCP.Gm.Music.StopList'}}{{else}}{{localize 'FCP.Gm.Music.PlayList'}}{{/if}}" aria-label="{{#if this.playing}}{{localize 'FCP.Gm.Music.StopList'}}{{else}}{{localize 'FCP.Gm.Music.PlayList'}}{{/if}}"><i class="ph-duotone {{#if this.playing}}ph-stop{{else}}ph-play{{/if}}"></i></button>
+    </li>
+    {{#each this.sounds}}
+    <li class="fcp-music-track {{#if this.playing}}on{{/if}}" data-name="{{this.name}}" data-open="{{#if ../open}}1{{else}}0{{/if}}" {{#unless ../open}}hidden{{/unless}}>
+      <button type="button" data-action="gmMusicSound" data-playlist-id="{{../id}}" data-sound-id="{{this.id}}"><i class="ph-duotone {{#if this.playing}}ph-stop{{else}}ph-play{{/if}}"></i><span><b>{{this.name}}</b><small>{{../name}}</small></span></button>
+    </li>
+    {{/each}}
+    {{/each}}
+  </ul>
+  {{/if}}
+  {{/if}}
+
+  <section class="fcp-card fcp-gm-card fcp-music-quiet">
+    <label><input type="checkbox" name="gmMusicQuiet" {{#if gm.quiet}}checked{{/if}}><span><b>{{localize "FCP.Gm.Music.Quiet"}}</b><small>{{localize "FCP.Gm.Music.QuietHint"}}</small></span></label>
+  </section>
+</section>

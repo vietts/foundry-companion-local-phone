@@ -58,10 +58,17 @@ async function scrivi(input, testo) {
 }
 const vaiA = nome => tocca(app.element.querySelector(`.fcp-nav button[data-tab=${nome}]`));
 
-test("il master ha note, schede, compendi, utenti e chat; niente scheda del giocatore", () => {
-  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "users", "chat", "nav"]);
+test("il master ha note, schede, compendi, musica e chat in barra; gli utenti stanno nel menu", async () => {
+  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "music", "users", "chat", "nav"]);
   const voci = Array.from(app.element.querySelectorAll(".fcp-nav button"), b => b.dataset.tab);
-  assert.deepEqual(voci, ["notes", "actors", "packs", "users", "chat"]);
+  assert.deepEqual(voci, ["notes", "actors", "packs", "music", "chat"]);
+  const nelMenu = () => app.element.querySelector(".fcp-more-menu [data-action=switchTab][data-tab=users]");
+  assert.equal(nelMenu().textContent.trim(), "Utenti");
+  await tocca(nelMenu());
+  assert.ok(scheda("users").classList.contains("active"));
+  assert.equal(nelMenu(), null, "la voce non si ripropone mentre gli utenti sono aperti");
+  await vaiA("notes");
+  assert.ok(nelMenu());
 });
 
 test("Schede: i PG del tavolo con chi li gioca, poi tutto il mondo per cartelle", async () => {
@@ -174,7 +181,7 @@ test("Compendi: dentro un compendio, le voci e le pagine di una voce del diario"
 });
 
 test("Utenti: chi è collegato, il personaggio, le schede a suo nome", async () => {
-  await vaiA("users");
+  await app.setTab("users"); await quieto();
   const tab = scheda("users");
   assert.deepEqual(Array.from(tab.querySelectorAll(".fcp-gm-list b"), b => b.textContent.trim()), ["Anna", "Master (tu)", "Luca"]);
   assert.match(riga(tab, "Anna").textContent, /Giocatore · Khari/);
@@ -244,7 +251,7 @@ test("un PG si apre come lo vede il giocatore, e «Master» riporta al banco", a
   assert.equal(app.element.querySelector(".fcp-actorpicker"), null);
   await tocca(app.element.querySelector(".fcp-nav [data-action=gmLeave]"));
   assert.equal(app.viewing, false);
-  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "users", "chat", "nav"]);
+  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "music", "users", "chat", "nav"]);
   assert.ok(scheda("actors").classList.contains("active"), "si torna sulla scheda del banco da cui si era partiti");
 });
 
@@ -254,7 +261,7 @@ test("se il PG aperto viene cancellato, il master torna al banco", async () => {
   app.onActorDeleted({ id: "mira" });
   await quieto();
   assert.equal(app.viewing, false);
-  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "users", "chat", "nav"]);
+  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "music", "users", "chat", "nav"]);
 });
 
 test("da una nota: il collegamento a un PNG apre il suo stat block in Schede", async () => {
@@ -327,6 +334,117 @@ test("dnd5e: se lo stat block del sistema fallisce, resta quello semplice invece
   assert.equal(blocco.tag, "PNG");
 });
 
+test("Musica: un tocco fa partire una traccia, che sale in cima con i suoi tasti", async () => {
+  await vaiA("music");
+  const taverna = game.playlists.get("taverna");
+  assert.ok(scheda("music").classList.contains("active"));
+  assert.equal(scheda("music").querySelector(".fcp-music-now"), null, "niente suona");
+  // La playlist è chiusa: le tracce ci sono ma non si vedono.
+  const traccia = nome => scheda("music").querySelector(`.fcp-music-track[data-name="${nome}"]`);
+  assert.equal(traccia("Liuto allegro").hidden, true);
+  await tocca(scheda("music").querySelector("[data-action=gmMusicList][data-playlist-id=taverna]"));
+  assert.equal(traccia("Liuto allegro").hidden, false);
+  await tocca(traccia("Liuto allegro").querySelector("button"));
+  assert.deepEqual(taverna.comandi.at(-1), ["playSound", "liuto"]);
+  const viva = () => scheda("music").querySelector(".fcp-music-live");
+  assert.equal(viva().querySelector("b").textContent, "Liuto allegro");
+  assert.equal(viva().querySelector("small").textContent, "Taverna");
+  assert.ok(traccia("Liuto allegro").classList.contains("on"));
+
+  await tocca(viva().querySelector("[data-action=gmMusicStep][data-direction='1']"));
+  assert.deepEqual(taverna.comandi.at(-1), ["playNext", "liuto", 1]);
+  assert.equal(viva().querySelector("b").textContent, "Brusio di sala");
+
+  // Il volume si manda al rilascio del cursore, e vale per tutti i dispositivi.
+  const cursore = viva().querySelector("input[name=gmMusicVolume]");
+  cursore.value = "0.8";
+  cursore.dispatchEvent(new Event("change", { bubbles: true }));
+  await quieto();
+  assert.deepEqual(taverna.sounds.get("brusio").aggiornamenti.at(-1), { volume: 0.8 });
+
+  // Pausa: la traccia ricorda dov'era (qui 42 secondi) e la carta resta, per riprenderla.
+  taverna.sounds.get("brusio").sound = { currentTime: 42 };
+  await tocca(viva().querySelector("[data-action=gmMusicPause]"));
+  assert.deepEqual(taverna.sounds.get("brusio").aggiornamenti.at(-1), { playing: false, pausedTime: 42 });
+  assert.ok(viva().classList.contains("paused"));
+  await tocca(viva().querySelector("[data-action=gmMusicPause]"));
+  assert.deepEqual(taverna.sounds.get("brusio").aggiornamenti.at(-1), { playing: true });
+
+  await tocca(viva().querySelector("[data-action=gmMusicStop]"));
+  assert.deepEqual(taverna.comandi.at(-1), ["stopSound", "brusio"]);
+  assert.equal(viva(), null);
+});
+
+test("Musica: gli effetti sono tasti, la playlist intera parte e si ferma, «Ferma tutto» spegne", async () => {
+  await vaiA("music");
+  const effetti = game.playlists.get("effetti");
+  const taverna = game.playlists.get("taverna");
+  const tasto = nome => Array.from(scheda("music").querySelectorAll(".fcp-music-pad")).find(b => b.textContent.trim() === nome);
+  await tocca(tasto("Tuono"));
+  assert.deepEqual(effetti.comandi.at(-1), ["playSound", "tuono"]);
+  assert.ok(tasto("Tuono").classList.contains("on"));
+  assert.equal(scheda("music").querySelector(".fcp-music-live"), null, "un effetto non occupa una carta in cima");
+  // Lo stesso tasto lo ferma, se è un effetto lungo.
+  await tocca(tasto("Tuono"));
+  assert.deepEqual(effetti.comandi.at(-1), ["stopSound", "tuono"]);
+
+  assert.equal(scheda("music").querySelector("[data-action=gmMusicStopAll]"), null);
+  await tocca(scheda("music").querySelector("[data-action=gmMusicPlaylist][data-playlist-id=taverna]"));
+  assert.deepEqual(taverna.comandi.at(-1), ["playAll"]);
+  await tocca(tasto("Tuono"));
+  await tocca(scheda("music").querySelector("[data-action=gmMusicStopAll]"));
+  assert.deepEqual(taverna.comandi.at(-1), ["stopAll"]);
+  assert.deepEqual(effetti.comandi.at(-1), ["stopAll"]);
+  assert.ok(!game.playlists.some(p => p.playing));
+});
+
+test("Musica: la ricerca trova tracce ed effetti in tutte le playlist senza ridisegnare", async () => {
+  await vaiA("music");
+  const campo = scheda("music").querySelector("input[name=gmMusicQuery]");
+  await scrivi(campo, "por");
+  assert.equal(scheda("music").querySelector("input[name=gmMusicQuery]"), campo, "il campo è lo stesso: la tastiera resta aperta");
+  const visibili = () => Array.from(scheda("music").querySelectorAll("[data-name]")).filter(el => !el.hidden).map(el => el.dataset.name);
+  assert.deepEqual(visibili(), ["Porta che cigola"]);
+  await scrivi(campo, "zzz");
+  assert.deepEqual(visibili(), []);
+  assert.equal(scheda("music").querySelector(".fcp-music-none").hidden, false);
+  await scrivi(campo, "");
+  assert.equal(scheda("music").querySelector(".fcp-music-none").hidden, true);
+  assert.ok(visibili().includes("Tuono"));
+});
+
+test("Musica: il telefono del master è un telecomando muto, e i volumi tornano quando lo si riaccende", async () => {
+  const { applyQuiet, releaseQuiet, isQuiet } = await import("../scripts/app/gm-music.mjs");
+  const volume = chiave => game.settings.get("core", chiave);
+  await game.settings.set("core", "globalPlaylistVolume", 0.7);
+  await game.settings.set("core", "globalAmbientVolume", 0.4);
+  await game.settings.set("core", "globalInterfaceVolume", 0.5);
+  // Mai scelto e non è un telefono (qui jsdom): un portatile aperto con ?companion=1 è la cassa del tavolo.
+  assert.equal(isQuiet(), false);
+  await applyQuiet();
+  assert.equal(volume("globalPlaylistVolume"), 0.7);
+
+  await vaiA("music");
+  const spunta = () => scheda("music").querySelector("input[name=gmMusicQuiet]");
+  assert.equal(spunta().checked, false);
+  spunta().checked = true;
+  spunta().dispatchEvent(new Event("change", { bubbles: true }));
+  await quieto();
+  assert.deepEqual(["globalPlaylistVolume", "globalAmbientVolume", "globalInterfaceVolume"].map(volume), [0, 0, 0]);
+  assert.equal(spunta().checked, true);
+  // Uscendo verso l'interfaccia di Foundry i volumi tornano; al rientro nel companion il telefono è di nuovo muto.
+  await releaseQuiet();
+  assert.deepEqual(["globalPlaylistVolume", "globalAmbientVolume", "globalInterfaceVolume"].map(volume), [0.7, 0.4, 0.5]);
+  await applyQuiet();
+  assert.equal(volume("globalPlaylistVolume"), 0);
+
+  spunta().checked = false;
+  spunta().dispatchEvent(new Event("change", { bubbles: true }));
+  await quieto();
+  assert.deepEqual(["globalPlaylistVolume", "globalAmbientVolume", "globalInterfaceVolume"].map(volume), [0.7, 0.4, 0.5]);
+  assert.equal(isQuiet(), false);
+});
+
 test("un giocatore non ha niente del banco", async () => {
   const { CompanionApp } = await import("../scripts/app/companion-app.mjs");
   const { SystemAdapter } = await import("../scripts/systems/base.mjs");
@@ -336,8 +454,9 @@ test("un giocatore non ha niente del banco", async () => {
     const giocatore = new CompanionApp(new SystemAdapter());
     assert.equal(giocatore.notes, null);
     assert.equal(giocatore.gmActors, null);
-    assert.deepEqual(giocatore.hiddenParts, ["notes", "actors", "packs", "users"]);
-    assert.ok(!giocatore.tabs.some(t => ["notes", "actors", "packs", "users"].includes(t)));
+    assert.deepEqual(giocatore.hiddenParts, ["notes", "actors", "packs", "music", "users"]);
+    assert.equal(giocatore.gmMusic, null);
+    assert.ok(!giocatore.tabs.some(t => ["notes", "actors", "packs", "music", "users"].includes(t)));
     await giocatore.viewActor("khari");
     assert.equal(giocatore.viewing, false);
   } finally {

@@ -62,7 +62,7 @@ Entrando come GM dal telefono (o dal portatile con `?companion=1`). Mai provato 
 Foundry finto (`tests/gm-banco.test.mjs`).
 
 **Schede**
-1. In basso: Note, Schede, Compendi, Utenti, Chat. Un giocatore non vede niente di tutto questo.
+1. In basso: Note, Schede, Compendi, Musica, Chat (dalla 0.12.0; gli Utenti sono nel menu ⋯). Un giocatore non vede niente di tutto questo.
 2. «Al tavolo» elenca i PG con il nome del giocatore; sotto, tutti gli attori per cartelle. La ricerca filtra mentre si scrive, senza chiudere la tastiera.
 3. Tocco su un PG: la sua scheda come sul telefono del giocatore, nell'ordine giusto (intestazione, scheda, barra in basso). PF, condizioni, equipaggiamento e riposi funzionano. In Daggerheart la scheda è scura e torna chiara tornando al banco.
 4. «Master» in basso a destra (o nel menu ⋯) riporta al banco, sulla scheda da cui si era partiti. Bloccando e sbloccando il telefono dentro la scheda di un PG si torna su quel PG.
@@ -79,7 +79,7 @@ Foundry finto (`tests/gm-banco.test.mjs`).
 11. In una nota, un tocco su un collegamento a un PNG apre lo stat block nel telefono: la finestra di Foundry non si apre. Lo stesso da dentro uno stat block (un incantesimo citato) e «Indietro» torna alla creatura. Un collegamento a un'altra nota del mondo la apre in Note.
 12. I tiri in linea (`[[/r 1d20]]`) dentro uno stat block tirano in chat come GM.
 
-**Utenti**
+**Utenti** (dal menu ⋯ accanto al nome)
 13. L'elenco segna chi è collegato; collegando e scollegando un giocatore il pallino cambia.
 14. «Proponi» scrive una password nel campo senza cambiarla; «Imposta» chiede conferma, la cambia e la mostra in verde. Il giocatore entra con quella. Uscendo dall'utente e rientrando la password non si vede più.
 15. Cambiare la password a un giocatore collegato: annotare se viene scollegato subito o al prossimo ingresso (il testo della conferma dice «potrebbe»).
@@ -90,6 +90,23 @@ Foundry finto (`tests/gm-banco.test.mjs`).
 
 **Tablet**
 20. In due colonne le Note restano a sinistra e Schede, Compendi, Utenti si aprono a destra.
+
+## Musica dal telefono (0.12.0)
+
+Come GM dal telefono, con il portatile o la TV collegati allo stesso mondo. Mai provato dentro Foundry: i test usano un
+Foundry finto.
+
+1. In basso c'è Musica; Utenti è nel menu ⋯ e si apre da lì.
+2. Le playlist del mondo ci sono tutte. Quelle in modalità «Soundboard» sono griglie di tasti, le altre righe con il numero di tracce.
+3. Tocco su una traccia: parte sulla TV. Sul telefono compare la carta in cima; la stessa traccia avviata dal portatile compare sul telefono senza ricaricare.
+4. Il telefono resta muto (spunta «Questo dispositivo è muto» attiva). Se si sente l'eco dal telefono, segnarlo: i nomi dei volumi di Foundry sono cambiati.
+5. Tasto di un effetto: suona sulla TV; a effetto finito il tasto torna chiaro da solo.
+6. Pausa e riprendi: la traccia riparte da dov'era, non dall'inizio. Successiva e precedente cambiano traccia.
+7. Il cursore del volume, al rilascio, cambia il volume sulla TV.
+8. Una playlist intera parte dal tasto a destra e a fine traccia passa alla successiva. Provare anche con il solo telefono collegato come GM e la TV come giocatore, con il telefono bloccato: se la playlist non avanza, serve un GM con lo schermo acceso.
+9. «Ferma tutto» spegne ogni cosa.
+10. Togliendo la spunta il telefono suona; rimettendola tace. Da ⋯ «Interfaccia completa di Foundry» i volumi di Foundry sul telefono sono quelli di prima, non a zero.
+11. Sul portatile con `?companion=1` la spunta parte spenta e il portatile continua a suonare.
 
 ## Registro degli errori
 

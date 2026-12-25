@@ -4349,3 +4349,217 @@ body.fcp-active:has(#fcp-app) #fcp-reload { display: none; }
 .fcp-nav .fcp-nav-back {
   color: var(--fcp-hope);
 }
+
+/*
+ * The table's music from the GM's phone. What is playing sits on top with its keys; effects are pads to hit
+ * without looking; playlists open to their tracks. Teal marks what is sounding right now.
+ */
+.fcp-music [hidden] {
+  display: none !important;
+}
+
+.fcp-music-live {
+  display: grid;
+  gap: var(--fcp-s3);
+  box-shadow: inset 0 0 0 1.5px var(--fcp-act), var(--fcp-shadow);
+}
+
+.fcp-music-live.paused {
+  box-shadow: inset 0 0 0 1.5px var(--fcp-line-2), var(--fcp-shadow);
+}
+
+.fcp-music-head {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s3);
+}
+
+.fcp-music-head > i {
+  flex: none;
+  font-size: 24px;
+  color: var(--fcp-act);
+}
+
+.fcp-music-live.paused .fcp-music-head > i {
+  color: var(--fcp-muted);
+}
+
+.fcp-music-head > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fcp-music-head b {
+  font: 700 17px/1.25 var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+.fcp-music-head small {
+  font: 500 13px/1.25 var(--font-body);
+  color: var(--fcp-muted);
+}
+
+.fcp-music-keys {
+  display: flex;
+  gap: var(--fcp-s2);
+}
+
+#fcp-app .fcp-music-keys > button,
+#fcp-app .fcp-music-key {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--fcp-r-ctl);
+  background: var(--fcp-track);
+  color: var(--fcp-ink);
+  font-size: 22px;
+}
+
+.fcp-music-volume {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s3);
+  color: var(--fcp-muted);
+  font-size: 20px;
+}
+
+/* Inputs are unset for the whole app: a slider and a tick get the browser's own drawing back, in the app's teal. */
+#fcp-app .fcp-music-volume input[type="range"] {
+  appearance: auto;
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  height: var(--fcp-tap);
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--fcp-act);
+}
+
+.fcp-music-pads {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--fcp-s2);
+  margin-bottom: var(--fcp-s3);
+}
+
+#fcp-app .fcp-music-pad {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  padding: var(--fcp-s2);
+  border: 0;
+  border-radius: var(--fcp-r-ctl);
+  background: var(--fcp-card);
+  box-shadow: var(--fcp-shadow);
+  color: var(--fcp-ink);
+  font: 600 14px/1.2 var(--font-body);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#fcp-app .fcp-music-pad:active,
+#fcp-app .fcp-music-pad.on {
+  background: var(--fcp-act);
+  color: #fff;
+}
+
+.fcp-music-list {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s2);
+  border-bottom: 1px solid var(--fcp-line-2);
+}
+
+#fcp-app .fcp-gm-list .fcp-music-list > .fcp-gm-folder {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+#fcp-app .fcp-gm-list .fcp-music-list > .fcp-music-key {
+  flex: none;
+  display: grid;
+  width: 48px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fcp-r-ctl);
+  background: var(--fcp-track);
+  font-size: 20px;
+}
+
+#fcp-app .fcp-gm-list .fcp-music-list.on > .fcp-music-key {
+  background: var(--fcp-act);
+  color: #fff;
+}
+
+.fcp-music-track small {
+  display: none;
+}
+
+.fcp-music-track.on b,
+#fcp-app .fcp-music-track.on > button > i {
+  color: var(--fcp-act);
+}
+
+/* Searching: one flat list of what matches, each track with the playlist it comes from. */
+.fcp-music.searching .fcp-music-group,
+.fcp-music.searching .fcp-music-list {
+  display: none;
+}
+
+.fcp-music.searching .fcp-music-track small {
+  display: block;
+}
+
+.fcp-music-quiet {
+  margin-top: var(--fcp-s4);
+}
+
+.fcp-music-quiet label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fcp-s3);
+}
+
+#fcp-app .fcp-music-quiet input[type="checkbox"] {
+  appearance: auto;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--fcp-act);
+}
+
+.fcp-music-quiet span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fcp-s1);
+}
+
+.fcp-music-quiet b {
+  font: 600 16px/1.25 var(--font-body);
+}
+
+.fcp-music-quiet small {
+  font: 500 14px/1.45 var(--font-body);
+  color: var(--fcp-ink-2);
+  text-wrap: pretty;
+}
+
+#fcp-app .fcp-gm-list .fcp-music-list.on > .fcp-music-key > i {
+  color: #fff;
+}

@@ -270,3 +270,59 @@
   content: "\e2c9";
   margin-left: -1em;
 }
+.ph-duotone.ph-music-notes:before {
+  content: "\e340";
+  opacity: 0.2;
+}
+.ph-duotone.ph-music-notes:after {
+  content: "\e341";
+  margin-left: -1em;
+}
+.ph-duotone.ph-play:before {
+  content: "\e3d0";
+  opacity: 0.2;
+}
+.ph-duotone.ph-play:after {
+  content: "\e3d1";
+  margin-left: -1em;
+}
+.ph-duotone.ph-stop:before {
+  content: "\e46c";
+  opacity: 0.2;
+}
+.ph-duotone.ph-stop:after {
+  content: "\e46d";
+  margin-left: -1em;
+}
+.ph-duotone.ph-pause:before {
+  content: "\e39e";
+  opacity: 0.2;
+}
+.ph-duotone.ph-pause:after {
+  content: "\e39f";
+  margin-left: -1em;
+}
+.ph-duotone.ph-skip-forward:before {
+  content: "\e5a6";
+  opacity: 0.2;
+}
+.ph-duotone.ph-skip-forward:after {
+  content: "\e5a7";
+  margin-left: -1em;
+}
+.ph-duotone.ph-skip-back:before {
+  content: "\e5a4";
+  opacity: 0.2;
+}
+.ph-duotone.ph-skip-back:after {
+  content: "\e5a5";
+  margin-left: -1em;
+}
+.ph-duotone.ph-speaker-high:before {
+  content: "\e44a";
+  opacity: 0.2;
+}
+.ph-duotone.ph-speaker-high:after {
+  content: "\e44b";
+  margin-left: -1em;
+}
