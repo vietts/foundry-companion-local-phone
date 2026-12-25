@@ -1,0 +1,61 @@
+<section class="fcp-tab fcp-gm {{#if (eq activeTab 'users')}}active{{/if}}" data-tab="users">
+  {{#if gm.user}}
+  {{#with gm.user}}
+  <div class="fcp-gm-bar">
+    <button type="button" class="fcp-btn" data-action="gmCloseUser"><i class="ph-duotone ph-arrow-left"></i>{{localize "FCP.Tabs.Users"}}</button>
+  </div>
+  <header class="fcp-doc-head">
+    <i class="fcp-gm-dot {{#if active}}on{{/if}}" style="--fcp-user: {{color}}"></i>
+    <div>
+      <h2>{{name}}</h2>
+      <small>{{role}} · {{#if active}}{{localize "FCP.Gm.User.Online"}}{{else}}{{localize "FCP.Gm.User.Offline"}}{{/if}}{{#if self}} · {{localize "FCP.Gm.User.You"}}{{/if}}</small>
+    </div>
+  </header>
+
+  <section class="fcp-card fcp-gm-card">
+    <h3 class="fcp-label">{{localize "FCP.Gm.User.Password"}}</h3>
+    {{#if issued}}
+    <p class="fcp-gm-issued"><small>{{localize "FCP.Gm.User.NewPassword"}}</small><b>{{issued}}</b></p>
+    {{/if}}
+    <p class="fcp-gm-hint">{{localize "FCP.Gm.User.PasswordHint"}}</p>
+    {{#if canEdit}}
+    <div class="fcp-gm-field">
+      <input type="text" name="gmPassword" placeholder="{{localize 'FCP.Gm.User.PasswordField'}}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-enter="gmSetPassword" value="{{draft}}">
+      <button type="button" class="fcp-btn" data-action="gmSuggestPassword">{{localize "FCP.Gm.User.Suggest"}}</button>
+    </div>
+    <div class="fcp-gm-field">
+      <button type="button" class="fcp-primary" data-action="gmSetPassword">{{localize "FCP.Gm.User.Set"}}</button>
+      <button type="button" class="fcp-btn danger" data-action="gmClearPassword">{{localize "FCP.Gm.User.Clear"}}</button>
+    </div>
+    {{else}}
+    <p class="fcp-gm-hint">{{localize "FCP.Gm.User.NoRights"}}</p>
+    {{/if}}
+  </section>
+
+  <section class="fcp-card fcp-gm-card">
+    <h3 class="fcp-label">{{localize "FCP.Gm.User.Character"}}</h3>
+    <select name="gmCharacter" {{#unless canEdit}}disabled{{/unless}}>
+      <option value="">{{localize "FCP.Gm.User.NoCharacter"}}</option>
+      {{#each characters}}<option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>{{/each}}
+    </select>
+  </section>
+
+  <h3 class="fcp-label">{{localize "FCP.Gm.User.Owned"}}</h3>
+  {{#if owned.length}}
+  <ul class="fcp-gm-list">
+    {{#each owned}}
+    <li><button type="button" data-action="gmOpen" data-uuid="{{this.uuid}}"><img src="{{this.img}}" alt="" loading="lazy"><span><b>{{this.name}}</b></span></button></li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="fcp-gm-hint">{{localize "FCP.Gm.User.NoOwned"}}</p>
+  {{/if}}
+  {{/with}}
+  {{else}}
+  <ul class="fcp-gm-list">
+    {{#each gm.list}}
+    <li><button type="button" data-action="gmOpenUser" data-user-id="{{this.id}}"><i class="fcp-gm-dot {{#if this.active}}on{{/if}}" style="--fcp-user: {{this.color}}"></i><span><b>{{this.name}}{{#if this.self}} ({{localize "FCP.Gm.User.You"}}){{/if}}</b><small>{{this.role}}{{#if this.character}} · {{this.character}}{{/if}}</small></span>{{#if this.active}}<small class="fcp-gm-count">{{localize "FCP.Gm.User.Online"}}</small>{{/if}}</button></li>
+    {{/each}}
+  </ul>
+  {{/if}}
+</section>

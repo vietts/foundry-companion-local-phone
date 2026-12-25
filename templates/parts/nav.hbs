@@ -2,4 +2,8 @@
   {{#each tabs}}
   <button type="button" class="{{#if this.active}}active{{/if}}" data-action="switchTab" data-tab="{{this.id}}"><span class="fcp-nav-ic"><i class="{{this.icon}}"></i></span>{{this.label}}{{#if this.badge}}<span class="fcp-badge">{{this.badge}}</span>{{/if}}</button>
   {{/each}}
+  {{!-- The GM looking at a player's sheet: the way back to the desk is where the thumb is. --}}
+  {{#if gmViewing}}
+  <button type="button" class="fcp-nav-back" data-action="gmLeave"><span class="fcp-nav-ic"><i class="ph-duotone ph-crown"></i></span>{{localize "FCP.Gm.Leave"}}</button>
+  {{/if}}
 </nav>

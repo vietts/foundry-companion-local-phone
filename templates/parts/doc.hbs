@@ -1,0 +1,95 @@
+{{!-- A document the GM reads on the phone: stat block, item card, journal entry, table. Shared by Sheets and Compendia. --}}
+<div class="fcp-gm-bar">
+  <button type="button" class="fcp-btn" data-action="gmBack"><i class="ph-duotone ph-arrow-left"></i>{{localize "FCP.Gm.Back"}}</button>
+  {{#if doc.playableId}}<button type="button" class="fcp-primary" data-action="gmPlay" data-actor-id="{{doc.playableId}}">{{localize "FCP.Gm.OpenSheet"}}</button>{{/if}}
+</div>
+<article class="fcp-doc fcp-doc-{{doc.kind}}">
+  <header class="fcp-doc-head">
+    {{#if doc.img}}<img src="{{doc.img}}" alt="">{{/if}}
+    <div>
+      <h2>{{doc.name}}</h2>
+      <small>{{doc.type}} · {{doc.source}}</small>
+    </div>
+  </header>
+
+  {{#if (eq doc.kind "statblock")}}
+  {{#with doc.block}}
+  {{#if tag}}<p class="fcp-sb-tag">{{tag}}</p>{{/if}}
+  {{#if state.length}}
+  <div class="fcp-sb-state">
+    {{#each state}}<span><small>{{this.label}}</small><b>{{this.value}}</b></span>{{/each}}
+  </div>
+  {{/if}}
+  {{#if facts.length}}
+  <dl class="fcp-sb-facts">
+    {{#each facts}}<div><dt>{{this.label}}</dt><dd>{{this.value}}</dd></div>{{/each}}
+  </dl>
+  {{/if}}
+  {{#if abilities.length}}
+  <div class="fcp-sb-abilities">
+    {{#each abilities}}
+    <div><small>{{this.label}}</small><b>{{this.score}}</b><span>{{this.mod}}</span>{{#if this.save}}<em>{{localize "FCP.Gm.SaveShort"}} {{this.save}}</em>{{/if}}</div>
+    {{/each}}
+  </div>
+  {{/if}}
+  {{#if lines.length}}
+  <dl class="fcp-sb-lines">
+    {{#each lines}}<div><dt>{{this.label}}</dt><dd>{{#if this.html}}{{{this.value}}}{{else}}{{this.value}}{{/if}}</dd></div>{{/each}}
+  </dl>
+  {{/if}}
+  {{#each sections}}
+  <section class="fcp-sb-section">
+    {{#if this.title}}<h3 class="fcp-label">{{this.title}}</h3>{{/if}}
+    {{#if this.intro}}<div class="fcp-sb-text">{{{this.intro}}}</div>{{/if}}
+    {{#each this.entries}}
+    {{#if this.uuid}}
+    <button type="button" class="fcp-sb-link" data-action="gmOpen" data-uuid="{{this.uuid}}"><b>{{this.name}}</b>{{#if this.meta}}<small>{{this.meta}}</small>{{/if}}</button>
+    {{else}}
+    <div class="fcp-sb-text">{{{this.html}}}</div>
+    {{/if}}
+    {{/each}}
+  </section>
+  {{/each}}
+  {{#each notes}}
+  <details class="fcp-sb-notes">
+    <summary>{{this.title}}</summary>
+    <div class="fcp-sb-text">{{{this.html}}}</div>
+  </details>
+  {{/each}}
+  {{/with}}
+  {{/if}}
+
+  {{#if (eq doc.kind "item")}}
+  {{#if doc.item.chips.length}}
+  <p class="fcp-doc-chips">{{#each doc.item.chips}}<span>{{this}}</span>{{/each}}</p>
+  {{/if}}
+  {{#if doc.item.facts.length}}
+  <dl class="fcp-sb-lines">
+    {{#each doc.item.facts}}<div><dt>{{this.label}}</dt><dd>{{this.value}}</dd></div>{{/each}}
+  </dl>
+  {{/if}}
+  {{#if doc.item.html}}<div class="fcp-sb-text">{{{doc.item.html}}}</div>{{else}}{{#unless doc.item.actions.length}}<p class="fcp-empty">{{localize "FCP.Empty"}}</p>{{/unless}}{{/if}}
+  {{#each doc.item.actions}}<div class="fcp-sb-text">{{{this.html}}}</div>{{/each}}
+  {{/if}}
+
+  {{#if (eq doc.kind "journal")}}
+  {{#if doc.journal.multiple}}
+  <div class="fcp-note-pages fcp-doc-pages">
+    {{#each doc.journal.pages}}<button type="button" class="{{#if this.active}}active{{/if}}" data-action="gmPage" data-page-id="{{this.id}}">{{this.name}}</button>{{/each}}
+  </div>
+  {{/if}}
+  {{#if doc.journal.page}}<div class="fcp-sb-text fcp-doc-prose">{{{doc.journal.page.html}}}</div>{{else}}<p class="fcp-empty">{{localize "FCP.Notes.NoPages"}}</p>{{/if}}
+  {{/if}}
+
+  {{#if (eq doc.kind "table")}}
+  {{#if doc.table.formula}}<p class="fcp-sb-tag">{{doc.table.formula}}</p>{{/if}}
+  {{#if doc.table.description}}<div class="fcp-sb-text">{{{doc.table.description}}}</div>{{/if}}
+  <dl class="fcp-sb-lines fcp-doc-table">
+    {{#each doc.table.rows}}<div><dt>{{this.range}}</dt><dd>{{{this.html}}}</dd></div>{{/each}}
+  </dl>
+  {{/if}}
+
+  {{#if (eq doc.kind "other")}}
+  <p class="fcp-empty">{{localize "FCP.Gm.Unsupported"}}</p>
+  {{/if}}
+</article>

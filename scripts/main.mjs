@@ -67,7 +67,7 @@ Hooks.once("init", () => {
 
 Hooks.once("setup", () => {
   // Partials are registered by path: the targets strip is shared by Actions and Map, the inline icons by all parts.
-  foundry.applications.handlebars.loadTemplates(["targets", "icon"].map(p => `modules/${MODULE_ID}/templates/parts/${p}.hbs`));
+  foundry.applications.handlebars.loadTemplates(["targets", "icon", "doc"].map(p => `modules/${MODULE_ID}/templates/parts/${p}.hbs`));
 });
 
 Hooks.once("ready", async () => {
@@ -202,6 +202,15 @@ function registerRefreshHooks() {
   });
 
   if (app.notes) {
+    // The GM's desk: lists of sheets and accounts, and the document open in Sheets or Compendia.
+    for (const name of ["Actor", "Item", "Folder"]) {
+      for (const verb of ["create", "update", "delete"]) {
+        Hooks.on(`${verb}${name}`, (doc, changes) => app.gmActors.onDocumentChange(doc, verb === "update" ? changes : null));
+      }
+    }
+    Hooks.on("deleteActor", actor => app.onActorDeleted(actor));
+    for (const hook of ["createUser", "updateUser", "deleteUser", "userConnected"]) Hooks.on(hook, () => app.gmUsers.onUserChange());
+    Hooks.on("updateCompendium", () => app.gmPacks.onPackChange());
     for (const name of ["JournalEntry", "JournalEntryPage", "Folder"]) {
       Hooks.on(`create${name}`, doc => app.notes.onDocumentChange(doc));
       Hooks.on(`delete${name}`, doc => app.notes.onDocumentChange(doc, { deleted: true }));

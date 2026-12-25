@@ -28,8 +28,11 @@ export const SETTINGS = {
 /* Order of the bottom bar: what a player touches most often first, the map last. */
 export const TABS = ["sheet", "actions", "inventory", "chat", "map"];
 
-/** The GM has no character: notes and chat only. */
-export const GM_TABS = ["notes", "chat"];
+/** The GM has no character: notes, the sheets and compendia to look things up, the accounts, and chat. */
+export const GM_TABS = ["notes", "actors", "packs", "users", "chat"];
+
+/** The GM looking at a player's sheet: the character's tabs without the map (the GM's own canvas moves tokens). */
+export const GM_VIEW_TABS = ["sheet", "actions", "inventory", "chat"];
 
 export function log(...args) {
   console.log(`${MODULE_ID} |`, ...args);

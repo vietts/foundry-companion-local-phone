@@ -1,0 +1,36 @@
+<section class="fcp-tab fcp-gm {{#if (eq activeTab 'actors')}}active{{/if}}" data-tab="actors">
+  {{#if gm.doc}}
+  {{> "modules/foundry-companion-local-phone/templates/parts/doc.hbs" doc=gm.doc}}
+  {{else}}
+  <div class="fcp-gm-top">
+    <input type="search" name="gmActorQuery" placeholder="{{localize 'FCP.Gm.SearchActors'}}" autocomplete="off" autocapitalize="off" value="{{gm.query}}">
+  </div>
+  <ul class="fcp-gm-list fcp-gm-results" hidden></ul>
+  <div class="fcp-gm-browse">
+    {{#if gm.empty}}
+    <p class="fcp-empty">{{localize "FCP.Gm.NoActors"}}</p>
+    {{else}}
+    {{#if gm.party.length}}
+    <h3 class="fcp-label">{{localize "FCP.Gm.Party"}}</h3>
+    <ul class="fcp-gm-list">
+      {{#each gm.party}}
+      <li><button type="button" data-action="gmOpen" data-uuid="{{this.uuid}}"><img src="{{this.img}}" alt="" loading="lazy"><span><b>{{this.name}}</b><small>{{this.sub}}</small></span></button></li>
+      {{/each}}
+    </ul>
+    {{/if}}
+    <h3 class="fcp-label">{{localize "FCP.Gm.AllActors"}}</h3>
+    <ul class="fcp-gm-list">
+      {{#each gm.rows}}
+      <li style="--depth: {{this.depth}}">
+        {{#if (eq this.kind "folder")}}
+        <button type="button" class="fcp-gm-folder" data-action="gmFolder" data-folder-id="{{this.id}}"><i class="ph-duotone {{#if this.open}}ph-minus{{else}}ph-plus{{/if}}"></i><span><b>{{this.name}}</b></span></button>
+        {{else}}
+        <button type="button" data-action="gmOpen" data-uuid="{{this.uuid}}"><img src="{{this.img}}" alt="" loading="lazy"><span><b>{{this.name}}</b><small>{{this.sub}}</small></span></button>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+  </div>
+  {{/if}}
+</section>

@@ -9,7 +9,7 @@ Priorità, in ordine:
 3. **Azioni** e **Oggetti**: attacchi, incantesimi, carte dominio, privilegi e inventario. Toccando una riga si apre il testo dell'oggetto, per leggere cosa fa. Equipaggia, prepara, sposta nel vault.
 4. **Chat**: in secondo piano, per le regole o gli appunti che il GM manda in chat. Con un badge sui messaggi non letti.
 
-Per il GM, lo stesso modulo trasforma il journal in un documento: aprendo una nota si scrive subito, con salvataggio automatico, e dal telefono il companion mostra le note al posto della scheda.
+Per il GM, lo stesso modulo trasforma il journal in un documento: aprendo una nota si scrive subito, con salvataggio automatico, e dal telefono il companion mostra le note al posto della scheda. Chi entra come GM dal telefono ha anche il suo **banco**: le schede di tutti (i PG come li vede il giocatore, i PNG come stat block), i compendi con una ricerca sola, e gli utenti con le password.
 
 Con **Dadi digitali** attivi (impostazione del dispositivo, spenta di default) toccare caratteristiche, attacchi e incantesimi tira tramite il sistema, con il risultato nella chat di Foundry, e la chat guadagna dadi rapidi e formule libere.
 
@@ -99,9 +99,20 @@ Fra `pull` e `push` Foundry sul server resta spento, così il mondo non viene mo
 ## Note del GM
 
 - **Sul portatile** le voci del journal si aprono nel foglio *Documento*: le pagine di testo sono sempre in modifica (niente matita, niente finestra separata) e si salvano da sole un secondo dopo l'ultima modifica; l'indicatore in alto dice se è salvato. "+ Pagina" aggiunge una pagina di testo. Segnaposti sulla mappa, *Jump to Pin*, link e permessi funzionano come prima. Per tornare al foglio di Foundry: *Configura foglio* sulla voce.
-- **Dal telefono**, entrando come GM, il companion mostra **Note** e **Chat**: ricerca, recenti, cartelle, e le note si leggono e si scrivono con lo stesso editor. **Appunto** crea al volo una nota nella cartella "Appunti", intitolata con data e ora (la cartella prende il nome nella lingua di Foundry: "Appunti" in italiano, "Inbox" in inglese).
+- **Dal telefono**, entrando come GM, il companion mostra **Note**, il banco del master (**Schede**, **Compendi**, **Utenti**, descritti sotto) e **Chat**. Nelle note: ricerca, recenti, cartelle, e le note si leggono e si scrivono con lo stesso editor. **Appunto** crea al volo una nota nella cartella "Appunti", intitolata con data e ora (la cartella prende il nome nella lingua di Foundry: "Appunti" in italiano, "Inbox" in inglese).
 - Se la stessa pagina è aperta su due dispositivi dello stesso utente (per esempio portatile e telefono), quello che scrivi da una parte compare dall'altra appena viene salvato, se lì non stai scrivendo. Lo stesso vale fra utenti diversi (un co-GM): le modifiche compaiono dopo ogni salvataggio, non lettera per lettera.
 - Le pagine di testo in Markdown, le immagini, i PDF e i video si leggono come in Foundry.
+
+## Il banco del master
+
+Solo per chi entra come GM (o assistente), dal telefono o con `?companion=1`. Tre schede accanto a Note e Chat, per controllare le cose tecniche senza andare al portatile.
+
+- **Schede**: in cima i personaggi dei giocatori, con il nome di chi li gioca; sotto tutti gli attori del mondo, per cartelle, con la ricerca. Toccando un **PG** si apre la sua scheda esattamente come ce l'ha il giocatore sul telefono (Scheda, Azioni, Oggetti, Chat), con tutti i pulsanti che funzionano: punti ferita, condizioni, equipaggiamento, riposi, passaggio di livello. **Master**, in basso a destra, riporta al banco. Toccando un **PNG** o un avversario si apre il suo **stat block**, da leggere: in D&D 5e è quello che il sistema prepara per i diari (CA, PF, velocità, caratteristiche e salvezze, abilità, sensi, GS, tratti, azioni, reazioni, azioni leggendarie), più l'elenco degli incantesimi, ognuno a un tocco; in Daggerheart rango e tipo, difficoltà, soglie, PF e Stress, attacco, esperienze, motivazioni e privilegi (anche per gli ambienti). Per un attore del mondo si vedono anche i PF di adesso.
+- **Compendi**: l'elenco dei compendi visibili, per tipo, e in cima una ricerca che cerca **in tutti insieme** (da due lettere in su): «palla» trova Palla di fuoco senza sapere in quale compendio sta. Creature come stat block, oggetti e incantesimi come carta (tempo, gittata, durata, danno, testo), voci del diario pagina per pagina, tabelle riga per riga. Scene, macro e playlist si aprono dal portatile.
+- **Utenti**: chi è collegato, con che ruolo e che personaggio. Toccando un utente: una **password nuova** (scritta a mano o proposta dal telefono, corta e senza lettere ambigue, da dire a voce), **togliere la password**, cambiare il **personaggio assegnato**, e le schede di cui è proprietario. Foundry conserva le password cifrate: nessuno le può rileggere, quindi una password dimenticata si sostituisce. La password nuova resta sullo schermo finché non esci da quell'utente. Attenzione: le carte con il QR della giornata dal vivo portano dentro la password, e cambiandola da qui smettono di funzionare (si ristampano dagli «Accessi della giornata dal vivo»).
+- I **collegamenti** dentro note, stat block e descrizioni (`@UUID[...]`) si aprono nel telefono invece che nella finestra di Foundry: da una nota con «quattro @Goblin» un tocco porta allo stat block, e **Indietro** riporta dove eri.
+
+Il banco è di sola lettura, tranne la scheda dei PG, la password e il personaggio assegnato. Per cambiare uno stat block si va al portatile.
 
 ## Effetti dal telefono
 
@@ -138,7 +149,7 @@ Dispositivo (ogni giocatore):
 
 ## Stato
 
-Versione 0.4.8, provata dal vivo su Foundry 14.367 con dnd5e 6.0.3 e Daggerheart 2.10.1: scheda, azioni, oggetti, chat, movimento sulla mappa, nebbia di guerra e sincronizzazione con la scheda desktop. L'impaginazione a due colonne per tablet (0.2.1) è provata solo in anteprima. Le API usate sono quelle dei sistemi (stessi metodi chiamati dai loro fogli). Le note del GM (0.3.0) sono provate su un Foundry locale; sul telefono vero non ancora. Gli effetti dal telefono (0.4.0) sono provati dal vivo sul server con Tavolo VFX, in D&D 5e e in Daggerheart 2.10.5, con il giocatore in modalità companion senza canvas. Le creature evocate in D&D 5e (0.4.1, per esempio il compagno del Signore delle Bestie) sono provate dal vivo dal telefono. Il gruppo Reazioni e le righe per singola attività (0.4.2, per esempio Protective Field del Psi Warrior) sono provati dal vivo dal telefono. Il bonus per colpire e la CD in evidenza su ogni riga (0.4.3) sono provati sulle schede vere del mondo.
+Versione 0.4.8, provata dal vivo su Foundry 14.367 con dnd5e 6.0.3 e Daggerheart 2.10.1: scheda, azioni, oggetti, chat, movimento sulla mappa, nebbia di guerra e sincronizzazione con la scheda desktop. L'impaginazione a due colonne per tablet (0.2.1) è provata solo in anteprima. Le API usate sono quelle dei sistemi (stessi metodi chiamati dai loro fogli). Le note del GM (0.3.0) sono provate su un Foundry locale; sul telefono vero non ancora. Gli effetti dal telefono (0.4.0) sono provati dal vivo sul server con Tavolo VFX, in D&D 5e e in Daggerheart 2.10.5, con il giocatore in modalità companion senza canvas. Le creature evocate in D&D 5e (0.4.1, per esempio il compagno del Signore delle Bestie) sono provate dal vivo dal telefono. Il gruppo Reazioni e le righe per singola attività (0.4.2, per esempio Protective Field del Psi Warrior) sono provati dal vivo dal telefono. Il bonus per colpire e la CD in evidenza su ogni riga (0.4.3) sono provati sulle schede vere del mondo. Il banco del master (0.11.0: Schede, Compendi, Utenti) è provato con i test su un Foundry finto e in anteprima nel browser; dentro Foundry non ancora: la lista delle cose da provare è in `docs/verifiche-in-foundry.md`.
 
 ## Struttura
 
@@ -158,11 +169,16 @@ scripts/
   journal/doc-editor.mjs  editor sempre attivo con salvataggio automatico
   journal/autosave.mjs    salvataggio differito, uno alla volta
   app/gm-notes.mjs        scheda Note del GM nel companion
+  app/gm-desk.mjs         banco del master: Schede, Compendi, Utenti
+  app/gm-docs.mjs         un documento da leggere (stat block, oggetto, diario, tabella)
+  app/statblock.mjs       lo stat block di una creatura, per sistema
+  app/gm-data.mjs         ricerca, gruppi e proprietari (parti pure)
 templates/parts/        template Handlebars per ogni sezione
 styles/companion.css
   styles/vendor/        font e icone incluse (licenze accanto ai file)
 lang/                   en, it
 tests/                  test delle parti pure (node --test)
+  tests/helpers/        un Foundry finto per montare il companion nei test
 ```
 
 Gli adattatori di sistema espongono la stessa interfaccia (`prepareHeader`, `prepareSheet`, `prepareActions`, `prepareInventory`, `handle`), quindi aggiungere un sistema vuol dire scrivere un file in `scripts/systems/`.

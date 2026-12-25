@@ -1,4 +1,4 @@
-import { MODULE_ID, SETTINGS, TABS, GM_TABS, warn } from "../constants.mjs";
+import { MODULE_ID, SETTINGS, TABS, GM_TABS, GM_VIEW_TABS, warn } from "../constants.mjs";
 import { getSetting, setSetting } from "../settings.mjs";
 import { activeScene, actorTokens, ownedTokens, visibleMinimapTokens, shiftedPosition, positionAtCenter } from "../movement.mjs";
 import { requestMove, requestPlay, noticeOnce } from "../socket.mjs";
@@ -6,6 +6,8 @@ import { vfxApi, hasEffect, resolveActionId } from "../vfx.mjs";
 import { filterCandidates, orderCandidates, isExplored, pruneTargets, failureKey } from "./targets-data.mjs";
 import { FOG_FLAG } from "../fog.mjs";
 import { GmNotes } from "./gm-notes.mjs";
+import { GmActors, GmPacks, GmUsers } from "./gm-desk.mjs";
+import { tidyOrder } from "./gm-data.mjs";
 import { setDesktopForSession, isLivePlayer } from "../device.mjs";
 import { reportError, errorPart } from "../errors.mjs";
 import { assicuraStile, sfondoUrl } from "../scheda-tavolo/tema.mjs";
@@ -20,14 +22,17 @@ const WIDE_QUERY = "(min-width: 740px) and (min-height: 500px)";
 // min-aspect-ratio: an on-screen keyboard in portrait can make the page "landscape" and short; it is never that wide.
 const PAD_QUERY = "(orientation: landscape) and (max-height: 500px) and (min-aspect-ratio: 4/3)";
 /** Parts that are tabs: a hidden one is redrawn when it is opened, not while it is out of sight. */
-const TAB_PARTS = new Set(["notes", "sheet", "actions", "inventory", "chat", "map"]);
+const TAB_PARTS = new Set(["notes", "actors", "packs", "users", "sheet", "actions", "inventory", "chat", "map"]);
 /** After a finger leaves the screen the click still has to arrive on the same button. */
 const TOUCH_GRACE_MS = 350;
 const MOVE_LIMIT_MS = 20000;
 
-/** Parts that do not exist in each mode: the GM has no character, players have no notes. */
+/** Parts that do not exist in each mode: the GM has no character, players have no notes and no desk. */
+const GM_PARTS = ["notes", "actors", "packs", "users"];
 const GM_HIDDEN_PARTS = ["sheet", "actions", "inventory", "map", "modes", "pad"];
-const PLAYER_HIDDEN_PARTS = ["notes"];
+const PLAYER_HIDDEN_PARTS = GM_PARTS;
+/** The GM on a player's sheet: that character's tabs, no desk and no map. */
+const GM_VIEW_HIDDEN_PARTS = [...GM_PARTS, "map", "pad"];
 
 const TAB_ICONS = {
   sheet: "ph-duotone ph-scroll",
@@ -35,7 +40,10 @@ const TAB_ICONS = {
   inventory: "ph-duotone ph-backpack",
   chat: "ph-duotone ph-chat-teardrop-text",
   map: "ph-duotone ph-compass",
-  notes: "ph-duotone ph-scroll"
+  notes: "ph-duotone ph-scroll",
+  actors: "ph-duotone ph-identification-card",
+  packs: "ph-duotone ph-books",
+  users: "ph-duotone ph-users"
 };
 
 /** Actions that roll dice with the phone's roll mode. */
@@ -46,6 +54,14 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     super(options);
     this.adapter = adapter;
     this.notes = game.user.isGM ? new GmNotes(this) : null;
+    // The GM's desk: sheets and stat blocks, compendia, accounts. Only for a GM, like the notes.
+    this.gmActors = this.notes ? new GmActors(this) : null;
+    this.gmPacks = this.notes ? new GmPacks(this) : null;
+    this.gmUsers = this.notes ? new GmUsers(this) : null;
+    /** The character whose sheet the GM has open as its player sees it; null at the desk. */
+    this.gmActorId = null;
+    /** The desk tab to go back to. */
+    this.gmDeskTab = "actors";
     this.live = !this.notes && isLivePlayer();
     // Live day: the paper sheet is on the table, so the phone always opens on the map; the rest is one tap away.
     const lastTab = this.live ? "map" : getSetting(SETTINGS.LAST_TAB);
@@ -81,9 +97,13 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     let view;
     try { view = JSON.parse(sessionStorage.getItem(CompanionApp.VIEW_KEY) ?? "null"); } catch (err) { view = null; }
     if (!view || view.userId !== game.user.id || Date.now() - (view.at ?? 0) > 6 * 3600_000) return;
+    // The GM was on a player's sheet: back there, if that character still exists.
+    if (this.notes && view.gmActor && game.actors.get(view.gmActor)) this.gmActorId = view.gmActor;
     if (this.tabs.includes(view.tab)) this.activeTab = view.tab;
+    else if (this.viewing) this.activeTab = "sheet";
     // A character assigned by the GM in the meantime wins over the one the phone had open.
     if (view.actorId && (view.assigned ?? null) === (game.user.character?.id ?? null)) this._actorId = view.actorId;
+    if (this.viewing) this._actorId = this.gmActorId;
     if ([1, 2, 3].includes(view.step)) this.step = view.step;
     if (typeof view.pane === "string") this.sheetPane = view.pane;
     this.expandedItems = new Set(Array.isArray(view.expanded) ? view.expanded : []);
@@ -94,6 +114,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const view = {
       userId: game.user.id, at: Date.now(), tab: this.activeTab, actorId: this._actorId, step: this.step,
       assigned: game.user.character?.id ?? null,
+      gmActor: this.gmActorId,
       pane: this.sheetPane, expanded: [...this.expandedItems], targets: [...this.targetIds]
     };
     try { sessionStorage.setItem(CompanionApp.VIEW_KEY, JSON.stringify(view)); } catch (err) { /* private mode */ }
@@ -107,17 +128,30 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     return !!this.wideQuery?.matches;
   }
 
-  /** The GM gets notes and chat instead of a character. */
+  /** The GM at the desk: notes, sheets, compendia, accounts and chat instead of a character. */
   get gmMode() {
-    return !!this.notes;
+    return !!this.notes && !this.gmActorId;
+  }
+
+  /** The GM on a player's sheet, exactly as that player has it on the phone. */
+  get viewing() {
+    return !!this.notes && !!this.gmActorId;
   }
 
   get tabs() {
-    return this.gmMode ? GM_TABS : TABS;
+    return this.gmMode ? GM_TABS : this.viewing ? GM_VIEW_TABS : TABS;
   }
 
   get hiddenParts() {
-    return this.gmMode ? GM_HIDDEN_PARTS : PLAYER_HIDDEN_PARTS;
+    return this.gmMode ? GM_HIDDEN_PARTS : this.viewing ? GM_VIEW_HIDDEN_PARTS : PLAYER_HIDDEN_PARTS;
+  }
+
+  /**
+   * A character with a player's sheet in this system: the GM opens it as the player does. Anything else
+   * (NPCs, adversaries, summons, every actor of a system without an adapter) is read as a stat block.
+   */
+  isPlayable(actor) {
+    return !!actor && actor.type === "character" && this.adapter.constructor.id !== "generic" && this.adapter.isPlayable(actor);
   }
 
   /** The tab pinned to the left column in two columns: the sheet, or the GM's notes. */
@@ -190,6 +224,19 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       toggleTarget: CompanionApp.#onToggleTarget,
       clearTargets: CompanionApp.#onClearTargets,
       playVfx: CompanionApp.#onPlayVfx,
+      gmOpen: CompanionApp.#onGmOpen,
+      gmBack: CompanionApp.#onGmBack,
+      gmPage: CompanionApp.#onGmPage,
+      gmFolder: CompanionApp.#onGmFolder,
+      gmPlay: CompanionApp.#onGmPlay,
+      gmLeave: CompanionApp.#onGmLeave,
+      gmOpenPack: CompanionApp.#onGmOpenPack,
+      gmClosePack: CompanionApp.#onGmClosePack,
+      gmOpenUser: CompanionApp.#onGmOpenUser,
+      gmCloseUser: CompanionApp.#onGmCloseUser,
+      gmSuggestPassword: CompanionApp.#onGmSuggestPassword,
+      gmSetPassword: CompanionApp.#onGmSetPassword,
+      gmClearPassword: CompanionApp.#onGmClearPassword,
       openNote: CompanionApp.#onOpenNote,
       closeNote: CompanionApp.#onCloseNote,
       notePage: CompanionApp.#onNotePage,
@@ -206,6 +253,9 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static PARTS = {
     header: { template: `${T}/header.hbs` },
     notes: { template: `${T}/notes.hbs`, scrollable: [""] },
+    actors: { template: `${T}/actors.hbs`, scrollable: [""] },
+    packs: { template: `${T}/packs.hbs`, scrollable: [""] },
+    users: { template: `${T}/users.hbs`, scrollable: [""] },
     sheet: { template: `${T}/sheet.hbs`, scrollable: [""] },
     actions: { template: `${T}/items.hbs`, scrollable: [""] },
     inventory: { template: `${T}/items.hbs`, scrollable: [""] },
@@ -223,6 +273,8 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /* -------------------------------------------- */
 
   get actors() {
+    // The GM on a player's sheet sees that character only: every sheet of the world is one tap away at the desk.
+    if (this.viewing) return [game.actors.get(this.gmActorId)].filter(Boolean);
     const actors = this.adapter.playableActors();
     // Live day: the account belongs to one pregen, even if the player can see the others.
     return this.live ? actors.filter(a => a.id === game.user.character?.id) : actors;
@@ -371,6 +423,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         panes: null, actor: null, actors: [], header: { hp: null, stats: [] },
         headerInfo: { left: game.i18n.localize("FCP.Title"), right: "", summary: "", pin: "", menu: false, exits: !this.live },
         dice: false, conditions: [], conditionsActive: false, activeTab: this.activeTab, headerTab: this.headerTab, wide: this.wide,
+        gmViewing: this.viewing,
         tabs: this.tabs.map(id => ({ id, label: game.i18n.localize(`FCP.Tabs.${id.capitalize()}`), icon: TAB_ICONS[id], active: id === this.activeTab }))
       };
     }
@@ -416,6 +469,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       activeTab: this.activeTab,
       headerTab: this.headerTab,
       wide: this.wide,
+      gmViewing: this.viewing,
       tabs: this.tabs.map(id => ({
         id,
         label: game.i18n.localize(`FCP.Tabs.${id.capitalize()}`),
@@ -508,6 +562,15 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         break;
       case "notes":
         context.notes = await this.notes.prepare();
+        break;
+      case "actors":
+        context.gm = await this.gmActors.prepare();
+        break;
+      case "packs":
+        context.gm = await this.gmPacks.prepare();
+        break;
+      case "users":
+        context.gm = this.gmUsers.prepare();
         break;
       case "chat":
         // In two columns the header belongs to the sheet, so the chat carries its own dice bar.
@@ -863,6 +926,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
   async _onRender(context, options) {
     await super._onRender(context, options);
     const el = this.element;
+    this.#tidyParts();
     this.#mountSheet();
     for (const strip of el.querySelectorAll(".fcp-targets-strip")) {
       const left = this._stripScroll?.[strip.closest("[data-application-part]")?.dataset.applicationPart];
@@ -880,6 +944,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       document.addEventListener("fullscreenchange", this.#onFullscreenChange);
       el.addEventListener("pointerdown", this.#onPointerDown, { capture: true });
       el.addEventListener("click", this.#closeMenus);
+      if (this.notes) el.addEventListener("click", this.#onContentLink);
       window.addEventListener("pagehide", this.#onHide);
       document.addEventListener("visibilitychange", this.#onHide);
       for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, this.#onPointerUp, { capture: true });
@@ -920,6 +985,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     this.#applySpellFilter();
     this.notes?.onRender(el);
+    if (this.gmMode) for (const desk of [this.gmActors, this.gmPacks, this.gmUsers]) desk.onRender(el);
 
     const log = el.querySelector(".fcp-chat-log");
     if (log && !log.dataset.bound) {
@@ -1460,6 +1526,161 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onSelectToken() {
     // handled by the change listener bound in _onRender
+  }
+
+  /* -------------------------------------------- */
+  /*  GM desk                                      */
+  /* -------------------------------------------- */
+
+  /**
+   * Going from the desk to a player's sheet and back changes which parts exist. Foundry replaces the parts it
+   * renders and appends the new ones at the end, so after a change of mode the ones of the other mode are taken
+   * away and the rest goes back in its order (the nav under the tabs, not above them).
+   */
+  #tidyParts() {
+    if (!this.notes) return;
+    const parts = new Map(Array.from(this.element.querySelectorAll(":scope > [data-application-part]"), el => [el.dataset.applicationPart, el]));
+    const { remove, sorted, moved } = tidyOrder([...parts.keys()], Object.keys(CompanionApp.PARTS), this.hiddenParts);
+    for (const id of remove) parts.get(id).remove();
+    if (moved) for (const id of sorted) this.element.append(parts.get(id));
+  }
+
+  /** The documents of the desk tab on screen (Sheets or Compendia); null on the others. */
+  #docsOf(target) {
+    const part = target?.closest?.("[data-application-part]")?.dataset.applicationPart;
+    return part === "actors" ? this.gmActors.docs : part === "packs" ? this.gmPacks.docs : null;
+  }
+
+  /**
+   * Open a document from the desk. A character opens as its player's sheet; a note of the world in the notes;
+   * anything else as a page to read, in the tab the tap came from (Compendia when it came from elsewhere).
+   */
+  async openReference(uuid, target = null) {
+    if (!this.gmMode || !uuid) return;
+    let doc = null;
+    try {
+      doc = await fromUuid(uuid);
+    } catch (err) {
+      warn("could not open a link", uuid, err);
+    }
+    if (!doc) return ui.notifications.warn(game.i18n.localize("FCP.Gm.Missing"));
+    const world = !doc.pack;
+    if (world && doc.documentName === "Actor" && this.isPlayable(doc) && !target?.closest?.(".fcp-doc")) return this.viewActor(doc.id);
+    if (world && ["JournalEntry", "JournalEntryPage"].includes(doc.documentName) && !this.#docsOf(target)) {
+      const entry = doc.documentName === "JournalEntryPage" ? doc.parent : doc;
+      await this.notes.open(entry.id);
+      if (doc.documentName === "JournalEntryPage") await this.notes.showPage(doc.id);
+      return this.setTab("notes");
+    }
+    const docs = this.#docsOf(target) ?? (world && doc.documentName === "Actor" ? this.gmActors.docs : this.gmPacks.docs);
+    docs.open(doc.uuid);
+    this.setTab(docs.part);
+  }
+
+  /**
+   * A link inside a note, a stat block or a description (@UUID[...]): Foundry would open the document's own
+   * window, made for a monitor. At the desk it opens here instead.
+   */
+  #onContentLink = event => {
+    const link = event.target.closest?.("a[data-uuid]");
+    if (!link || !this.gmMode || !this.element.contains(link)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.openReference(link.dataset.uuid, link);
+  };
+
+  /** The GM opens a character as its player has it on the phone: sheet, actions, items, with every button working. */
+  async viewActor(actorId) {
+    if (!this.notes || !game.actors.get(actorId)) return;
+    // Saves the note being written and drops its editor: the notes tab is about to go.
+    await this.notes.dispose();
+    if (this.gmMode) this.gmDeskTab = this.activeTab;
+    this.gmActorId = this._actorId = actorId;
+    this.#resetCharacterView();
+    this.activeTab = "sheet";
+    this.saveView();
+    await this.render({ force: true });
+  }
+
+  /** Back to the desk, on the tab the GM left it from. */
+  async leaveActor() {
+    if (!this.viewing) return;
+    this.gmActorId = null;
+    this.#resetCharacterView();
+    this.activeTab = GM_TABS.includes(this.gmDeskTab) ? this.gmDeskTab : "actors";
+    this.saveView();
+    await this.render({ force: true });
+  }
+
+  #resetCharacterView() {
+    this.pin = null;
+    this.tokenId = null;
+    this.mapTarget = null;
+    this.condPicker = false;
+    this.targetIds.clear();
+    this.expandedItems.clear();
+    this._dirty.clear();
+    this._stale.clear();
+  }
+
+  /** The character on screen was deleted: nothing left to show but the desk. */
+  onActorDeleted(actor) {
+    if (this.viewing && actor.id === this.gmActorId) this.leaveActor();
+  }
+
+  static async #onGmOpen(event, target) {
+    // A row of the Users tab opens in Sheets: that tab has no documents of its own.
+    await this.openReference(target.dataset.uuid, target);
+  }
+
+  static #onGmBack(event, target) {
+    this.#docsOf(target)?.back();
+  }
+
+  static #onGmPage(event, target) {
+    this.#docsOf(target)?.showPage(target.dataset.pageId);
+  }
+
+  static #onGmFolder(event, target) {
+    this.gmActors?.toggleFolder(target.dataset.folderId);
+  }
+
+  static async #onGmPlay(event, target) {
+    await this.viewActor(target.dataset.actorId);
+  }
+
+  static async #onGmLeave() {
+    await this.leaveActor();
+  }
+
+  static #onGmOpenPack(event, target) {
+    this.gmPacks?.openPack(target.dataset.pack);
+  }
+
+  static #onGmClosePack() {
+    this.gmPacks?.closePack();
+  }
+
+  static #onGmOpenUser(event, target) {
+    this.gmUsers?.open(target.dataset.userId);
+  }
+
+  static #onGmCloseUser() {
+    this.gmUsers?.close();
+  }
+
+  static #onGmSuggestPassword() {
+    this.gmUsers?.suggest();
+  }
+
+  static async #onGmSetPassword() {
+    const password = this.element.querySelector("input[name=gmPassword]")?.value.trim();
+    if (!password) return ui.notifications.warn(game.i18n.localize("FCP.Gm.User.EmptyPassword"));
+    await this.gmUsers?.setPassword(password);
+  }
+
+  static async #onGmClearPassword() {
+    await this.gmUsers?.setPassword("");
   }
 
   /* -------------------------------------------- */

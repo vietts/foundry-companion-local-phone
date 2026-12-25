@@ -1,0 +1,33 @@
+<section class="fcp-tab fcp-gm {{#if (eq activeTab 'packs')}}active{{/if}}" data-tab="packs">
+  {{#if gm.doc}}
+  {{> "modules/foundry-companion-local-phone/templates/parts/doc.hbs" doc=gm.doc}}
+  {{else if gm.pack}}
+  <div class="fcp-gm-bar">
+    <button type="button" class="fcp-btn" data-action="gmClosePack"><i class="ph-duotone ph-arrow-left"></i>{{localize "FCP.Tabs.Packs"}}</button>
+    <small>{{gm.pack.count}}</small>
+  </div>
+  <h2 class="fcp-gm-title">{{gm.pack.label}}</h2>
+  <div class="fcp-gm-top">
+    <input type="search" name="gmPackQuery" data-pack="{{gm.pack.id}}" placeholder="{{localize 'FCP.Gm.SearchPack'}}" autocomplete="off" autocapitalize="off" value="{{gm.query}}">
+  </div>
+  <ul class="fcp-gm-list fcp-gm-results"></ul>
+  {{else}}
+  <div class="fcp-gm-top">
+    <input type="search" name="gmPackQuery" placeholder="{{localize 'FCP.Gm.SearchPacks'}}" autocomplete="off" autocapitalize="off" value="{{gm.query}}">
+  </div>
+  <ul class="fcp-gm-list fcp-gm-results" hidden></ul>
+  <div class="fcp-gm-browse">
+    {{#if gm.empty}}
+    <p class="fcp-empty">{{localize "FCP.Gm.NoPacks"}}</p>
+    {{/if}}
+    {{#each gm.groups}}
+    <h3 class="fcp-label">{{this.title}}</h3>
+    <ul class="fcp-gm-list">
+      {{#each this.packs}}
+      <li><button type="button" data-action="gmOpenPack" data-pack="{{this.id}}"><span><b>{{this.label}}</b></span><small class="fcp-gm-count">{{this.count}}</small></button></li>
+      {{/each}}
+    </ul>
+    {{/each}}
+  </div>
+  {{/if}}
+</section>
