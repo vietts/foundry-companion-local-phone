@@ -201,6 +201,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       logOut: CompanionApp.#onLogOut,
       hpDelta: CompanionApp.#onHpDelta,
       hpApply: CompanionApp.#onHpApply,
+      hpTemp: CompanionApp.#onHpTemp,
       counter: CompanionApp.#onAdapterAction,
       pin: CompanionApp.#onPin,
       setMode: CompanionApp.#onSetMode,
@@ -471,7 +472,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const actor = this.actor;
     const actors = this.actors.map(a => ({ id: a.id, name: a.name, img: a.img, active: a.id === actor?.id }));
     const header = actor ? await this.adapter.prepareHeader(actor) : { hp: null, stats: [] };
-    const panes = actor ? (this.adapter.sheetPanes?.() ?? null) : null;
+    const panes = actor ? (this.adapter.sheetPanes?.(actor) ?? null) : null;
     const conditions = actor ? this.adapter.conditions(actor) : [];
     if (panes && !panes.some(p => p.key === this.sheetPane)) this.sheetPane = panes[0]?.key;
     return {
@@ -931,7 +932,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
-  /** The tree of the portal's sheet for systems that draw it (Daggerheart), and the frame that keeps it on screen. */
+  /** The tree of the portal's sheet for systems that draw it (Daggerheart, D&D 5e characters), and the frame that keeps it on screen. */
   #disegno = null;
   #cornice = null;
 
@@ -958,7 +959,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     el.classList.toggle("fcp-wide", this.wide);
     el.classList.toggle("fcp-live", this.live);
     // On the body: the pickers open next to the companion, not inside it. The GM's notes stay on light paper.
-    const night = !!this.adapter.night && !this.gmMode;
+    const night = !!(this.adapter.nightFor?.(this.actor) ?? this.adapter.night) && !this.gmMode;
     document.body.classList.toggle("fcp-notte", night);
     if (night && this.actor) document.body.style.setProperty("--fcp-sfondo", sfondoUrl(this.actor));
     if (options.isFirstRender) {
@@ -1269,6 +1270,26 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     } finally {
       this.#hpBusy = false;
       for (const btn of this.element.querySelectorAll("[data-action=hpApply]")) btn.disabled = false;
+    }
+  }
+
+  /** The number in the hit point field, given as temporary hit points (systems that have them). */
+  static async #onHpTemp(event, target) {
+    const actor = this.actor;
+    if (!actor || this.#hpBusy || !this.adapter.giveTempHP) return;
+    const input = this.element.querySelector("input[name=hpAmount]");
+    const amount = Math.min(Math.trunc(Math.abs(Number(input?.value) || 0)), 999);
+    if (!amount) return;
+    this.#hpBusy = true;
+    target.disabled = true;
+    try {
+      const done = await this.#queueHp(() => this.adapter.giveTempHP(actor, amount));
+      if (done) for (const field of [input, ...this.element.querySelectorAll("input[name=hpAmount]")]) field.value = "";
+    } catch (err) {
+      ui.notifications.error(game.i18n.format("FCP.Error.Action", { message: reportError("hp", err, actor) }));
+    } finally {
+      this.#hpBusy = false;
+      target.disabled = false;
     }
   }
 

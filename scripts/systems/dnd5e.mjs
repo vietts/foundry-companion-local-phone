@@ -3,6 +3,8 @@ import { SETTINGS } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
 import { spellSources, openSpellStep, isCaster } from "../app/spell-step.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
+import { preparaDisegnoDnd } from "../scheda-tavolo/dnd/dati.mjs";
+import { tempNuovi } from "../scheda-tavolo/pf.mjs";
 
 const t = key => game.i18n.localize(key);
 const f = (key, data) => game.i18n.format(key, data);
@@ -30,6 +32,11 @@ const MARKERS = { 0.5: "◇", 1: "◆", 2: "◆◆" };
  */
 export class Dnd5eAdapter extends SystemAdapter {
   static id = "dnd5e";
+
+  /** Player characters wear the dark look of the «Scheda del tavolo», as on the computer; summoned creatures keep the lists on paper. */
+  nightFor(actor) {
+    return actor?.type === "character";
+  }
 
   mode = "normal"; // normal | advantage | disadvantage
 
@@ -62,7 +69,9 @@ export class Dnd5eAdapter extends SystemAdapter {
     return ["D&D 5e", lvl ? `${t("FCP.LevelShort")} ${lvl}` : null].filter(Boolean).join(" · ");
   }
 
-  sheetPanes() {
+  /** The portal's sheet has its own tabs; the two panes are for what still uses the lists (summoned creatures). */
+  sheetPanes(actor) {
+    if (actor?.type === "character") return null;
     return [{ key: "stats", label: t("FCP.D5.PaneStats") }, { key: "skills", label: t("FCP.D5.PaneSkills") }];
   }
 
@@ -188,7 +197,23 @@ export class Dnd5eAdapter extends SystemAdapter {
       });
   }
 
-  async prepareSheet(actor) {
+  /**
+   * A player character gets the portal's sheet, playable: the same drawing as the «Scheda del tavolo» on the computer,
+   * with this adapter's commands (scheda-tavolo/dnd). Summoned creatures keep the lists, and so does a character
+   * whose sheet could not be drawn.
+   */
+  async prepareSheet(actor, { dice = true, pinned = null } = {}) {
+    if (actor.type === "character") {
+      try {
+        return { sections: [], rests: [], disegno: await preparaDisegnoDnd(actor, this, { dadi: dice, fissato: pinned }) };
+      } catch (err) {
+        console.error("foundry-companion-local-phone | scheda del tavolo sul telefono", err);
+      }
+    }
+    return this.#listSheet(actor);
+  }
+
+  async #listSheet(actor) {
     const s = actor.system;
     const a = s.attributes;
     const sections = [];
@@ -581,6 +606,19 @@ export class Dnd5eAdapter extends SystemAdapter {
 
   async applyHealing(actor, amount) {
     return actor.applyDamage(-Math.abs(amount));
+  }
+
+  /**
+   * Temporary hit points do not add up: the higher number stays. False when the character already has as many,
+   * with a notice that says so (same rule as the table sheet on the computer, scheda-tavolo/pf.mjs).
+   */
+  async giveTempHP(actor, amount) {
+    const now = Number(actor.system.attributes.hp.temp) || 0;
+    if (tempNuovi(now, amount) === now) {
+      ui.notifications.info(f("FCP.PF.TempGiaPiu", { n: now }));
+      return false;
+    }
+    return actor.update({ "system.attributes.hp.temp": amount });
   }
 
   /* ---------------- Boxes ---------------- */

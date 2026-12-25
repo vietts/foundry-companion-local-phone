@@ -10,9 +10,7 @@ import { CARTE } from "./carte-id.mjs";
 import { vistaDh } from "../portale/schede-dh.mjs";
 import { caselle, h, maiusc, trova, tutti } from "../portale/schede-vista.mjs";
 import { grassetti } from "../testo.mjs";
-
-const conClasse = c => n => (n.props?.class ?? "").split(" ").includes(c);
-const aggiungi = (n, classe) => { n.props.class = `${n.props.class ?? ""} ${classe}`.trim(); };
+import { aggiungi, bottone, bottoni, conClasse, condizioniChiuse, pfDentro, toccaCaselle, tocca } from "../gioco.mjs";
 
 /** Il file dell'illustrazione, dal nome inglese della carta: come sul portale, piu' il dominio Dread di Hope & Fear. */
 export function fileCarta(nome, dominio) {
@@ -75,25 +73,6 @@ export function comandiDaRighe(elenchi, { dadi = true } = {}) {
     }
   }
   return out;
-}
-
-/** Rende toccabile un nodo che nel disegno e' solo da leggere. */
-function tocca(n, dati, etichetta) {
-  Object.assign(n.props, dati, { role: "button", tabindex: "0" });
-  if (etichetta) n.props["aria-label"] = etichetta;
-  aggiungi(n, "fs-tocca");
-}
-
-/** I bottoni di un oggetto: `{ testo, primario, dati }` → nodi. */
-const bottoni = comandi => comandi.map(c => h("button", {
-  type: "button", class: `fs-ogg-bottone${c.primario ? " fs-ogg-primario" : ""}`, ...c.dati
-}, c.testo));
-
-const bottone = (testo, dati) => h("button", { type: "button", class: "fs-bottone", ...dati }, testo);
-
-function toccaCaselle(fila, chiave, nome) {
-  tutti(fila, conClasse("casella")).forEach((c, i) =>
-    tocca(c, { "data-action": "counter", "data-key": chiave, "data-box": String(i + 1) }, `${nome} ${i + 1}`));
 }
 
 /**
@@ -211,18 +190,6 @@ function armatura(albero, scheda, t) {
   risorse.figli.push(fila);
 }
 
-/** Condizioni ed effetti: chiusi, col nome di quelli attivi nel titolo. Resta aperto se lo si apre (cornice.mjs). */
-function condizioniChiuse(condizioni, effetti, t) {
-  const attive = [...condizioni.filter(c => c.active).map(c => c.name), ...effetti];
-  return h("details", { class: "sez sez--condizioni", "data-fs-piega": "condizioni" },
-    h("summary", { class: "sez-titolo" }, h("span", {}, t("FCP.Conditions")),
-      attive.length ? h("span", { class: "fs-attive" }, attive.join(" · ")) : null),
-    condizioni.length ? h("div", { class: "fs-chips" }, condizioni.map(c => h("button", {
-      type: "button", class: "fs-chip", "data-action": "toggleStatus", "data-status-id": c.id, "aria-pressed": String(!!c.active)
-    }, c.name))) : null,
-    effetti.map(e => h("p", { class: "fs-effetto" }, e)));
-}
-
 /** «Danno o cura», accanto al titolo delle soglie: il numero passa da soglie e armatura come dalla chat. */
 function dannoECura(albero, scheda, t) {
   const titolo = trova(trova(albero, n => n.props?.["data-sezione"] === "soglie"), conClasse("sez-titolo"));
@@ -232,13 +199,7 @@ function dannoECura(albero, scheda, t) {
   b.info = {
     titolo: t("FCP.DH.DamageOrHeal"),
     sotto: `${t("FCP.DH.HPMarked")}: ${valore ?? 0}/${max ?? 0}`,
-    dentro: [
-      h("p", { class: "fs-pf-aiuto" }, t("FCP.DH.DamageHint")),
-      h("input", { type: "text", inputmode: "numeric", class: "fs-pf-casella", name: "hpAmount", placeholder: "0", autocomplete: "off", "aria-label": t("FCP.PF.Quanti") }),
-      h("div", { class: "fs-pf-fila" },
-        h("button", { type: "button", class: "fs-pf-bottone fs-pf-ferita", "data-action": "hpApply", "data-sign": "-1" }, t("FCP.PF.Ferita")),
-        h("button", { type: "button", class: "fs-pf-bottone fs-pf-cura", "data-action": "hpApply", "data-sign": "1" }, t("FCP.PF.Cura")))
-    ]
+    dentro: pfDentro(t, t("FCP.DH.DamageHint"))
   };
   aggiungi(titolo, "fs-con-bottone");
   titolo.figli.push(b);

@@ -108,6 +108,24 @@ Foundry finto.
 10. Togliendo la spunta il telefono suona; rimettendola tace. Da ⋯ «Interfaccia completa di Foundry» i volumi di Foundry sul telefono sono quelli di prima, non a zero.
 11. Sul portatile con `?companion=1` la spunta parte spenta e il portatile continua a suonare.
 
+## Scheda del tavolo D&D sul telefono (0.13.0)
+
+Giocatrice su un telefono vero, mondo dnd5e, un PG incantatore con almeno un'arma, uno scudo e una capacità a usi.
+
+1. La tab Scheda è quella scura del computer (quadro di sfondo, ritratto, caratteristiche ad arco), anche per un PG che sul computer usa la scheda di dnd5e. Azioni, Oggetti e Chat sono scure anche loro. In alto resta solo il menu «⋯».
+2. Tocco su una caratteristica: prova in chat. Tocco sul piccolo scudo in alto a destra del medaglione: tiro salvezza, non la prova. Tocco su un'abilità e su «Iniziativa»: il loro tiro. Vantaggio e svantaggio dalla barra in basso valgono.
+3. Dadi spenti (menu «⋯»): gli stessi tocchi non tirano, in alto compare cosa tirare e la voce toccata resta evidenziata.
+4. Cuore: si apre «Punti ferita». Scrivere 5 e «Ferita»: i PF scendono (prima i temporanei), il riquadro resta aperto coi numeri nuovi e la casella vuota. «Cura» li rialza. Scrivere 8 e «Dai come temporanei»: sotto il cuore compare «+8 temporanei»; riprovare con 3: resta 8 e un avviso lo dice.
+5. Portare il PG a 0 PF: in cima alla colonna compare «A terra» con successi e fallimenti da segnare e «Tira contro la morte». Tornato sopra 0, sparisce.
+6. «Dadi vita»: si apre il riquadro con le caselle; segnarne una, poi «Tira un dado vita».
+7. Tab Incantesimi della scheda: toccare una casella degli slot la spende, ritoccarla la ridà; il conto è lo stesso della tab Azioni. Toccare un incantesimo: testo e «Lancia» (finestra di dnd5e nel vestito scuro); uno non preparato ha «Prepara», che lo fa comparire fra le Azioni.
+8. Lanciare un incantesimo a concentrazione: in cima compare «Concentrazione» col nome, «Tiro salvezza» e «Interrompi».
+9. Toccare un'arma: «Attacca» col bonus e «Togli» / «Equipaggia»; la CA cambia con lo scudo. Una capacità con più attività ha un bottone per attività; una a usi ha «Segna un uso».
+10. In fondo alla colonna: condizioni (chiuse, con le attive nel titolo), «Sali al livello N» (level up guidato), riposo breve e lungo.
+11. Una creatura evocata, scelta dal selettore in alto: la scheda a liste chiara di prima, con *Stats* e *Abilità*. Tornando al PG torna la scheda scura.
+12. Tablet in orizzontale: scheda a sinistra, Azioni a destra.
+13. Sul computer la Scheda del tavolo D&D è rimasta com'era.
+
 ## Registro degli errori
 
 Ogni errore del modulo, e sui telefoni ogni errore o avviso che il giocatore vede, finisce in
