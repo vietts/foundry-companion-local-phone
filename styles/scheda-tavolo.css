@@ -394,5 +394,22 @@ background:radial-gradient(circle at var(--gx,50%) var(--gy,-10%),rgba(255,255,2
 &.fs-telefono .fila{grid-template-columns:6.4em 1fr auto;padding:9px 0}
 &.fs-telefono .medaglione-nome{font-size:clamp(11px,3vw,14px)}
 &.fs-telefono .carta:hover,&.fs-telefono .ic:hover{transform:none}
+/* ── D&D 5e sul telefono (dnd/): tiri al tocco, dadi vita, tiri contro la morte, concentrazione ── */
+.abilita-voce.fs-tocca{border-radius:8px}
+:is(.abilita-voce,.dato).fs-tocca:active{background:var(--vetro-2)}
+.medaglione-ts.fs-tocca::after{content:"";position:absolute;inset:-9px}
+:is(.abilita-voce,.dato,.medaglione-ts).fs-fissato{background:var(--testo);color:var(--notte)}
+:is(.abilita-voce,.dato).fs-fissato :is(b,small,span){color:var(--notte)}
+[data-risorsa^="slot-"] .casella.fs-tocca::after{inset:-8px -4px}
+.fs-nota{margin:0 0 4px;font:italic 400 15px/1.35 var(--titoli);color:var(--testo-3)}
+.fs-concentrato{margin:0;font:400 20px/1.25 var(--titoli);color:var(--testo)}
+.sez--morte{border-color:#b9483a}
+[data-risorsa="morte-failure"] .piena{background:#b9483a;border-color:#e0a79d}
+:is(.sez--morte,.sez--concentrazione) .fs-azioni{justify-content:flex-start;margin-top:12px}
+.info [data-risorsa="dadi-vita"]{grid-template-columns:1fr auto;margin-top:12px}
+.info [data-risorsa="dadi-vita"] .fila-nome{display:none}
+:is([data-risorsa="dadi-vita"],[data-risorsa="morte-success"]) .piena{background:var(--testo);border-color:var(--testo)}
+&.fs-telefono :is(.inc-livello-testa,.inc-patto) .fila{grid-template-columns:auto;padding:0}
+&.fs-telefono .pg--dnd .fs-ogg-bottone{min-width:0;flex:1 1 auto;padding:12px 16px;line-height:1.2}
 }
 .application.fs-scheda>.window-content{padding:0;overflow:hidden;background:#0e0d0b}

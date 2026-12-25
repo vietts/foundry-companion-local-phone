@@ -2,8 +2,8 @@
  * Il vestito della Scheda del tavolo fuori dalla scheda: il wizard di level up di dnd5e e la finestra degli
  * incantesimi di classe lo prendono quando il PG usa la Scheda del tavolo e non siamo sul telefono.
  * Sul telefono le finestre di Foundry che il giocatore apre davvero (level up, riposi, configurazione del tiro,
- * domanda dell'armatura di Daggerheart) prendono lo stesso vestito, scuro con la Scheda del tavolo e chiaro
- * («Tavolo», i colori del companion) per tutti gli altri: `vestiTelefono`.
+ * domanda dell'armatura di Daggerheart) prendono lo stesso vestito: scuro dove il companion e' scuro (i PG di
+ * Daggerheart e di D&D 5e, che sul telefono hanno la scheda del portale), chiaro («Tavolo») altrove: `vestiTelefono`.
  */
 import { MODULE_ID } from "../constants.mjs";
 import { sfondoPer } from "./regole.mjs";
@@ -69,7 +69,7 @@ export function vestiTelefono(el, actor) {
   if (!el || !sulTelefono(el.ownerDocument)) return false;
   if (vesti(el, actor, { ovunque: true })) return true;
   assicuraStile(el.ownerDocument);
-  // Il companion scuro (Daggerheart): stesso vestito scuro, col quadro del PG.
+  // Il companion scuro (i PG di Daggerheart e di D&D 5e): stesso vestito scuro, col quadro del PG.
   if (el.ownerDocument.body.classList.contains("fcp-notte")) {
     el.classList.add("fs-tema");
     if (actor) el.style.setProperty("--sfondo", sfondoUrl(actor));
