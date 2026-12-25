@@ -238,3 +238,35 @@
   content: "\e42b";
   margin-left: -1em;
 }
+.ph-duotone.ph-books:before {
+  content: "\e758";
+  opacity: 0.2;
+}
+.ph-duotone.ph-books:after {
+  content: "\e759";
+  margin-left: -1em;
+}
+.ph-duotone.ph-crown:before {
+  content: "\e614";
+  opacity: 0.2;
+}
+.ph-duotone.ph-crown:after {
+  content: "\e615";
+  margin-left: -1em;
+}
+.ph-duotone.ph-users:before {
+  content: "\e4d6";
+  opacity: 0.2;
+}
+.ph-duotone.ph-users:after {
+  content: "\e4d7";
+  margin-left: -1em;
+}
+.ph-duotone.ph-identification-card:before {
+  content: "\e2c8";
+  opacity: 0.2;
+}
+.ph-duotone.ph-identification-card:after {
+  content: "\e2c9";
+  margin-left: -1em;
+}

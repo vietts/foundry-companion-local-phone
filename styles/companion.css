@@ -3831,3 +3831,521 @@ body.fcp-active:has(#fcp-app) #fcp-reload { display: none; }
   body.fcp-active .application.fcp-dh-setup .creation-action-footer { gap: 8px; }
   body.fcp-active .application.fcp-dh-setup .creation-action-footer button { min-height: 48px; }
 }
+
+/* ---------- GM desk: sheets, compendia, accounts ---------- */
+
+/*
+ * Things to look up, not to play: plain lists with a search on top, and a page to read when one is opened.
+ * Nothing here is green but «open the sheet» and «set the password», the two taps that change something.
+ */
+.fcp-gm-top {
+  position: sticky;
+  top: calc(var(--fcp-s2) * -1);
+  z-index: 2;
+  display: flex;
+  gap: var(--fcp-s2);
+  margin: 0 calc(var(--fcp-s4) * -1) var(--fcp-s2);
+  padding: var(--fcp-s2) var(--fcp-s4);
+  background: var(--fcp-page);
+}
+
+.fcp-gm-top input {
+  flex: 1;
+  min-width: 0;
+}
+
+.fcp-gm .fcp-label {
+  margin: var(--fcp-s4) 0 var(--fcp-s1);
+}
+
+.fcp-gm-list {
+  list-style: none;
+  margin: 0 0 var(--fcp-s3);
+  padding: 0;
+}
+
+.fcp-gm-list li {
+  margin: 0;
+  padding-left: calc(var(--depth, 0) * 18px);
+}
+
+#fcp-app .fcp-gm-list li > button {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s3);
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--fcp-line-2);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  color: var(--fcp-ink);
+}
+
+.fcp-gm-list li > button > img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: top;
+  background: var(--fcp-track);
+}
+
+.fcp-gm-list li > button > i.ph-duotone {
+  flex: none;
+  width: 36px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--fcp-muted);
+}
+
+.fcp-gm-list li > button > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fcp-gm-list b {
+  font: 600 16px/1.25 var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+.fcp-gm-list small,
+.fcp-gm-bar small {
+  font: 500 13px/1.25 var(--font-body);
+  color: var(--fcp-muted);
+}
+
+.fcp-gm-list .fcp-gm-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+#fcp-app .fcp-gm-list .fcp-gm-more {
+  padding: var(--fcp-s3) 0;
+  font-size: 15px;
+  text-align: center;
+}
+
+.fcp-gm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fcp-s3);
+  padding: var(--fcp-s1) 0 var(--fcp-s3);
+}
+
+.fcp-gm-title {
+  margin: 0 0 var(--fcp-s2);
+  font: 700 22px/1.2 var(--font-heading);
+}
+
+/* Who is at the table right now: the user's own colour, full when connected, a ring when not. */
+.fcp-gm-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0 11px;
+  border: 2px solid var(--fcp-user, var(--fcp-muted));
+  border-radius: 50%;
+}
+
+.fcp-gm-dot.on {
+  background: var(--fcp-user, var(--fcp-muted));
+}
+
+.fcp-gm-card {
+  margin-bottom: var(--fcp-s3);
+  padding: var(--fcp-s4);
+  border-radius: var(--fcp-r-card);
+  background: var(--fcp-card);
+  box-shadow: var(--fcp-shadow);
+}
+
+.fcp-gm .fcp-gm-card .fcp-label {
+  margin-top: 0;
+  margin-bottom: var(--fcp-s2);
+}
+
+.fcp-gm-hint {
+  margin: 0 0 var(--fcp-s3);
+  font: 500 14px/1.45 var(--font-body);
+  color: var(--fcp-ink-2);
+  text-wrap: pretty;
+}
+
+.fcp-gm-field {
+  display: flex;
+  gap: var(--fcp-s2);
+}
+
+.fcp-gm-field + .fcp-gm-field {
+  margin-top: var(--fcp-s2);
+}
+
+.fcp-gm-field > input,
+#fcp-app .fcp-gm-field > .fcp-primary {
+  flex: 1;
+  min-width: 0;
+}
+
+#fcp-app .fcp-gm input[type="text"],
+#fcp-app .fcp-gm input[type="search"],
+#fcp-app .fcp-gm select {
+  width: 100%;
+  height: var(--fcp-tap);
+  padding: 0 var(--fcp-s3);
+  border: 1px solid var(--fcp-line-2);
+  border-radius: var(--fcp-r-ctl);
+  background: var(--fcp-card);
+  color: var(--fcp-ink);
+  font: 500 16px var(--font-body);
+}
+
+/* The password just set is read out loud across the table: big, spaced, selectable. */
+.fcp-gm-issued {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 var(--fcp-s3);
+  padding: var(--fcp-s3);
+  border-radius: var(--fcp-r-ctl);
+  background: var(--fcp-heal-tint);
+  color: var(--fcp-heal);
+}
+
+.fcp-gm-issued small {
+  font: 600 13px/1.2 var(--font-body);
+}
+
+.fcp-gm-issued b {
+  font: 700 24px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+/* ---------- A document to read: stat block, item, journal page, table ---------- */
+
+.fcp-doc {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.fcp-doc-head {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s3);
+  margin-bottom: var(--fcp-s3);
+}
+
+.fcp-doc-head img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: top;
+  background: var(--fcp-track);
+}
+
+.fcp-doc-head > div {
+  min-width: 0;
+}
+
+.fcp-doc-head h2 {
+  margin: 0 0 2px;
+  padding: 0;
+  border: 0;
+  font: 700 22px/1.2 var(--font-heading);
+  color: var(--fcp-ink);
+  overflow-wrap: anywhere;
+}
+
+.fcp-doc-head small {
+  font: 500 13px/1.3 var(--font-body);
+  color: var(--fcp-muted);
+}
+
+.fcp-sb-tag {
+  margin: 0 0 var(--fcp-s3);
+  font: italic 500 16px/1.4 var(--font-quote);
+  color: var(--fcp-ink-2);
+}
+
+.fcp-sb-state,
+.fcp-sb-facts,
+.fcp-sb-abilities {
+  display: grid;
+  gap: var(--fcp-s2);
+  margin: 0 0 var(--fcp-s3);
+}
+
+.fcp-sb-state {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.fcp-sb-facts {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+.fcp-sb-abilities {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (min-width: 420px) {
+  .fcp-sb-abilities {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.fcp-sb-state > span,
+.fcp-sb-facts > div,
+.fcp-sb-abilities > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: var(--fcp-s2) var(--fcp-s3);
+  border-radius: var(--fcp-r-ctl);
+  background: var(--fcp-card);
+  box-shadow: var(--fcp-shadow);
+}
+
+.fcp-sb-state > span {
+  background: var(--fcp-danger-tint);
+  box-shadow: none;
+}
+
+.fcp-sb-abilities > div {
+  align-items: center;
+  text-align: center;
+}
+
+.fcp-sb-state small,
+.fcp-sb-facts dt,
+.fcp-sb-abilities small,
+.fcp-sb-abilities em {
+  font: 600 12px/1.2 var(--font-body);
+  font-style: normal;
+  color: var(--fcp-muted);
+}
+
+.fcp-sb-state b,
+.fcp-sb-facts dd {
+  margin: 0;
+  font: 700 17px/1.25 var(--font-body);
+  color: var(--fcp-ink);
+  overflow-wrap: anywhere;
+}
+
+.fcp-sb-abilities b {
+  font: 700 20px/1.1 var(--font-num);
+}
+
+.fcp-sb-abilities span {
+  font: 600 14px/1.2 var(--font-body);
+  color: var(--fcp-ink-2);
+}
+
+.fcp-sb-lines {
+  margin: 0 0 var(--fcp-s3);
+}
+
+.fcp-sb-lines > div {
+  margin: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--fcp-line);
+  font: 400 16px/1.45 var(--font-quote);
+}
+
+.fcp-sb-lines dt {
+  display: inline;
+  font: 700 14px/1.45 var(--font-body);
+  color: var(--fcp-ink);
+}
+
+.fcp-sb-lines dt::after {
+  content: " ";
+}
+
+.fcp-sb-lines dd {
+  display: inline;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.fcp-sb-lines dd > p:only-child {
+  display: inline;
+}
+
+.fcp-doc-table dt {
+  display: inline-block;
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fcp-sb-section {
+  margin-bottom: var(--fcp-s3);
+}
+
+.fcp-gm .fcp-sb-section > .fcp-label {
+  margin: var(--fcp-s4) 0 var(--fcp-s2);
+  padding-bottom: var(--fcp-s1);
+  border-bottom: 2px solid var(--fcp-line-2);
+}
+
+/* Running text: the serif of the notes, tables and images held inside the screen. */
+.fcp-sb-text {
+  font: 400 16px/1.55 var(--font-quote);
+  color: var(--fcp-ink);
+  overflow-wrap: anywhere;
+}
+
+.fcp-doc-prose {
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.fcp-sb-text p {
+  margin: 0 0 var(--fcp-s2);
+}
+
+.fcp-sb-text :is(h1, h2, h3, h4, h5, h6) {
+  margin: var(--fcp-s3) 0 var(--fcp-s1);
+  padding: 0;
+  border: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--fcp-ink);
+}
+
+.fcp-sb-text :is(h1, h2) {
+  font-size: 20px;
+}
+
+.fcp-sb-text :is(h3, h4, h5, h6) {
+  font-size: 17px;
+}
+
+.fcp-sb-text img,
+.fcp-sb-text video {
+  max-width: 100%;
+  height: auto;
+}
+
+.fcp-sb-text table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.fcp-sb-text :is(td, th) {
+  padding: 4px 8px;
+  border: 1px solid var(--fcp-line-2);
+}
+
+.fcp-sb-name {
+  font: 700 15px/1.45 var(--font-body);
+  font-style: normal;
+}
+
+/* Links to other documents open here: they look like something to tap, not like Foundry's grey pills. */
+#fcp-app .fcp-sb-text a[data-uuid],
+#fcp-app .fcp-sb-lines a[data-uuid],
+#fcp-app .fcp-note-view a[data-uuid] {
+  padding: 0 2px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--fcp-act-tint);
+  color: var(--fcp-act-ink);
+  font-weight: 600;
+  white-space: normal;
+}
+
+#fcp-app .fcp-sb-text a[data-uuid] > i,
+#fcp-app .fcp-sb-lines a[data-uuid] > i,
+#fcp-app .fcp-note-view a[data-uuid] > i {
+  display: none;
+}
+
+#fcp-app .fcp-sb-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--fcp-s3);
+  width: 100%;
+  min-height: var(--fcp-tap);
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--fcp-line);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  color: var(--fcp-ink);
+}
+
+.fcp-sb-link b {
+  font: 600 16px/1.25 var(--font-body);
+}
+
+.fcp-sb-link small {
+  flex: none;
+  font: 500 13px/1.25 var(--font-body);
+  color: var(--fcp-muted);
+}
+
+.fcp-sb-notes {
+  margin-bottom: var(--fcp-s2);
+  border-radius: var(--fcp-r-ctl);
+  background: var(--fcp-card);
+  box-shadow: var(--fcp-shadow);
+}
+
+.fcp-sb-notes summary {
+  min-height: var(--fcp-tap);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--fcp-s3);
+  font: 600 15px var(--font-body);
+  cursor: pointer;
+}
+
+.fcp-sb-notes > .fcp-sb-text {
+  padding: 0 var(--fcp-s3) var(--fcp-s3);
+}
+
+.fcp-doc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 var(--fcp-s3);
+}
+
+.fcp-doc-chips span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--fcp-track);
+  font: 600 13px/1.3 var(--font-body);
+  color: var(--fcp-ink-2);
+}
+
+.fcp-doc-pages {
+  padding: 0;
+}
+
+/* The way back to the desk from a player's sheet: same place as a tab, but it is a way out, not a place. */
+.fcp-nav .fcp-nav-back {
+  color: var(--fcp-hope);
+}

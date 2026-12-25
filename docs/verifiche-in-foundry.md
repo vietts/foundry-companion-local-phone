@@ -56,6 +56,41 @@ Esito dell'ultima prova: 26/9/2026, VPS (Foundry 14.367), mondo `faglia` (dnd5e 
 
 Nota per chi prova: GM e giocatore vanno in due sessioni separate del browser (per esempio GM in incognito). Nello stesso profilo, entrare col secondo utente ricarica l'altra scheda con quell'utente, e "canvas spento" vale per tutte le schede.
 
+## Banco del master (0.11.0)
+
+Entrando come GM dal telefono (o dal portatile con `?companion=1`). Mai provato dentro Foundry: i test usano un
+Foundry finto (`tests/gm-banco.test.mjs`).
+
+**Schede**
+1. In basso: Note, Schede, Compendi, Utenti, Chat. Un giocatore non vede niente di tutto questo.
+2. «Al tavolo» elenca i PG con il nome del giocatore; sotto, tutti gli attori per cartelle. La ricerca filtra mentre si scrive, senza chiudere la tastiera.
+3. Tocco su un PG: la sua scheda come sul telefono del giocatore, nell'ordine giusto (intestazione, scheda, barra in basso). PF, condizioni, equipaggiamento e riposi funzionano. In Daggerheart la scheda è scura e torna chiara tornando al banco.
+4. «Master» in basso a destra (o nel menu ⋯) riporta al banco, sulla scheda da cui si era partiti. Bloccando e sbloccando il telefono dentro la scheda di un PG si torna su quel PG.
+5. Tocco su un PNG di dnd5e: stat block completo, con le etichette tradotte dal sistema (CA, PF, Velocità…). Provare un mostro 2014 e uno 2024, uno con azioni leggendarie e uno incantatore: gli incantesimi sono in fondo e si aprono. Se nella console compare «stat block of … fell back to the plain one», il metodo di dnd5e è cambiato: segnarlo.
+6. Tocco su un avversario e su un ambiente di Daggerheart: rango e tipo, difficoltà, soglie, attacco con danno, privilegi. Per un avversario del mondo, PF e Stress segnati.
+7. Con uno stat block aperto, cambiare i PF di quell'attore dal portatile: il numero si aggiorna. Con l'elenco aperto, un combattimento con tanti danni non fa lampeggiare l'elenco.
+
+**Compendi**
+8. La ricerca in tutti i compendi risponde subito anche con i compendi di dnd5e (migliaia di voci); sopra le 100 dice quante ne restano.
+9. Un incantesimo e un'arma di dnd5e mostrano tempo, gittata, durata, danno. Una carta dominio e un'arma di Daggerheart mostrano i loro dati.
+10. Una voce del diario con più pagine si sfoglia; una tabella mostra le righe con gli intervalli.
+
+**Collegamenti**
+11. In una nota, un tocco su un collegamento a un PNG apre lo stat block nel telefono: la finestra di Foundry non si apre. Lo stesso da dentro uno stat block (un incantesimo citato) e «Indietro» torna alla creatura. Un collegamento a un'altra nota del mondo la apre in Note.
+12. I tiri in linea (`[[/r 1d20]]`) dentro uno stat block tirano in chat come GM.
+
+**Utenti**
+13. L'elenco segna chi è collegato; collegando e scollegando un giocatore il pallino cambia.
+14. «Proponi» scrive una password nel campo senza cambiarla; «Imposta» chiede conferma, la cambia e la mostra in verde. Il giocatore entra con quella. Uscendo dall'utente e rientrando la password non si vede più.
+15. Cambiare la password a un giocatore collegato: annotare se viene scollegato subito o al prossimo ingresso (il testo della conferma dice «potrebbe»).
+16. «Togli la password»: il giocatore entra scegliendo solo il nome.
+17. Cambiare il personaggio assegnato: sul telefono del giocatore il companion passa al nuovo personaggio.
+18. Da assistente GM, sull'utente di un Gamemaster: i pulsanti non ci sono e c'è la frase «Il tuo ruolo non può modificare questo utente».
+19. Una carta QR stampata prima del cambio di password non entra più (atteso): ristampata dagli Accessi, entra.
+
+**Tablet**
+20. In due colonne le Note restano a sinistra e Schede, Compendi, Utenti si aprono a destra.
+
 ## Registro degli errori
 
 Ogni errore del modulo, e sui telefoni ogni errore o avviso che il giocatore vede, finisce in
