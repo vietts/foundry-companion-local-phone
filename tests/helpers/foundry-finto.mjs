@@ -47,6 +47,25 @@ export function documento(documentName, data) {
   if (Array.isArray(doc.items)) {
     doc.items = new Collezione(doc.items.map(i => documento("Item", { ...i, parent: doc, uuid: `${doc.uuid}.Item.${i.id}` })));
   }
+  if (Array.isArray(doc.sounds)) {
+    doc.sounds = new Collezione(doc.sounds.map(s => documento("PlaylistSound", { playing: false, pausedTime: null, volume: 0.5, ...s, parent: doc, uuid: `${doc.uuid}.PlaylistSound.${s.id}` })));
+    // Come Foundry: la playlist suona se suona almeno una sua traccia; ogni comando resta scritto in `comandi`.
+    doc.comandi = [];
+    const segna = () => { doc.playing = doc.sounds.some(s => s.playing); };
+    doc.playSound = async s => { doc.comandi.push(["playSound", s.id]); s.playing = true; s.pausedTime = null; segna(); };
+    doc.stopSound = async s => { doc.comandi.push(["stopSound", s.id]); s.playing = false; s.pausedTime = null; segna(); };
+    doc.playAll = async () => { doc.comandi.push(["playAll"]); const prima = doc.sounds.contents[0]; if (prima) prima.playing = true; segna(); };
+    doc.stopAll = async () => { doc.comandi.push(["stopAll"]); for (const s of doc.sounds) { s.playing = false; s.pausedTime = null; } segna(); };
+    doc.playNext = async (id, { direction = 1 } = {}) => {
+      doc.comandi.push(["playNext", id, direction]);
+      const tutte = doc.sounds.contents;
+      const i = tutte.findIndex(s => s.id === id);
+      for (const s of tutte) s.playing = false;
+      tutte[(i + direction + tutte.length) % tutte.length].playing = true;
+      segna();
+    };
+    segna();
+  }
   if (Array.isArray(doc.pages)) {
     doc.pages = new Collezione(doc.pages.map(p => documento("JournalEntryPage", { ...p, parent: doc, uuid: `${doc.uuid}.JournalEntryPage.${p.id}` })));
   }
@@ -270,6 +289,7 @@ export function montaFoundry({ document, Handlebars, leggi, lingua, mondo = {} }
     folders: cartelle,
     journal: note,
     packs: compendi,
+    playlists: new Collezione(mondo.playlist ?? []),
     messages: new Collezione(),
     combats: new Collezione(),
     scenes: Object.assign(new Collezione(), { active: null, current: null }),
@@ -306,6 +326,7 @@ export function montaFoundry({ document, Handlebars, leggi, lingua, mondo = {} }
   g.CONST = {
     USER_ROLES: { NONE: 0, PLAYER: 1, TRUSTED: 2, ASSISTANT: 3, GAMEMASTER: 4 },
     JOURNAL_ENTRY_PAGE_FORMATS: { HTML: 1, MARKDOWN: 2 },
+    PLAYLIST_MODES: { DISABLED: -1, SEQUENTIAL: 0, SHUFFLE: 1, SIMULTANEOUS: 2 },
     TOKEN_DISPOSITIONS: { HOSTILE: -1, NEUTRAL: 0, FRIENDLY: 1 },
     DOCUMENT_OWNERSHIP_LEVELS: { NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3 }
   };

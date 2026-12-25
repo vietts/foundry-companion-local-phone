@@ -96,5 +96,13 @@ export function mondoDnd() {
       ] }
     ] })
   ];
-  return { sistema: "dnd5e", utenti, attori, cartelle: [bestie], note, compendi };
+  const playlist = [
+    documento("Playlist", { id: "taverna", name: "Taverna", mode: 0, sounds: [
+      { id: "liuto", name: "Liuto allegro" }, { id: "brusio", name: "Brusio di sala" }
+    ] }),
+    documento("Playlist", { id: "effetti", name: "Effetti", mode: -1, sounds: [
+      { id: "tuono", name: "Tuono" }, { id: "porta", name: "Porta che cigola" }
+    ] })
+  ];
+  return { sistema: "dnd5e", utenti, attori, cartelle: [bestie], note, compendi, playlist };
 }

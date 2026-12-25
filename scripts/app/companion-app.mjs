@@ -1,4 +1,4 @@
-import { MODULE_ID, SETTINGS, TABS, GM_TABS, GM_VIEW_TABS, warn } from "../constants.mjs";
+import { MODULE_ID, SETTINGS, TABS, GM_TABS, GM_VIEW_TABS, MENU_TABS, warn } from "../constants.mjs";
 import { getSetting, setSetting } from "../settings.mjs";
 import { activeScene, actorTokens, ownedTokens, visibleMinimapTokens, shiftedPosition, positionAtCenter } from "../movement.mjs";
 import { requestMove, requestPlay, noticeOnce } from "../socket.mjs";
@@ -7,6 +7,7 @@ import { filterCandidates, orderCandidates, isExplored, pruneTargets, failureKey
 import { FOG_FLAG } from "../fog.mjs";
 import { GmNotes } from "./gm-notes.mjs";
 import { GmActors, GmPacks, GmUsers } from "./gm-desk.mjs";
+import { GmMusic, releaseQuiet } from "./gm-music.mjs";
 import { tidyOrder } from "./gm-data.mjs";
 import { setDesktopForSession, isLivePlayer } from "../device.mjs";
 import { reportError, errorPart } from "../errors.mjs";
@@ -22,13 +23,13 @@ const WIDE_QUERY = "(min-width: 740px) and (min-height: 500px)";
 // min-aspect-ratio: an on-screen keyboard in portrait can make the page "landscape" and short; it is never that wide.
 const PAD_QUERY = "(orientation: landscape) and (max-height: 500px) and (min-aspect-ratio: 4/3)";
 /** Parts that are tabs: a hidden one is redrawn when it is opened, not while it is out of sight. */
-const TAB_PARTS = new Set(["notes", "actors", "packs", "users", "sheet", "actions", "inventory", "chat", "map"]);
+const TAB_PARTS = new Set(["notes", "actors", "packs", "music", "users", "sheet", "actions", "inventory", "chat", "map"]);
 /** After a finger leaves the screen the click still has to arrive on the same button. */
 const TOUCH_GRACE_MS = 350;
 const MOVE_LIMIT_MS = 20000;
 
 /** Parts that do not exist in each mode: the GM has no character, players have no notes and no desk. */
-const GM_PARTS = ["notes", "actors", "packs", "users"];
+const GM_PARTS = ["notes", "actors", "packs", "music", "users"];
 const GM_HIDDEN_PARTS = ["sheet", "actions", "inventory", "map", "modes", "pad"];
 const PLAYER_HIDDEN_PARTS = GM_PARTS;
 /** The GM on a player's sheet: that character's tabs, no desk and no map. */
@@ -43,6 +44,7 @@ const TAB_ICONS = {
   notes: "ph-duotone ph-scroll",
   actors: "ph-duotone ph-identification-card",
   packs: "ph-duotone ph-books",
+  music: "ph-duotone ph-music-notes",
   users: "ph-duotone ph-users"
 };
 
@@ -58,6 +60,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.gmActors = this.notes ? new GmActors(this) : null;
     this.gmPacks = this.notes ? new GmPacks(this) : null;
     this.gmUsers = this.notes ? new GmUsers(this) : null;
+    this.gmMusic = this.notes ? new GmMusic(this) : null;
     /** The character whose sheet the GM has open as its player sees it; null at the desk. */
     this.gmActorId = null;
     /** The desk tab to go back to. */
@@ -140,6 +143,11 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   get tabs() {
     return this.gmMode ? GM_TABS : this.viewing ? GM_VIEW_TABS : TABS;
+  }
+
+  /** The bottom bar: the tabs of this mode, without the ones that live in the «⋯» menu. */
+  get navTabs() {
+    return this.tabs.filter(id => !MENU_TABS.includes(id));
   }
 
   get hiddenParts() {
@@ -237,6 +245,13 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       gmSuggestPassword: CompanionApp.#onGmSuggestPassword,
       gmSetPassword: CompanionApp.#onGmSetPassword,
       gmClearPassword: CompanionApp.#onGmClearPassword,
+      gmMusicSound: CompanionApp.#onGmMusicSound,
+      gmMusicStop: CompanionApp.#onGmMusicStop,
+      gmMusicPause: CompanionApp.#onGmMusicPause,
+      gmMusicStep: CompanionApp.#onGmMusicStep,
+      gmMusicList: CompanionApp.#onGmMusicList,
+      gmMusicPlaylist: CompanionApp.#onGmMusicPlaylist,
+      gmMusicStopAll: CompanionApp.#onGmMusicStopAll,
       openNote: CompanionApp.#onOpenNote,
       closeNote: CompanionApp.#onCloseNote,
       notePage: CompanionApp.#onNotePage,
@@ -255,6 +270,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     notes: { template: `${T}/notes.hbs`, scrollable: [""] },
     actors: { template: `${T}/actors.hbs`, scrollable: [""] },
     packs: { template: `${T}/packs.hbs`, scrollable: [""] },
+    music: { template: `${T}/music.hbs`, scrollable: [""] },
     users: { template: `${T}/users.hbs`, scrollable: [""] },
     sheet: { template: `${T}/sheet.hbs`, scrollable: [""] },
     actions: { template: `${T}/items.hbs`, scrollable: [""] },
@@ -424,7 +440,8 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         headerInfo: { left: game.i18n.localize("FCP.Title"), right: "", summary: "", pin: "", menu: false, exits: !this.live },
         dice: false, conditions: [], conditionsActive: false, activeTab: this.activeTab, headerTab: this.headerTab, wide: this.wide,
         gmViewing: this.viewing,
-        tabs: this.tabs.map(id => ({ id, label: game.i18n.localize(`FCP.Tabs.${id.capitalize()}`), icon: TAB_ICONS[id], active: id === this.activeTab }))
+        menuTabs: [],
+        tabs: this.navTabs.map(id => ({ id, label: game.i18n.localize(`FCP.Tabs.${id.capitalize()}`), icon: TAB_ICONS[id], active: id === this.activeTab }))
       };
     }
   }
@@ -470,7 +487,10 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       headerTab: this.headerTab,
       wide: this.wide,
       gmViewing: this.viewing,
-      tabs: this.tabs.map(id => ({
+      // Tabs that live in the «⋯» menu: the one open now is not offered again.
+      menuTabs: this.tabs.filter(id => MENU_TABS.includes(id) && id !== this.activeTab)
+        .map(id => ({ id, label: game.i18n.localize(`FCP.Tabs.${id.capitalize()}`), icon: TAB_ICONS[id] })),
+      tabs: this.navTabs.map(id => ({
         id,
         label: game.i18n.localize(`FCP.Tabs.${id.capitalize()}`),
         icon: TAB_ICONS[id],
@@ -568,6 +588,9 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         break;
       case "packs":
         context.gm = await this.gmPacks.prepare();
+        break;
+      case "music":
+        context.gm = this.gmMusic.prepare();
         break;
       case "users":
         context.gm = this.gmUsers.prepare();
@@ -985,7 +1008,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     this.#applySpellFilter();
     this.notes?.onRender(el);
-    if (this.gmMode) for (const desk of [this.gmActors, this.gmPacks, this.gmUsers]) desk.onRender(el);
+    if (this.gmMode) for (const desk of [this.gmActors, this.gmPacks, this.gmMusic, this.gmUsers]) desk.onRender(el);
 
     const log = el.querySelector(".fcp-chat-log");
     if (log && !log.dataset.bound) {
@@ -1196,6 +1219,8 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Desktop UI for this tab only: the next login (or a new tab) is back on the companion. */
   static async #onExit() {
     setDesktopForSession(true);
+    // The GM's phone was muted as a remote control: Foundry's own interface gets its volumes back.
+    if (this.gmMusic) await releaseQuiet().catch(err => warn("could not restore the volumes", err));
     // The phone switched the canvas off for the companion: the desktop interface needs its map back.
     try { await game.settings.set("core", "noCanvas", false); } catch (err) { /* setting missing: nothing to undo */ }
     const url = new URL(window.location.href);
@@ -1677,6 +1702,34 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const password = this.element.querySelector("input[name=gmPassword]")?.value.trim();
     if (!password) return ui.notifications.warn(game.i18n.localize("FCP.Gm.User.EmptyPassword"));
     await this.gmUsers?.setPassword(password);
+  }
+
+  static #onGmMusicSound(event, target) {
+    return this.gmMusic?.toggleSound(target.dataset.playlistId, target.dataset.soundId);
+  }
+
+  static #onGmMusicStop(event, target) {
+    return this.gmMusic?.stopSound(target.dataset.playlistId, target.dataset.soundId);
+  }
+
+  static #onGmMusicPause(event, target) {
+    return this.gmMusic?.pauseSound(target.dataset.playlistId, target.dataset.soundId);
+  }
+
+  static #onGmMusicStep(event, target) {
+    return this.gmMusic?.step(target.dataset.playlistId, target.dataset.soundId, Number(target.dataset.direction) < 0 ? -1 : 1);
+  }
+
+  static #onGmMusicList(event, target) {
+    this.gmMusic?.toggleList(target.dataset.playlistId);
+  }
+
+  static #onGmMusicPlaylist(event, target) {
+    return this.gmMusic?.togglePlaylist(target.dataset.playlistId);
+  }
+
+  static #onGmMusicStopAll() {
+    return this.gmMusic?.stopAll();
   }
 
   static async #onGmClearPassword() {

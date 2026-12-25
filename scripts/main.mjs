@@ -1,4 +1,4 @@
-import { MODULE_ID, log } from "./constants.mjs";
+import { MODULE_ID, log, warn } from "./constants.mjs";
 import { registerSettings } from "./settings.mjs";
 import { shouldUseCompanion, migrateStuckMobileMode, likelyCompanion, muteResolutionWarning, preferBrowserLanguage } from "./device.mjs";
 import { showBoot, hideBoot } from "./boot.mjs";
@@ -6,6 +6,7 @@ import { installPhoneGuard, keepNoticesReadable } from "./phone-guard.mjs";
 import { registerSocket } from "./socket.mjs";
 import { registerDisplayHooks } from "./live-display.mjs";
 import { CompanionApp } from "./app/companion-app.mjs";
+import { applyQuiet } from "./app/gm-music.mjs";
 import { getAdapter, registerAdapter } from "./systems/index.mjs";
 import { Dnd5eAdapter } from "./systems/dnd5e.mjs";
 import { DaggerheartAdapter } from "./systems/daggerheart.mjs";
@@ -131,6 +132,8 @@ function activateCompanion() {
   installRecovery();
   keepReconnecting();
   app = new CompanionApp(adapter);
+  // The GM's phone is the music's remote control: silent, or it would echo the table's speakers.
+  if (app.gmMusic) applyQuiet().catch(err => warn("could not mute this device", err));
   app.render({ force: true }).then(hideBoot, err => {
     hideBoot();
     reportError("render", err);
@@ -211,6 +214,10 @@ function registerRefreshHooks() {
     Hooks.on("deleteActor", actor => app.onActorDeleted(actor));
     for (const hook of ["createUser", "updateUser", "deleteUser", "userConnected"]) Hooks.on(hook, () => app.gmUsers.onUserChange());
     Hooks.on("updateCompendium", () => app.gmPacks.onPackChange());
+    // Music is shared: a track started at the laptop, or one that just ended, shows on the phone too.
+    for (const name of ["Playlist", "PlaylistSound"]) {
+      for (const verb of ["create", "update", "delete"]) Hooks.on(`${verb}${name}`, () => app.gmMusic.onChange());
+    }
     for (const name of ["JournalEntry", "JournalEntryPage", "Folder"]) {
       Hooks.on(`create${name}`, doc => app.notes.onDocumentChange(doc));
       Hooks.on(`delete${name}`, doc => app.notes.onDocumentChange(doc, { deleted: true }));

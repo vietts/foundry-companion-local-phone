@@ -198,6 +198,14 @@ export function registerSettings() {
     default: ""
   });
 
+  /* The GM's phone as the music's remote control: { on, saved } with the volumes this device had before muting. */
+  game.settings.register(MODULE_ID, SETTINGS.MUSIC_QUIET, {
+    scope: "client",
+    config: false,
+    type: Object,
+    default: {}
+  });
+
   game.settings.register(MODULE_ID, SETTINGS.RECENT_NOTES, {
     scope: "client",
     config: false,
