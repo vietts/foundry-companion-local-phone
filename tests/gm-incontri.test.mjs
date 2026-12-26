@@ -78,16 +78,11 @@ if (pronto) {
   // L'indice con il GS, come lo chiede il modulo (getIndex con i campi).
   mostri.title = "Mostri SRD";
   for (const voce of mostri.index) voce.system = { details: { cr: mostri.documenti.get(voce._id).system.details.cr } };
-  // Le parole del modulo sono annidate (EP.Party.Summary): il finto le vuole in fila.
-  const piatte = {};
-  (function stendi(o, prefisso) {
-    for (const [k, v] of Object.entries(o)) typeof v === "object" ? stendi(v, `${prefisso}${k}.`) : (piatte[`${prefisso}${k}`] = v);
-  })(JSON.parse(readFileSync(new URL("tests/fixtures/encounter-planner-it.json", REPO), "utf8")), "");
   finto = montaFoundry({
     document: window.document,
     Handlebars,
     leggi: async path => readFileSync(new URL(path, REPO), "utf8"),
-    lingua: { ...JSON.parse(readFileSync(new URL("lang/it.json", REPO), "utf8")), ...piatte },
+    lingua: JSON.parse(readFileSync(new URL("lang/it.json", REPO), "utf8")),
     mondo: { sistema: "dnd5e", utenti: [master], attori, compendi: [mostri] }
   });
   // Il modulo attivo: registra il piano come impostazione del mondo e offre il suo motore.
