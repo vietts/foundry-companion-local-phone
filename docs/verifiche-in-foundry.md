@@ -108,6 +108,15 @@ Foundry finto.
 10. Togliendo la spunta il telefono suona; rimettendola tace. Da ⋯ «Interfaccia completa di Foundry» i volumi di Foundry sul telefono sono quelli di prima, non a zero.
 11. Sul portatile con `?companion=1` la spunta parte spenta e il portatile continua a suonare.
 
+## Incontri con «Calcolo incontri» (0.15.1)
+
+Come GM dal telefono, mondo dnd5e con `calcolo-incontri` attivo. Mai provato dentro Foundry: i test usano una copia del suo motore (0.7.0) e un Foundry finto.
+
+1. ⋯ › Incontri mostra gli incontri preparati sul portatile con Calcolo incontri (nomi, mostri, quantità, riposi), non un piano vuoto.
+2. Difficoltà, esito e «il gruppo cade all'incontro N» sono gli stessi della finestra sul portatile.
+3. Aggiungi un mostro dal telefono (la ricerca pesca dal compendio scelto in «Compendio dei mostri»), poi ricarica il portatile (F5) e apri Calcolo incontri: il mostro c'è, niente è andato perso (ritocchi ai PG, esclusi, opzioni).
+4. «Crea incontro» usa le cartelle Incontri e Incontri › Mostri già esistenti, senza crearne di doppie.
+
 ## Veste «Mondo» e Invio alla dashboard (0.15.0)
 
 Come GM dal telefono e dal tablet. Mai provato dentro Foundry: i test usano un Foundry finto e un Ponte finto.

@@ -1,8 +1,11 @@
 import { warn } from "../constants.mjs";
 import { activeEncounter, normalizePlan, pcRow, planView, repeats, searchMonsters } from "./encounter-data.mjs";
+import { pickEncounterModule } from "./encounter-modules.mjs";
 
 /**
- * The GM's Encounters tab: the «Encounter Planner (D&D 5e)» module (dnd5e-encounter-planner) from the phone.
+ * The GM's Encounters tab: the «Calcolo incontri» module (calcolo-incontri), or its public edition «Encounter
+ * Planner (D&D 5e)» (dnd5e-encounter-planner), from the phone. Which one, and how the Italian plan and engine of
+ * the first are read, is in encounter-modules.mjs; here everything has the planner's English names.
  *
  * It is the same plan as the planner's window on the laptop: read from that module's world setting at every draw,
  * written back at every change, and counted with that module's own engine. So an encounter prepared on the sofa
@@ -12,6 +15,7 @@ import { activeEncounter, normalizePlan, pcRow, planView, repeats, searchMonster
  * and «Create encounter» are repeated here exactly as its window does them.
  */
 
+/** The public module's id: kept for who imports it. Which module is in use is `GmEncounters#kind`. */
 export const PLANNER_ID = "dnd5e-encounter-planner";
 const ICON = "icons/svg/mystery-man.svg";
 const CR_CHOICES = ["0", "1/8", "1/4", "1/2", ...Array.from({ length: 30 }, (_, k) => String(k + 1))];
@@ -44,20 +48,36 @@ export class GmEncounters {
     return game.system.id === "dnd5e";
   }
 
-  get module() {
-    return game.modules.get(PLANNER_ID) ?? null;
+  /** Which of the two modules this world has: «Calcolo incontri» or its public edition (see encounter-modules.mjs). */
+  get kind() {
+    return pickEncounterModule(id => game.modules.get(id));
   }
 
-  get engine() {
-    return this.module?.active ? this.module.api?.engine ?? null : null;
+  get module() {
+    const kind = this.kind;
+    return kind ? game.modules.get(kind.id) ?? null : null;
   }
+
+  /** The module's own engine, with the planner's names whichever module it is. Built once per module api. */
+  get engine() {
+    const module = this.module;
+    if (!module?.active || !module.api) return null;
+    if (this.#engineOf !== module.api) {
+      this.#engineOf = module.api;
+      this.#engine = this.kind.engine(module.api);
+    }
+    return this.#engine;
+  }
+
+  #engineOf = null;
+  #engine = null;
 
   /* -------------------------------------------- */
   /*  The plan                                     */
   /* -------------------------------------------- */
 
   #newEncounter(n, id = foundry.utils.randomID()) {
-    return { id, name: t("EP.Encounter.Default", { n }), monsters: [], shortRest: false };
+    return { id, name: t("FCP.EP.Encounter.Default", { n }), monsters: [], shortRest: false };
   }
 
   /** An empty plan shows one empty encounter, not saved until it is touched: its id must not change at every draw. */
@@ -67,11 +87,12 @@ export class GmEncounters {
   #plan() {
     let raw = null;
     try {
-      raw = game.settings.get(PLANNER_ID, "plan");
+      const kind = this.kind;
+      raw = kind.read(foundry.utils.deepClone(game.settings.get(kind.id, kind.plan)));
     } catch (err) {
       warn("could not read the encounter plan", err);
     }
-    const plan = normalizePlan(raw && typeof raw === "object" ? foundry.utils.deepClone(raw) : null);
+    const plan = normalizePlan(raw && typeof raw === "object" ? raw : null);
     if (!plan.encounters.length) plan.encounters.push(this.#newEncounter(1, this.#firstId));
     return plan;
   }
@@ -81,7 +102,8 @@ export class GmEncounters {
     const run = this.#writes.then(async () => {
       const plan = this.#plan();
       if ((await fn(plan)) === false) return;
-      await game.settings.set(PLANNER_ID, "plan", plan);
+      const kind = this.kind;
+      await game.settings.set(kind.id, kind.plan, kind.write(plan));
     });
     this.#writes = run.catch(err => {
       warn("could not save the encounter plan", err);
@@ -122,7 +144,8 @@ export class GmEncounters {
   #sources() {
     let chosen = [];
     try {
-      chosen = (game.settings.get(PLANNER_ID, "sources") ?? []).filter(id => game.packs.get(id));
+      const kind = this.kind;
+      chosen = kind.sourceIds(game.settings.get(kind.id, kind.sources)).filter(id => game.packs.get(id));
     } catch (err) { /* setting not registered yet */ }
     const ids = chosen.length ? chosen : [this.#defaultSource()];
     return ids.map(id => game.packs.get(id)).filter(Boolean);
@@ -152,7 +175,7 @@ export class GmEncounters {
       }
       for (const a of game.actors.filter(a => a.type === "npc" && !fromSources(a._stats?.compendiumSource))) {
         entries.push({
-          uuid: a.uuid, name: a.name, cr: E.crNumber(a.system?.details?.cr), source: t("EP.Search.World"), world: true,
+          uuid: a.uuid, name: a.name, cr: E.crNumber(a.system?.details?.cr), source: t("FCP.EP.Search.World"), world: true,
           img: image(a.img, a.prototypeToken?.texture?.src)
         });
       }
@@ -201,14 +224,14 @@ export class GmEncounters {
     return {
       party: {
         open: this.partyOpen,
-        summary: t("EP.Party.Summary", { name: party?.name ?? t("EP.Party.PlayerCharacters"), count: view.playing.length, levels: view.levels.join(", ") || "—" }),
-        thresholds: ["low", "moderate", "high"].map((key, i) => ({ key, label: t(`EP.Difficulty.${key}`), xp: fmt(view.thresholds[i]) })),
+        summary: t("FCP.EP.Party.Summary", { name: party?.name ?? t("FCP.EP.Party.PlayerCharacters"), count: view.playing.length, levels: view.levels.join(", ") || "—" }),
+        thresholds: ["low", "moderate", "high"].map((key, i) => ({ key, label: t(`FCP.EP.Difficulty.${key}`), xp: fmt(view.thresholds[i]) })),
         empty: !pcs.length,
         pcs: pcs.map(p => {
           const own = plan.overrides[p.id] ?? {};
           const field = (key, step) => ({
             key, step, value: p[key], own: own[key] !== undefined && own[key] !== null,
-            label: t(`EP.Party.${key.capitalize()}`), hint: t("EP.Party.EstimateHint", { value: p.estimate[key] })
+            label: t(`FCP.EP.Party.${key.capitalize()}`), hint: t("FCP.EP.Party.EstimateHint", { value: p.estimate[key] })
           });
           return {
             id: p.id, name: p.name, img: image(p.img), out: plan.excluded.includes(p.id),
@@ -222,36 +245,36 @@ export class GmEncounters {
       },
       day: {
         bars: view.encounters.map(e => ({ n: e.index + 1, name: e.name, tone: e.tone, pct: e.share === null ? 0 : Math.round(e.share * 100) })),
-        verdict: !view.playing.length ? t("EP.Party.None")
-          : fallen ? t("EP.Verdict.Fall", { n: view.fallenAt + 1, name: foundry.utils.escapeHTML(fallen.name) })
-          : t("EP.Verdict.Survive", {
+        verdict: !view.playing.length ? t("FCP.EP.Party.None")
+          : fallen ? t("FCP.EP.Verdict.Fall", { n: view.fallenAt + 1, name: foundry.utils.escapeHTML(fallen.name) })
+          : t("FCP.EP.Verdict.Survive", {
             hp: fmt(view.hpFinal), max: fmt(view.hpMaxTotal), pct: Math.round(view.hpFinal / Math.max(1, view.hpMaxTotal) * 100),
             healing: fmt(view.healingLeft), hd: view.hitDiceLeft
           }),
-        xp: t("EP.Verdict.Xp", { xp: fmt(view.xpDay), budget: fmt(view.budget2014) })
+        xp: t("FCP.EP.Verdict.Xp", { xp: fmt(view.xpDay), budget: fmt(view.budget2014) })
       },
       encounters: view.encounters.map(e => {
         const r = e.result;
-        const extra = r ? [r.hitDiceUsed ? t("EP.HitDiceUsed", { n: r.hitDiceUsed }) : "", r.healingUsed ? t("EP.HealingUsed", { n: fmt(r.healingUsed) }) : ""].filter(Boolean) : [];
+        const extra = r ? [r.hitDiceUsed ? t("FCP.EP.HitDiceUsed", { n: r.hitDiceUsed }) : "", r.healingUsed ? t("FCP.EP.HealingUsed", { n: fmt(r.healingUsed) }) : ""].filter(Boolean) : [];
         const rep = this.repeats[e.id];
         const hasActor = !!(e.actor && game.actors.get(e.actor));
         return {
           id: e.id, name: e.name, active: e.active, shortRest: e.shortRest,
-          difficulty: e.difficulty, difficultyLabel: t(`EP.Difficulty.${e.difficulty}`),
+          difficulty: e.difficulty, difficultyLabel: t(`FCP.EP.Difficulty.${e.difficulty}`),
           xp: fmt(e.xp),
-          tone: e.tone, riskLabel: t(`EP.Risk.${e.risk}`),
-          detail: r ? [t("EP.Result", { rounds: r.rounds, damage: fmt(r.damage), hp: fmt(r.hpEnd), max: fmt(view.hpMaxTotal) }), ...extra].join(" · ") : "",
+          tone: e.tone, riskLabel: t(`FCP.EP.Risk.${e.risk}`),
+          detail: r ? [t("FCP.EP.Result", { rounds: r.rounds, damage: fmt(r.damage), hp: fmt(r.hpEnd), max: fmt(view.hpMaxTotal) }), ...extra].join(" · ") : "",
           down: r?.down?.length ? t("FCP.Gm.Enc.Down", { names: r.down.join(", ") }) : "",
           monsters: e.monsters.map(m => ({
             index: m.index, name: m.name, n: m.n,
             // The world copy when there is one: that is the sheet with the portrait the GM chose.
             uuid: (m.world && fromUuidSync(m.world)) ? m.world : m.uuid,
             img: image(m.img),
-            line: `${t("EP.Short.CR")} ${m.crLabel} · ${t("EP.Short.HP")} ${m.hp} · ${t("EP.Short.AC")} ${m.ac}`
+            line: `${t("FCP.EP.Short.CR")} ${m.crLabel} · ${t("FCP.EP.Short.HP")} ${m.hp} · ${t("FCP.EP.Short.AC")} ${m.ac}`
           })),
           empty: !e.monsters.length,
-          repeat: rep ? t("EP.Encounter.RepeatResult", rep) : "",
-          createLabel: t(hasActor ? "EP.Encounter.Update" : "EP.Encounter.Create"),
+          repeat: rep ? t("FCP.EP.Encounter.RepeatResult", rep) : "",
+          createLabel: t(hasActor ? "FCP.EP.Encounter.Update" : "FCP.EP.Encounter.Create"),
           actorUuid: hasActor ? game.actors.get(e.actor).uuid : null,
           canSend: hasActor && !!this.app.gmSend,
           canUp: many && e.index > 0, canDown: many && e.index < view.encounters.length - 1
@@ -309,7 +332,7 @@ export class GmEncounters {
       const name = document.createElement("b");
       name.textContent = row.name;
       const sub = document.createElement("small");
-      sub.textContent = `${t("EP.Short.CR")} ${this.engine.crLabel(row.cr)} · ${row.source}`;
+      sub.textContent = `${t("FCP.EP.Short.CR")} ${this.engine.crLabel(row.cr)} · ${row.source}`;
       text.append(name, sub);
       button.append(img, text);
       const n = inside.get(row.uuid);
@@ -325,7 +348,7 @@ export class GmEncounters {
     if (!rows.length || total > rows.length) {
       const note = document.createElement("li");
       note.className = "fcp-empty fcp-gm-more";
-      note.textContent = rows.length ? t("FCP.Gm.More", { n: total - rows.length }) : t(asked ? "EP.Search.NoResults" : "EP.Search.Hint");
+      note.textContent = rows.length ? t("FCP.Gm.More", { n: total - rows.length }) : t(asked ? "FCP.EP.Search.NoResults" : "FCP.EP.Search.Hint");
       items.push(note);
     }
     list.replaceChildren(...items);
@@ -420,7 +443,7 @@ export class GmEncounters {
           if (i < 0) return false;
           const copy = foundry.utils.deepClone(plan.encounters[i]);
           copy.id = foundry.utils.randomID();
-          copy.name = t("EP.Encounter.Copy", { name: copy.name });
+          copy.name = t("FCP.EP.Encounter.Copy", { name: copy.name });
           delete copy.actor;
           plan.encounters.splice(i + 1, 0, copy);
           plan.active = copy.id;
@@ -483,7 +506,7 @@ export class GmEncounters {
       } catch (err) {
         warn("could not read a monster", uuid, err);
       }
-      if (!fresh) return ui.notifications.warn(t("EP.Encounter.OnlyActors"));
+      if (!fresh) return ui.notifications.warn(t("FCP.EP.Encounter.OnlyActors"));
     }
     let added = null;
     delete this.repeats[this.adding];
@@ -507,11 +530,16 @@ export class GmEncounters {
 
   /** «Encounters» and «Encounters › Monsters», found by the planner's flag (so renaming them is fine). */
   async #folders() {
-    const find = (role, parent) => game.folders.find(f => f.type === "Actor" && f.getFlag?.(PLANNER_ID, "role") === role && (parent ? f.folder?.id === parent.id : true));
+    const { id, folders } = this.kind;
+    const names = folders.names ?? { encounters: t("FCP.EP.Folders.Encounters"), monsters: t("FCP.EP.Folders.Monsters") };
+    // The public module flags its folders; «Calcolo incontri» finds them by name, at the root and inside it.
+    const is = (f, role) => (folders.flag ? f.getFlag?.(id, "role") === role : f.name === names[role]);
+    const find = (role, parent) => game.folders.find(f => f.type === "Actor" && is(f, role) && (parent ? f.folder?.id === parent.id : folders.flag || !f.folder));
+    const flags = role => (folders.flag ? { flags: { [id]: { role } } } : {});
     const encounters = find("encounters")
-      ?? await Folder.create({ name: t("EP.Folders.Encounters"), type: "Actor", color: "#8b1e1e", sorting: "m", flags: { [PLANNER_ID]: { role: "encounters" } } });
+      ?? await Folder.create({ name: names.encounters, type: "Actor", color: "#8b1e1e", sorting: "m", ...flags("encounters") });
     const monsters = find("monsters", encounters)
-      ?? await Folder.create({ name: t("EP.Folders.Monsters"), type: "Actor", folder: encounters.id, sorting: "a", flags: { [PLANNER_ID]: { role: "monsters" } } });
+      ?? await Folder.create({ name: names.monsters, type: "Actor", folder: encounters.id, sorting: "a", ...flags("monsters") });
     return { encounters, monsters };
   }
 
@@ -558,8 +586,10 @@ export class GmEncounters {
 
   /** A world setting changed: the plan (saved from the laptop) or the monster compendia. */
   onSetting(key) {
-    if (key === `${PLANNER_ID}.sources`) this.#index = null;
-    if (key === `${PLANNER_ID}.plan` || key === `${PLANNER_ID}.sources`) this.app.markDirty("encounters");
+    const kind = this.kind;
+    if (!kind) return;
+    if (key === `${kind.id}.${kind.sources}`) this.#index = null;
+    if (key === `${kind.id}.${kind.plan}` || key === `${kind.id}.${kind.sources}`) this.app.markDirty("encounters");
   }
 
   /** An actor was created, deleted or updated: the party's numbers, or the world's own monsters. */

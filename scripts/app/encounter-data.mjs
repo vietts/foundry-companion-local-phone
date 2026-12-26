@@ -70,7 +70,7 @@ export function pcRow(actor, override = {}, fullHp = true, E) {
 export function expand(monsters, E) {
   return monsters.flatMap(m => {
     const base = E.monsterStatsForCr(m.cr);
-    return Array.from({ length: Math.max(0, num(m.n, 0)) }, () => ({ name: m.name, hp: m.hp, ac: m.ac, damage: base.damage, attack: base.attack }));
+    return Array.from({ length: Math.max(0, num(m.n, 0)) }, () => ({ name: m.name, hp: m.hp, ac: m.ac, damage: m.damage ?? base.damage, attack: m.attack ?? base.attack }));
   });
 }
 
@@ -127,7 +127,7 @@ export function repeats(plan, pcs, encounter, E) {
   const monsters = expand(encounter.monsters, E);
   const say = q => (q.n >= q.max ? `${q.max}+` : `${q.n}`);
   return {
-    // `a` and `b` are the names the planner's own sentence uses (EP.Encounter.RepeatResult).
+    // `a` and `b` are the names the planner's own sentence uses (FCP.EP.Encounter.RepeatResult).
     a: say(E.howManyInARow(playing, monsters, { ...plan.opts, shortRest: false })),
     b: say(E.howManyInARow(playing, monsters, { ...plan.opts, shortRest: true }))
   };

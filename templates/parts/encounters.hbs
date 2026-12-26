@@ -11,9 +11,9 @@
   </div>
   <h2 class="fcp-gm-title">{{localize "FCP.Gm.Enc.AddTo" name=gm.adding.name}}</h2>
   <div class="fcp-gm-top fcp-enc-search">
-    <input type="search" name="gmEncQuery" placeholder="{{localize 'EP.Search.Placeholder'}}" autocomplete="off" autocapitalize="off" value="{{gm.query}}">
-    <select name="gmEncCr" aria-label="{{localize 'EP.Search.CR'}}">
-      <option value="">{{localize "EP.Search.CR"}}</option>
+    <input type="search" name="gmEncQuery" placeholder="{{localize 'FCP.EP.Search.Placeholder'}}" autocomplete="off" autocapitalize="off" value="{{gm.query}}">
+    <select name="gmEncCr" aria-label="{{localize 'FCP.EP.Search.CR'}}">
+      <option value="">{{localize "FCP.EP.Search.CR"}}</option>
       {{#each gm.crChoices}}<option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.value}}</option>{{/each}}
     </select>
   </div>
@@ -25,7 +25,7 @@
       <b>{{summary}}</b>
       <span class="fcp-enc-chips">{{#each thresholds}}<span class="fcp-enc-chip {{this.key}}">{{this.label}} {{this.xp}}</span>{{/each}}</span>
     </summary>
-    {{#if empty}}<p class="fcp-gm-hint">{{localize "EP.Party.None"}}</p>{{/if}}
+    {{#if empty}}<p class="fcp-gm-hint">{{localize "FCP.EP.Party.None"}}</p>{{/if}}
     <ul class="fcp-enc-pcs">
       {{#each pcs}}
       <li class="{{#if this.out}}out{{/if}}">
@@ -39,9 +39,9 @@
       {{/each}}
     </ul>
     <p class="fcp-gm-hint">{{localize "FCP.Gm.Enc.OwnHint"}}</p>
-    <label class="fcp-enc-slider"><span>{{localize "EP.Party.Efficiency"}} <b>{{efficiencyPct}}%</b></span><input type="range" min="0.5" max="1.5" step="0.05" data-enc="opt" data-key="efficiency" value="{{efficiency}}"></label>
-    <label class="fcp-enc-slider"><span>{{localize "EP.Party.Lethality"}} <b>{{lethalityPct}}%</b></span><input type="range" min="0.5" max="1.5" step="0.05" data-enc="opt" data-key="lethality" value="{{lethality}}"></label>
-    <label class="fcp-enc-check"><input type="checkbox" data-enc="opt" data-key="fullHp" {{#if fullHp}}checked{{/if}}><span>{{localize "EP.Party.FullHP"}}</span></label>
+    <label class="fcp-enc-slider"><span>{{localize "FCP.EP.Party.Efficiency"}} <b>{{efficiencyPct}}%</b></span><input type="range" min="0.5" max="1.5" step="0.05" data-enc="opt" data-key="efficiency" value="{{efficiency}}"></label>
+    <label class="fcp-enc-slider"><span>{{localize "FCP.EP.Party.Lethality"}} <b>{{lethalityPct}}%</b></span><input type="range" min="0.5" max="1.5" step="0.05" data-enc="opt" data-key="lethality" value="{{lethality}}"></label>
+    <label class="fcp-enc-check"><input type="checkbox" data-enc="opt" data-key="fullHp" {{#if fullHp}}checked{{/if}}><span>{{localize "FCP.EP.Party.FullHP"}}</span></label>
   </details>
   {{/with}}
 
@@ -76,28 +76,28 @@
     <div class="fcp-gm-field">
       <button type="button" class="fcp-primary" data-action="gmEncounter" data-do="add" data-id="{{this.id}}"><i class="ph-duotone ph-plus"></i>{{localize "FCP.Gm.Enc.AddMonster"}}</button>
     </div>
-    <label class="fcp-enc-check"><input type="checkbox" data-enc="rest" data-id="{{this.id}}" {{#if this.shortRest}}checked{{/if}}><span>{{localize "EP.Encounter.ShortRest"}}</span></label>
+    <label class="fcp-enc-check"><input type="checkbox" data-enc="rest" data-id="{{this.id}}" {{#if this.shortRest}}checked{{/if}}><span>{{localize "FCP.EP.Encounter.ShortRest"}}</span></label>
     {{#unless this.empty}}
     <div class="fcp-gm-field fcp-enc-keys">
-      <button type="button" class="fcp-btn" data-action="gmEncounter" data-do="repeat" data-id="{{this.id}}">{{localize "EP.Encounter.Repeat"}}</button>
-      <button type="button" class="fcp-btn" data-action="gmEncounter" data-do="create" data-id="{{this.id}}" title="{{localize 'EP.Encounter.CreateHint'}}"><i class="fa-solid fa-dragon"></i>{{this.createLabel}}</button>
+      <button type="button" class="fcp-btn" data-action="gmEncounter" data-do="repeat" data-id="{{this.id}}">{{localize "FCP.EP.Encounter.Repeat"}}</button>
+      <button type="button" class="fcp-btn" data-action="gmEncounter" data-do="create" data-id="{{this.id}}" title="{{localize 'FCP.EP.Encounter.CreateHint'}}"><i class="fa-solid fa-dragon"></i>{{this.createLabel}}</button>
     </div>
     {{#if this.repeat}}<p class="fcp-enc-repeat">{{{this.repeat}}}</p>{{/if}}
     {{#if this.actorUuid}}<p class="fcp-gm-hint fcp-enc-made">{{localize "FCP.Gm.Enc.Made"}}</p>{{/if}}
     {{#if this.canSend}}<div class="fcp-gm-field"><button type="button" class="fcp-btn" data-action="switchTab" data-tab="send"><i class="ph-duotone ph-arrow-up-right"></i>{{localize "FCP.Gm.Enc.ToSend"}}</button></div>{{/if}}
     {{/unless}}
     <div class="fcp-enc-tools">
-      {{#if this.canUp}}<button type="button" data-action="gmEncounter" data-do="move" data-step="-1" data-id="{{this.id}}" title="{{localize 'EP.Encounter.Up'}}" aria-label="{{localize 'EP.Encounter.Up'}}"><i class="ph-duotone ph-arrow-up"></i></button>{{/if}}
-      {{#if this.canDown}}<button type="button" data-action="gmEncounter" data-do="move" data-step="1" data-id="{{this.id}}" title="{{localize 'EP.Encounter.Down'}}" aria-label="{{localize 'EP.Encounter.Down'}}"><i class="ph-duotone ph-arrow-down"></i></button>{{/if}}
-      <button type="button" data-action="gmEncounter" data-do="duplicate" data-id="{{this.id}}"><i class="fa-regular fa-copy"></i>{{localize "EP.Encounter.Duplicate"}}</button>
-      <button type="button" class="danger" data-action="gmEncounter" data-do="delete" data-id="{{this.id}}"><i class="fa-solid fa-trash"></i>{{localize "EP.Encounter.Delete"}}</button>
+      {{#if this.canUp}}<button type="button" data-action="gmEncounter" data-do="move" data-step="-1" data-id="{{this.id}}" title="{{localize 'FCP.EP.Encounter.Up'}}" aria-label="{{localize 'FCP.EP.Encounter.Up'}}"><i class="ph-duotone ph-arrow-up"></i></button>{{/if}}
+      {{#if this.canDown}}<button type="button" data-action="gmEncounter" data-do="move" data-step="1" data-id="{{this.id}}" title="{{localize 'FCP.EP.Encounter.Down'}}" aria-label="{{localize 'FCP.EP.Encounter.Down'}}"><i class="ph-duotone ph-arrow-down"></i></button>{{/if}}
+      <button type="button" data-action="gmEncounter" data-do="duplicate" data-id="{{this.id}}"><i class="fa-regular fa-copy"></i>{{localize "FCP.EP.Encounter.Duplicate"}}</button>
+      <button type="button" class="danger" data-action="gmEncounter" data-do="delete" data-id="{{this.id}}"><i class="fa-solid fa-trash"></i>{{localize "FCP.EP.Encounter.Delete"}}</button>
     </div>
   </section>
   {{/each}}
 
   <div class="fcp-gm-field fcp-enc-foot">
-    <button type="button" class="fcp-primary" data-action="gmEncounter" data-do="new"><i class="ph-duotone ph-plus"></i>{{localize "EP.Encounter.New"}}</button>
-    <button type="button" class="fcp-btn danger" data-action="gmEncounter" data-do="reset">{{localize "EP.Encounter.Reset"}}</button>
+    <button type="button" class="fcp-primary" data-action="gmEncounter" data-do="new"><i class="ph-duotone ph-plus"></i>{{localize "FCP.EP.Encounter.New"}}</button>
+    <button type="button" class="fcp-btn danger" data-action="gmEncounter" data-do="reset">{{localize "FCP.EP.Encounter.Reset"}}</button>
   </div>
   {{/if}}
 </section>
