@@ -1,0 +1,197 @@
+/*
+ * «Mondo»: the look of the GM's dashboard (dm-dashboard, «veste bosco in tinta carbone») on the GM's desk.
+ * One colour for every surface (charcoal), white at different opacities, no accent colour: what is tapped to make
+ * something happen is white with dark ink. Crimson Text for titles, Eczar for text, Inter for small labels.
+ * Forbidden there and here: aged paper, stains, gradients, gold and purple. The only colour is the red of danger.
+ * Only colours and type: sizes to tap, layout and behaviour stay those of companion.css. The class is on the body,
+ * set by the companion while the GM is at the desk; every rule here starts from it.
+ */
+@font-face {
+  font-family: "Eczar";
+  src: url("./vendor/eczar-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Eczar";
+  src: url("./vendor/eczar-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Text";
+  src: url("./vendor/crimson-text-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Text";
+  src: url("./vendor/crimson-text-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Text";
+  src: url("./vendor/crimson-text-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("./vendor/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+body.fcp-active.fcp-mondo { background: #09090b; }
+
+body.fcp-mondo :is(#fcp-app, #fcp-picker) {
+  --fcp-page: #09090b;
+  --fcp-card: rgb(29, 28, 26);
+  --fcp-solid: rgb(29, 28, 26);
+  --fcp-line: rgba(255, 255, 255, 0.14);
+  --fcp-line-2: rgba(255, 255, 255, 0.29);
+  --fcp-ink: rgb(250, 250, 250);
+  --fcp-ink-2: rgba(255, 255, 255, 0.76);
+  --fcp-muted: rgba(255, 255, 255, 0.6);
+  --fcp-act: rgb(250, 250, 250);
+  --fcp-act-ink: rgb(250, 250, 250);
+  --fcp-act-tint: rgba(255, 255, 255, 0.1);
+  --fcp-danger: #d26a5c;
+  --fcp-danger-tint: rgba(210, 106, 92, 0.16);
+  --fcp-heal: rgba(255, 255, 255, 0.76);
+  --fcp-heal-tint: rgba(255, 255, 255, 0.08);
+  --fcp-hp: #d26a5c;
+  --fcp-hope: rgb(250, 250, 250);
+  --fcp-track: rgba(255, 255, 255, 0.07);
+  --fcp-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 12px -8px rgba(0, 0, 0, 0.6);
+  --fcp-r-card: 18.6px;
+  --fcp-r-ctl: 12.6px;
+  --fcp-mondo-dark: #09090b;
+
+  --color-shadow: rgba(0, 0, 0, 0.6);
+  --color-neutral-100: rgba(255, 255, 255, 0.05);
+  --color-neutral-400: rgba(255, 255, 255, 0.4);
+  --color-neutral-800: rgba(255, 255, 255, 0.9);
+  --color-accent-200: rgba(255, 255, 255, 0.22);
+  --color-accent-500: rgba(255, 255, 255, 0.85);
+  --color-accent-2-100: rgba(255, 255, 255, 0.08);
+  --color-accent-2-200: rgba(255, 255, 255, 0.14);
+  --color-accent-2-700: rgba(255, 255, 255, 0.85);
+  --color-accent-2-800: rgb(250, 250, 250);
+  --color-accent-2-900: rgb(250, 250, 250);
+
+  --font-heading: "Crimson Text", Georgia, serif;
+  --font-body: "Eczar", Georgia, serif;
+  --font-quote: "Eczar", Georgia, serif;
+  --font-num: "Crimson Text", Georgia, serif;
+  --font-label: "Inter", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+/* Grain over everything, as on every surface of Mondo: one still layer, never in the way of a tap. */
+body.fcp-mondo #fcp-app { isolation: isolate; }
+body.fcp-mondo #fcp-app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 200px;
+  mix-blend-mode: overlay;
+  opacity: 0.4;
+}
+
+/* ---------- Header, menu, nav ---------- */
+
+body.fcp-mondo #fcp-app .fcp-header { background: none; border-color: var(--fcp-line); }
+body.fcp-mondo #fcp-app .fcp-name b { font: 600 22px/1.15 var(--font-heading); letter-spacing: 0; text-transform: none; font-variant: normal; }
+body.fcp-mondo #fcp-app .fcp-more-menu { background: var(--fcp-solid); box-shadow: 0 0 0 1px var(--fcp-line), 0 16px 40px rgba(0, 0, 0, 0.7); }
+body.fcp-mondo #fcp-app .fcp-more-menu button { font: 500 15px/1.25 var(--font-body); }
+body.fcp-mondo #fcp-app .fcp-nav { background: rgb(29, 28, 26); border-color: var(--fcp-line); box-shadow: 0 -1px 0 var(--fcp-line); }
+body.fcp-mondo #fcp-app .fcp-nav button { font: 500 12.6px/1.1 var(--font-label); color: var(--fcp-muted); }
+body.fcp-mondo #fcp-app .fcp-nav button.active { color: var(--fcp-ink); }
+body.fcp-mondo #fcp-app .fcp-nav button.active .fcp-nav-ic { background: oklch(0.34 0.008 70); color: var(--fcp-ink); }
+body.fcp-mondo #fcp-app .fcp-badge { background: #d26a5c; color: #fff; box-shadow: 0 0 0 2px rgb(29, 28, 26); }
+
+/* ---------- Type ---------- */
+
+body.fcp-mondo #fcp-app :is(.fcp-label, .fcp-sublabel) {
+  font: 500 12.6px/1.2 var(--font-label);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--fcp-muted);
+}
+body.fcp-mondo #fcp-app :is(.fcp-gm-title, .fcp-doc-head h2, .fcp-notes h2) { font: 600 25px/1.15 var(--font-heading); letter-spacing: 0; text-transform: none; font-variant: normal; }
+body.fcp-mondo #fcp-app :is(.fcp-gm-list b, .fcp-enc-pc b, .fcp-enc-monster b) { font: 500 16px/1.3 var(--font-body); }
+body.fcp-mondo #fcp-app :is(.fcp-gm-list small, .fcp-enc small, .fcp-gm-count) { font-family: var(--font-label); font-size: 12.6px; color: var(--fcp-muted); }
+body.fcp-mondo #fcp-app .fcp-gm-hint { font: 400 14.7px/1.6 var(--font-body); color: var(--fcp-ink-2); }
+body.fcp-mondo #fcp-app :is(.fcp-btn, .fcp-primary, .fcp-chip, .fcp-dicebar button) { font: 500 15px/1.1 var(--font-body); }
+
+/* ---------- Surfaces ---------- */
+
+/* Rows are lines on the page, as in Mondo's side bar: no card under a list. */
+body.fcp-mondo #fcp-app .fcp-gm-list li { border-color: var(--fcp-line); }
+body.fcp-mondo #fcp-app :is(.fcp-gm-top, .fcp-notes-top) { background: var(--fcp-page); }
+body.fcp-mondo #fcp-app :is(input, select, textarea) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: var(--fcp-ink);
+  font-family: var(--font-body);
+}
+body.fcp-mondo #fcp-app :is(input, textarea)::placeholder { color: rgba(255, 255, 255, 0.4); }
+body.fcp-mondo #fcp-app select option { background: rgb(29, 28, 26); color: rgb(250, 250, 250); }
+body.fcp-mondo #fcp-app :is(input[type="checkbox"], input[type="range"]) { background: none; box-shadow: none; accent-color: rgb(250, 250, 250); }
+body.fcp-mondo #fcp-app img[src*="icons/svg/"] { filter: invert(1) opacity(0.7); }
+
+/* ---------- What you tap to make something happen: white, dark ink ---------- */
+
+body.fcp-mondo :is(#fcp-app, #fcp-picker) button.fcp-primary { background: rgb(250, 250, 250); color: var(--fcp-mondo-dark); }
+body.fcp-mondo #fcp-app button.fcp-primary i { color: var(--fcp-mondo-dark); }
+body.fcp-mondo #fcp-app .fcp-btn { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+body.fcp-mondo #fcp-app .fcp-btn.danger { background: var(--fcp-danger-tint); box-shadow: none; }
+body.fcp-mondo #fcp-app .fcp-chip.active { background: rgb(250, 250, 250); color: var(--fcp-mondo-dark); }
+
+/* ---------- Music ---------- */
+
+body.fcp-mondo #fcp-app :is(.fcp-music-pad.on, .fcp-music-list.on > .fcp-music-key) { background: rgb(250, 250, 250); color: var(--fcp-mondo-dark); }
+body.fcp-mondo #fcp-app .fcp-gm-list .fcp-music-list.on > .fcp-music-key > i { color: var(--fcp-mondo-dark); }
+
+/* ---------- Encounters: white at different strengths, red only where the party falls ---------- */
+
+body.fcp-mondo #fcp-app .fcp-enc {
+  --fcp-enc-green: rgba(255, 255, 255, 0.76);
+  --fcp-enc-yellow: rgba(255, 255, 255, 0.45);
+  --fcp-enc-red: rgba(210, 106, 92, 0.7);
+  --fcp-enc-dead: #d26a5c;
+  --fcp-enc-grey: rgba(255, 255, 255, 0.2);
+}
+body.fcp-mondo #fcp-app :is(.fcp-enc-chip, .fcp-enc-risk) {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  font: 500 12.6px/1.4 var(--font-label);
+  color: var(--fcp-muted);
+}
+body.fcp-mondo #fcp-app :is(.fcp-enc-chip.moderate, .fcp-enc-risk.green, .fcp-enc-risk.yellow) { color: var(--fcp-ink); }
+body.fcp-mondo #fcp-app :is(.fcp-enc-chip.high, .fcp-enc-risk.red) { color: var(--fcp-ink); box-shadow: inset 0 0 0 1px var(--fcp-line-2); }
+body.fcp-mondo #fcp-app :is(.fcp-enc-chip.beyond, .fcp-enc-risk.dead) { color: #d26a5c; box-shadow: inset 0 0 0 1px rgba(210, 106, 92, 0.5); }
+body.fcp-mondo #fcp-app .fcp-enc-bar span { color: var(--fcp-muted); mix-blend-mode: difference; }
+body.fcp-mondo #fcp-app .fcp-enc-head input { font: 600 19px/1.2 var(--font-heading); }
+body.fcp-mondo #fcp-app .fcp-enc-qty b { font: 600 22px/1 var(--font-heading); font-variant-numeric: lining-nums; }
+body.fcp-mondo #fcp-app .fcp-enc-own input.own { outline-color: rgb(250, 250, 250); }
+body.fcp-mondo #fcp-app .fcp-enc-in { color: var(--fcp-ink); }
+body.fcp-mondo #fcp-app .fcp-enc-verdict { font: 400 15px/1.5 var(--font-body); }
+
+/* ---------- Tablet ---------- */
+
+body.fcp-mondo #fcp-app.fcp-wide > .fcp-header { background: none; }
+
+/* ---------- Send to the dashboard ---------- */
+
+body.fcp-mondo #fcp-app .fcp-send-last { font: 500 16px/1.35 var(--font-body); }
+body.fcp-mondo #fcp-app .fcp-send-list b { font: 500 16px/1.3 var(--font-body); }
+body.fcp-mondo #fcp-app .fcp-send-list small.fcp-send-note { color: var(--fcp-ink-2); }
+body.fcp-mondo #fcp-app .fcp-send-list li:is([data-state="changed"], [data-state="leaving"]) small.fcp-send-note { color: #d26a5c; }

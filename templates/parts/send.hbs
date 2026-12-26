@@ -1,0 +1,39 @@
+<section class="fcp-tab fcp-gm fcp-send {{#if (eq activeTab 'send')}}active{{/if}}" data-tab="send">
+  <section class="fcp-card fcp-gm-card">
+    <h3 class="fcp-label">{{localize "FCP.Gm.Send.Title"}}</h3>
+    <p class="fcp-send-last {{gm.lastTone}}"><i></i><span>{{gm.last}}</span></p>
+    <p class="fcp-gm-hint">{{gm.summary}}{{#if gm.pending}} · {{gm.pending}}{{/if}}</p>
+    {{#unless gm.ready}}
+    <p class="fcp-gm-hint">{{localize "FCP.Gm.Send.NotReady"}}</p>
+    {{/unless}}
+    {{#unless gm.hasCampaign}}
+    <p class="fcp-gm-hint">{{localize "FCP.Gm.Send.NoCampaign"}}</p>
+    {{/unless}}
+    {{#unless gm.hasKey}}
+    <p class="fcp-gm-hint">{{localize "FCP.Gm.Send.NoKey"}}</p>
+    <div class="fcp-gm-field">
+      <input type="password" name="gmSendKey" placeholder="{{localize 'FCP.Gm.Send.KeyField'}}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="button" class="fcp-btn" data-action="gmSend" data-do="key">{{localize "FCP.Gm.Send.KeySave"}}</button>
+    </div>
+    {{/unless}}
+    <div class="fcp-gm-field">
+      <button type="button" class="fcp-primary" data-action="gmSend" data-do="send" {{#unless gm.canSend}}disabled{{/unless}}>{{#if gm.sending}}{{localize "FCP.Gm.Send.Sending"}}{{else}}{{localize "PONTE.InviaN" n=gm.count}}{{/if}}</button>
+    </div>
+    <p class="fcp-gm-hint fcp-send-rule">{{localize "PONTE.ConfermaTolti"}}</p>
+  </section>
+
+  <div class="fcp-gm-top">
+    <input type="search" name="gmSendQuery" placeholder="{{localize 'PONTE.Cerca'}}" autocomplete="off" autocapitalize="off" value="{{gm.query}}">
+    <button type="button" class="fcp-btn" data-action="gmSend" data-do="all" title="{{localize 'PONTE.TuttiAiuto'}}">{{localize "PONTE.Tutti"}}</button>
+    <button type="button" class="fcp-btn" data-action="gmSend" data-do="none" title="{{localize 'PONTE.NessunoAiuto'}}">{{localize "PONTE.Nessuno"}}</button>
+  </div>
+  {{#if gm.empty}}<p class="fcp-empty">{{localize "PONTE.NessunAttore"}}</p>{{/if}}
+  <p class="fcp-empty fcp-send-none" hidden>{{localize "PONTE.NessunaCorrispondenza"}}</p>
+  <ul class="fcp-gm-list fcp-send-list">
+    {{#each gm.rows}}
+    <li data-name="{{this.name}}" data-state="{{this.state}}">
+      <label><input type="checkbox" data-send="{{this.id}}" {{#if this.ticked}}checked{{/if}}><img src="{{this.img}}" alt="" loading="lazy"><span><b>{{this.name}}</b><small>{{this.sub}}</small>{{#if this.note}}<small class="fcp-send-note">{{this.note}}</small>{{/if}}</span></label>
+    </li>
+    {{/each}}
+  </ul>
+</section>

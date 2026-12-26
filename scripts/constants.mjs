@@ -31,15 +31,15 @@ export const TABS = ["sheet", "actions", "inventory", "chat", "map"];
 
 /**
  * The GM has no character: notes, the sheets and compendia to look things up, the table's music, the encounter
- * planner (dnd5e worlds only), the accounts, and chat.
+ * planner (dnd5e worlds only), the send to the dashboard (worlds with the ponte module), the accounts, and chat.
  */
-export const GM_TABS = ["notes", "actors", "packs", "music", "encounters", "users", "chat"];
+export const GM_TABS = ["notes", "actors", "packs", "music", "encounters", "send", "users", "chat"];
 
 /**
- * Tabs opened from the «⋯» menu instead of the bottom bar: five thumbs fit there, accounts are touched rarely and
- * encounters are prepared before the session, not during it.
+ * Tabs opened from the «⋯» menu instead of the bottom bar: five thumbs fit there, accounts are touched rarely,
+ * encounters are prepared before the session and the dashboard is sent to after it.
  */
-export const MENU_TABS = ["encounters", "users"];
+export const MENU_TABS = ["encounters", "send", "users"];
 
 /** The GM looking at a player's sheet: the character's tabs without the map (the GM's own canvas moves tokens). */
 export const GM_VIEW_TABS = ["sheet", "actions", "inventory", "chat"];

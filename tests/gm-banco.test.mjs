@@ -454,9 +454,9 @@ test("un giocatore non ha niente del banco", async () => {
     const giocatore = new CompanionApp(new SystemAdapter());
     assert.equal(giocatore.notes, null);
     assert.equal(giocatore.gmActors, null);
-    assert.deepEqual(giocatore.hiddenParts, ["notes", "actors", "packs", "music", "encounters", "users"]);
+    assert.deepEqual(giocatore.hiddenParts, ["notes", "actors", "packs", "music", "encounters", "send", "users"]);
     assert.equal(giocatore.gmMusic, null);
-    assert.ok(!giocatore.tabs.some(t => ["notes", "actors", "packs", "music", "encounters", "users"].includes(t)));
+    assert.ok(!giocatore.tabs.some(t => ["notes", "actors", "packs", "music", "encounters", "send", "users"].includes(t)));
     await giocatore.viewActor("khari");
     assert.equal(giocatore.viewing, false);
   } finally {

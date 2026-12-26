@@ -253,6 +253,7 @@ export class GmEncounters {
           repeat: rep ? t("EP.Encounter.RepeatResult", rep) : "",
           createLabel: t(hasActor ? "EP.Encounter.Update" : "EP.Encounter.Create"),
           actorUuid: hasActor ? game.actors.get(e.actor).uuid : null,
+          canSend: hasActor && !!this.app.gmSend,
           canUp: many && e.index > 0, canDown: many && e.index < view.encounters.length - 1
         };
       })
@@ -541,7 +542,10 @@ export class GmEncounters {
         for (const m of now.monsters) if (worlds[m.uuid]) m.world = worlds[m.uuid];
         return true;
       });
-      ui.notifications.info(t("FCP.Gm.Enc.Ready", { name: actor.name }));
+      // With the ponte module the encounter and its monsters are ticked for the dashboard: the send stays a tap of the GM's.
+      const ponte = this.app.gmSend;
+      if (ponte) await ponte.add([actor.id, ...members.map(m => String(m.uuid).split(".").pop())]);
+      ui.notifications.info(t(ponte ? "FCP.Gm.Enc.ReadySend" : "FCP.Gm.Enc.Ready", { name: actor.name }));
     } catch (err) {
       warn("could not create the encounter", err);
       ui.notifications.error(t("FCP.Gm.Enc.Failed", { message: String(err?.message ?? err) }));

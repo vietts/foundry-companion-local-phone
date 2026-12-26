@@ -230,7 +230,12 @@ test("«Crea incontro» fa l'attore Incontro di dnd5e con le copie dei mostri ne
     chiesti.push([uuid, opzioni.folderId]);
     return { uuid: "Actor.copiaOrco", pack: null, _stats: { compendiumSource: uuid }, getFlag: () => true };
   } } } };
+  // Con il Ponte dashboard nel mondo, l'incontro e le sue copie vengono spuntati per l'invio.
+  const spuntati = [];
+  app.gmSend = { add: async ids => { spuntati.push(...ids); } };
   await tocca(fai(carte()[0], "create"));
+  app.gmSend = null;
+  assert.deepEqual(spuntati, ["incontro1", "copiaOrco"]);
   assert.deepEqual(game.folders.map(f => [f.name, f.flags[PLANNER].role, f.folder?.id ?? null]), [["Incontri", "encounters", null], ["Mostri", "monsters", "f0"]]);
   assert.deepEqual(chiesti, [["Compendium.dnd5e.actors24.Actor.orco", "f1"]]);
   assert.equal(creati.length, 1);

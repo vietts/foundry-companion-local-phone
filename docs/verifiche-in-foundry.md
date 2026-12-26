@@ -108,6 +108,21 @@ Foundry finto.
 10. Togliendo la spunta il telefono suona; rimettendola tace. Da ⋯ «Interfaccia completa di Foundry» i volumi di Foundry sul telefono sono quelli di prima, non a zero.
 11. Sul portatile con `?companion=1` la spunta parte spenta e il portatile continua a suonare.
 
+## Veste «Mondo» e Invio alla dashboard (0.15.0)
+
+Come GM dal telefono e dal tablet. Mai provato dentro Foundry: i test usano un Foundry finto e un Ponte finto.
+
+1. Il banco del master è scuro come la dashboard (carbone, testo bianco, Crimson Text ed Eczar) in tutte le schede: Note, Schede, Compendi, Musica, Incontri, Utenti, Chat. Niente resta su carta chiara, niente testo scuro su scuro.
+2. Dentro una nota: l'editor si legge e si scrive bene (testo chiaro, barra degli strumenti visibile). **È il punto più a rischio**: l'editor è di Foundry e nell'anteprima non c'è.
+3. In Chat le carte dei tiri di Foundry si leggono (sfondo, totale del dado, pulsanti).
+4. Le finestre di conferma (cancella incontro, password) si leggono.
+5. Una giocatrice sul suo telefono vede il companion di prima, non la veste scura del master.
+6. Con il Ponte dashboard attivo, nel menu ⋯ c'è Invio; senza il modulo non c'è.
+7. La prima volta sul telefono la scheda chiede la chiave del ponte: scritta e salvata, il campo sparisce e resta via anche dopo aver ricaricato.
+8. Le spunte messe dal telefono compaiono nella finestra «Invia alla dashboard…» del portatile, e viceversa, senza ricaricare.
+9. «Invia (N)»: compare la conferma del Ponte, poi il messaggio di esito; la riga in alto dice «Ultimo invio: …» e gli attori passano a «inviato il…». Sulla dashboard e sul portale del tavolo arrivano. Se l'invio fallisce per l'origine (CORS), l'indirizzo con cui il telefono apre Foundry non è tra quelli che la dashboard accetta.
+10. Da Incontri, «Crea incontro» spunta l'incontro e i suoi mostri; «Invia alla dashboard e al tavolo» apre Invio con quelle righe già spuntate.
+
 ## Incontri dal telefono (0.14.0)
 
 Come GM dal telefono o dal tablet, in un mondo dnd5e con il modulo «Calcolo incontri (D&D 5e)» attivo. Mai provato

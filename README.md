@@ -99,7 +99,7 @@ Fra `pull` e `push` Foundry sul server resta spento, così il mondo non viene mo
 ## Note del GM
 
 - **Sul portatile** le voci del journal si aprono nel foglio *Documento*: le pagine di testo sono sempre in modifica (niente matita, niente finestra separata) e si salvano da sole un secondo dopo l'ultima modifica; l'indicatore in alto dice se è salvato. "+ Pagina" aggiunge una pagina di testo. Segnaposti sulla mappa, *Jump to Pin*, link e permessi funzionano come prima. Per tornare al foglio di Foundry: *Configura foglio* sulla voce.
-- **Dal telefono**, entrando come GM, il companion mostra **Note**, il banco del master (**Schede**, **Compendi**, **Musica**, descritti sotto) e **Chat**; gli **Incontri** (solo D&D 5e) e gli **Utenti** sono nel menu ⋯. Nelle note: ricerca, recenti, cartelle, e le note si leggono e si scrivono con lo stesso editor. **Appunto** crea al volo una nota nella cartella "Appunti", intitolata con data e ora (la cartella prende il nome nella lingua di Foundry: "Appunti" in italiano, "Inbox" in inglese).
+- **Dal telefono**, entrando come GM, il companion mostra **Note**, il banco del master (**Schede**, **Compendi**, **Musica**, descritti sotto) e **Chat**; gli **Incontri** (solo D&D 5e), l'**Invio** alla dashboard (con il modulo Ponte dashboard) e gli **Utenti** sono nel menu ⋯. Il banco del master veste come la dashboard del master («Mondo»): carbone, inchiostro bianco, nessun colore d'accento; il lato delle giocatrici non cambia. Nelle note: ricerca, recenti, cartelle, e le note si leggono e si scrivono con lo stesso editor. **Appunto** crea al volo una nota nella cartella "Appunti", intitolata con data e ora (la cartella prende il nome nella lingua di Foundry: "Appunti" in italiano, "Inbox" in inglese).
 - Se la stessa pagina è aperta su due dispositivi dello stesso utente (per esempio portatile e telefono), quello che scrivi da una parte compare dall'altra appena viene salvato, se lì non stai scrivendo. Lo stesso vale fra utenti diversi (un co-GM): le modifiche compaiono dopo ogni salvataggio, non lettera per lettera.
 - Le pagine di testo in Markdown, le immagini, i PDF e i video si leggono come in Foundry.
 
@@ -156,7 +156,13 @@ Dispositivo (ogni giocatore):
   - Sotto, la **giornata** (una barra per incontro, piena quanto i PF rimasti) e una carta per incontro: nome, difficoltà, XP, esito, mostri con − e +, riposo breve dopo, «Quante volte di fila lo reggono?». Un tocco su un mostro apre il suo stat block.
   - **Aggiungi mostri** apre la ricerca per nome e GS nei compendi scelti nelle impostazioni del Calcolo incontri (più i PNG del mondo): ogni tocco ne aggiunge uno, la ricerca resta aperta.
   - **Crea incontro** crea o aggiorna l'attore Incontro di dnd5e nella cartella *Incontri*, con le copie dei mostri in *Incontri › Mostri*, come dal portatile. **Metterlo in scena** si fa dal portatile («In scena» nel Calcolo incontri): serve la mappa.
+  - Con il Ponte dashboard attivo, **Crea incontro** spunta anche l'incontro e i suoi mostri per l'invio, e sotto compare **Invia alla dashboard e al tavolo**, che porta alla scheda Invio.
   - Un piano salvato dal portatile compare sul telefono da solo. Al contrario, la finestra del Calcolo incontri sul portatile legge il piano quando si apre la prima volta: se era già stata aperta, ricaricare la pagina del portatile (F5) prima di lavorarci, altrimenti salva sopra le modifiche fatte dal telefono.
+
+- **Invio** (dal menu ⋯, solo con il modulo privato *Ponte dashboard* attivo): quello che dal portatile è «Invia alla dashboard…», cioè gli attori che vanno alla dashboard del master e alle Schede del portale del tavolo.
+  - L'elenco degli attori con la spunta, per cartella, con lo stato di ognuno (da inviare, inviato il…, modificato dopo l'invio, ancora sulla dashboard); ricerca, **Tutti** e **Nessuno** sulle righe che si vedono. Le spunte sono le stesse della finestra sul portatile.
+  - **Invia (N)** fa partire l'invio del Ponte, con la sua conferma e i suoi messaggi. Vale la sua regola: sulla dashboard restano solo gli attori spuntati.
+  - La chiave del ponte è un'impostazione del singolo browser: sul telefono va scritta una volta, nel campo che la scheda mostra finché manca. Resta nelle impostazioni di Foundry di quel dispositivo; il companion non la mostra e non la copia altrove. Indirizzo e campagna si impostano dal portatile.
 
 ## Stato
 
@@ -185,6 +191,8 @@ scripts/
   app/gm-music.mjs        banco del master: Musica (playlist, effetti, telefono muto)
   app/gm-encounters.mjs   banco del master: Incontri (il modulo Calcolo incontri di dnd5e, dal telefono)
   app/encounter-data.mjs  gruppo, piano e ricerca dei mostri per Incontri (parti pure)
+  app/gm-send.mjs         banco del master: Invio alla dashboard (il modulo Ponte dashboard, dal telefono)
+  app/send-data.mjs       spunte e stato degli attori per Invio (parti pure)
   app/gm-docs.mjs         un documento da leggere (stat block, oggetto, diario, tabella)
   app/statblock.mjs       lo stat block di una creatura, per sistema
   app/gm-data.mjs         ricerca, gruppi e proprietari (parti pure)

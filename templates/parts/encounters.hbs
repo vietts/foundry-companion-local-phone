@@ -84,6 +84,7 @@
     </div>
     {{#if this.repeat}}<p class="fcp-enc-repeat">{{{this.repeat}}}</p>{{/if}}
     {{#if this.actorUuid}}<p class="fcp-gm-hint fcp-enc-made">{{localize "FCP.Gm.Enc.Made"}}</p>{{/if}}
+    {{#if this.canSend}}<div class="fcp-gm-field"><button type="button" class="fcp-btn" data-action="switchTab" data-tab="send"><i class="ph-duotone ph-arrow-up-right"></i>{{localize "FCP.Gm.Enc.ToSend"}}</button></div>{{/if}}
     {{/unless}}
     <div class="fcp-enc-tools">
       {{#if this.canUp}}<button type="button" data-action="gmEncounter" data-do="move" data-step="-1" data-id="{{this.id}}" title="{{localize 'EP.Encounter.Up'}}" aria-label="{{localize 'EP.Encounter.Up'}}"><i class="ph-duotone ph-arrow-up"></i></button>{{/if}}
