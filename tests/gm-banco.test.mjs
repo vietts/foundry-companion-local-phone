@@ -59,7 +59,7 @@ async function scrivi(input, testo) {
 const vaiA = nome => tocca(app.element.querySelector(`.fcp-nav button[data-tab=${nome}]`));
 
 test("il master ha note, schede, compendi, musica e chat in barra; gli utenti stanno nel menu", async () => {
-  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "music", "users", "chat", "nav"]);
+  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "music", "encounters", "users", "chat", "nav"]);
   const voci = Array.from(app.element.querySelectorAll(".fcp-nav button"), b => b.dataset.tab);
   assert.deepEqual(voci, ["notes", "actors", "packs", "music", "chat"]);
   const nelMenu = () => app.element.querySelector(".fcp-more-menu [data-action=switchTab][data-tab=users]");
@@ -251,7 +251,7 @@ test("un PG si apre come lo vede il giocatore, e «Master» riporta al banco", a
   assert.equal(app.element.querySelector(".fcp-actorpicker"), null);
   await tocca(app.element.querySelector(".fcp-nav [data-action=gmLeave]"));
   assert.equal(app.viewing, false);
-  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "music", "users", "chat", "nav"]);
+  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "music", "encounters", "users", "chat", "nav"]);
   assert.ok(scheda("actors").classList.contains("active"), "si torna sulla scheda del banco da cui si era partiti");
 });
 
@@ -261,7 +261,7 @@ test("se il PG aperto viene cancellato, il master torna al banco", async () => {
   app.onActorDeleted({ id: "mira" });
   await quieto();
   assert.equal(app.viewing, false);
-  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "music", "users", "chat", "nav"]);
+  assert.deepEqual(parti(), ["header", "notes", "actors", "packs", "music", "encounters", "users", "chat", "nav"]);
 });
 
 test("da una nota: il collegamento a un PNG apre il suo stat block in Schede", async () => {
@@ -454,9 +454,9 @@ test("un giocatore non ha niente del banco", async () => {
     const giocatore = new CompanionApp(new SystemAdapter());
     assert.equal(giocatore.notes, null);
     assert.equal(giocatore.gmActors, null);
-    assert.deepEqual(giocatore.hiddenParts, ["notes", "actors", "packs", "music", "users"]);
+    assert.deepEqual(giocatore.hiddenParts, ["notes", "actors", "packs", "music", "encounters", "users"]);
     assert.equal(giocatore.gmMusic, null);
-    assert.ok(!giocatore.tabs.some(t => ["notes", "actors", "packs", "music", "users"].includes(t)));
+    assert.ok(!giocatore.tabs.some(t => ["notes", "actors", "packs", "music", "encounters", "users"].includes(t)));
     await giocatore.viewActor("khari");
     assert.equal(giocatore.viewing, false);
   } finally {

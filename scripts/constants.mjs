@@ -29,11 +29,17 @@ export const SETTINGS = {
 /* Order of the bottom bar: what a player touches most often first, the map last. */
 export const TABS = ["sheet", "actions", "inventory", "chat", "map"];
 
-/** The GM has no character: notes, the sheets and compendia to look things up, the table's music, the accounts, and chat. */
-export const GM_TABS = ["notes", "actors", "packs", "music", "users", "chat"];
+/**
+ * The GM has no character: notes, the sheets and compendia to look things up, the table's music, the encounter
+ * planner (dnd5e worlds only), the accounts, and chat.
+ */
+export const GM_TABS = ["notes", "actors", "packs", "music", "encounters", "users", "chat"];
 
-/** Tabs opened from the «⋯» menu instead of the bottom bar: five thumbs fit there, and accounts are touched rarely. */
-export const MENU_TABS = ["users"];
+/**
+ * Tabs opened from the «⋯» menu instead of the bottom bar: five thumbs fit there, accounts are touched rarely and
+ * encounters are prepared before the session, not during it.
+ */
+export const MENU_TABS = ["encounters", "users"];
 
 /** The GM looking at a player's sheet: the character's tabs without the map (the GM's own canvas moves tokens). */
 export const GM_VIEW_TABS = ["sheet", "actions", "inventory", "chat"];

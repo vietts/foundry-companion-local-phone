@@ -8,6 +8,7 @@ import { FOG_FLAG } from "../fog.mjs";
 import { GmNotes } from "./gm-notes.mjs";
 import { GmActors, GmPacks, GmUsers } from "./gm-desk.mjs";
 import { GmMusic, releaseQuiet } from "./gm-music.mjs";
+import { GmEncounters } from "./gm-encounters.mjs";
 import { tidyOrder } from "./gm-data.mjs";
 import { setDesktopForSession, isLivePlayer } from "../device.mjs";
 import { reportError, errorPart } from "../errors.mjs";
@@ -23,13 +24,13 @@ const WIDE_QUERY = "(min-width: 740px) and (min-height: 500px)";
 // min-aspect-ratio: an on-screen keyboard in portrait can make the page "landscape" and short; it is never that wide.
 const PAD_QUERY = "(orientation: landscape) and (max-height: 500px) and (min-aspect-ratio: 4/3)";
 /** Parts that are tabs: a hidden one is redrawn when it is opened, not while it is out of sight. */
-const TAB_PARTS = new Set(["notes", "actors", "packs", "music", "users", "sheet", "actions", "inventory", "chat", "map"]);
+const TAB_PARTS = new Set(["notes", "actors", "packs", "music", "encounters", "users", "sheet", "actions", "inventory", "chat", "map"]);
 /** After a finger leaves the screen the click still has to arrive on the same button. */
 const TOUCH_GRACE_MS = 350;
 const MOVE_LIMIT_MS = 20000;
 
 /** Parts that do not exist in each mode: the GM has no character, players have no notes and no desk. */
-const GM_PARTS = ["notes", "actors", "packs", "music", "users"];
+const GM_PARTS = ["notes", "actors", "packs", "music", "encounters", "users"];
 const GM_HIDDEN_PARTS = ["sheet", "actions", "inventory", "map", "modes", "pad"];
 const PLAYER_HIDDEN_PARTS = GM_PARTS;
 /** The GM on a player's sheet: that character's tabs, no desk and no map. */
@@ -45,6 +46,8 @@ const TAB_ICONS = {
   actors: "ph-duotone ph-identification-card",
   packs: "ph-duotone ph-books",
   music: "ph-duotone ph-music-notes",
+  // The icon font is a subset: crossed swords are already in it, and the GM's desk has no Actions tab to confuse them with.
+  encounters: "ph-duotone ph-sword",
   users: "ph-duotone ph-users"
 };
 
@@ -61,6 +64,8 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.gmPacks = this.notes ? new GmPacks(this) : null;
     this.gmUsers = this.notes ? new GmUsers(this) : null;
     this.gmMusic = this.notes ? new GmMusic(this) : null;
+    // The encounter planner: only where its module can exist, a dnd5e world.
+    this.gmEncounters = this.notes && GmEncounters.offered ? new GmEncounters(this) : null;
     /** The character whose sheet the GM has open as its player sees it; null at the desk. */
     this.gmActorId = null;
     /** The desk tab to go back to. */
@@ -142,7 +147,8 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   get tabs() {
-    return this.gmMode ? GM_TABS : this.viewing ? GM_VIEW_TABS : TABS;
+    if (this.gmMode) return this.gmEncounters ? GM_TABS : GM_TABS.filter(id => id !== "encounters");
+    return this.viewing ? GM_VIEW_TABS : TABS;
   }
 
   /** The bottom bar: the tabs of this mode, without the ones that live in the «⋯» menu. */
@@ -151,7 +157,8 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   get hiddenParts() {
-    return this.gmMode ? GM_HIDDEN_PARTS : this.viewing ? GM_VIEW_HIDDEN_PARTS : PLAYER_HIDDEN_PARTS;
+    if (this.gmMode) return this.gmEncounters ? GM_HIDDEN_PARTS : [...GM_HIDDEN_PARTS, "encounters"];
+    return this.viewing ? GM_VIEW_HIDDEN_PARTS : PLAYER_HIDDEN_PARTS;
   }
 
   /**
@@ -253,6 +260,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       gmMusicList: CompanionApp.#onGmMusicList,
       gmMusicPlaylist: CompanionApp.#onGmMusicPlaylist,
       gmMusicStopAll: CompanionApp.#onGmMusicStopAll,
+      gmEncounter: CompanionApp.#onGmEncounter,
       openNote: CompanionApp.#onOpenNote,
       closeNote: CompanionApp.#onCloseNote,
       notePage: CompanionApp.#onNotePage,
@@ -272,6 +280,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     actors: { template: `${T}/actors.hbs`, scrollable: [""] },
     packs: { template: `${T}/packs.hbs`, scrollable: [""] },
     music: { template: `${T}/music.hbs`, scrollable: [""] },
+    encounters: { template: `${T}/encounters.hbs`, scrollable: [""] },
     users: { template: `${T}/users.hbs`, scrollable: [""] },
     sheet: { template: `${T}/sheet.hbs`, scrollable: [""] },
     actions: { template: `${T}/items.hbs`, scrollable: [""] },
@@ -592,6 +601,9 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         break;
       case "music":
         context.gm = this.gmMusic.prepare();
+        break;
+      case "encounters":
+        context.gm = this.gmEncounters?.prepare() ?? { missing: true };
         break;
       case "users":
         context.gm = this.gmUsers.prepare();
@@ -1009,7 +1021,7 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     this.#applySpellFilter();
     this.notes?.onRender(el);
-    if (this.gmMode) for (const desk of [this.gmActors, this.gmPacks, this.gmMusic, this.gmUsers]) desk.onRender(el);
+    if (this.gmMode) for (const desk of [this.gmActors, this.gmPacks, this.gmMusic, this.gmEncounters, this.gmUsers]) desk?.onRender(el);
 
     const log = el.querySelector(".fcp-chat-log");
     if (log && !log.dataset.bound) {
@@ -1154,6 +1166,8 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
       this.refreshChatLog();
     }
     if (tab === "map") this.markDirty("map");
+    // The plan may have been saved from the laptop, and the planner module may have finished loading after the first draw.
+    if (tab === "encounters") this.markDirty("encounters");
     this.#flushStale();
     // The roll mode bar shows only under Sheet and Actions.
     this.markDirty("header", "modes");
@@ -1751,6 +1765,10 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onGmMusicStopAll() {
     return this.gmMusic?.stopAll();
+  }
+
+  static #onGmEncounter(event, target) {
+    return this.gmEncounters?.act(target.dataset);
   }
 
   static async #onGmClearPassword() {

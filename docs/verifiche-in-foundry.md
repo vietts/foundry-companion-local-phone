@@ -108,6 +108,23 @@ Foundry finto.
 10. Togliendo la spunta il telefono suona; rimettendola tace. Da ⋯ «Interfaccia completa di Foundry» i volumi di Foundry sul telefono sono quelli di prima, non a zero.
 11. Sul portatile con `?companion=1` la spunta parte spenta e il portatile continua a suonare.
 
+## Incontri dal telefono (0.14.0)
+
+Come GM dal telefono o dal tablet, in un mondo dnd5e con il modulo «Calcolo incontri (D&D 5e)» attivo. Mai provato
+dentro Foundry: i test usano un Foundry finto e una copia del motore del modulo.
+
+1. Nel menu ⋯ c'è Incontri (in un mondo Daggerheart no). Si apre sul gruppo giusto: stessi PG, livelli e soglie della finestra sul portatile.
+2. Il piano è quello già fatto dal portatile: stessi incontri, stessi mostri, stesso esito e stessa frase della giornata.
+3. «Aggiungi mostri»: la ricerca trova i mostri dei compendi scelti nelle impostazioni del modulo (di default gli SRD) e i PNG del mondo; il filtro GS funziona. Un tocco aggiunge, la tastiera resta aperta, accanto al mostro compare ×1, ×2.
+4. − e + cambiano il numero; a zero il mostro esce. Difficoltà, XP ed esito si aggiornano.
+5. Nome dell'incontro, «riposo breve dopo», frecce su e giù, Duplica, Elimina (chiede conferma se ci sono mostri).
+6. Gruppo aperto: togliere la spunta a un PG cambia soglie ed esiti; un numero scritto a mano ha il bordo oro, svuotando il campo torna la stima. I due cursori e «parti a PF pieni» cambiano gli esiti.
+7. «Quante volte di fila lo reggono?» dà gli stessi due numeri del portatile.
+8. Un tocco su un mostro apre il suo stat block (in Compendi o in Schede); da ⋯ si torna a Incontri e il piano è dov'era.
+9. «Crea incontro»: tra gli attori compare l'Incontro nella cartella Incontri, con i mostri copiati in Incontri › Mostri (una copia sola per mostro, anche rifacendolo). Il tasto diventa «Aggiorna incontro». Dal portatile, «In scena» lo piazza.
+10. Portatile e telefono insieme: un cambio fatto sul portatile compare sul telefono senza ricaricare. Al contrario, dopo aver lavorato dal telefono, sul portatile serve F5 prima di riaprire il Calcolo incontri (vedi README).
+11. Con il modulo spento la scheda dice di attivarlo, senza errori in console.
+
 ## Scheda del tavolo D&D sul telefono (0.13.0)
 
 Giocatrice su un telefono vero, mondo dnd5e, un PG incantatore con almeno un'arma, uno scudo e una capacità a usi.
