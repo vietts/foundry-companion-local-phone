@@ -5,6 +5,9 @@
 @import url("./vendor/phosphor.css");
 /* The dark look of the «Scheda del tavolo», only under body.fcp-notte (Daggerheart). */
 @import url("./companion-notte.css");
+/* The look of the GM's dashboard («Mondo») on the GM's desk, only under body.fcp-mondo. Its fonts (Crimson Text,
+   Eczar, Inter, all OFL) are declared there. */
+@import url("./companion-mondo.css");
 
 @font-face {
   font-family: "Cinzel";
@@ -4562,4 +4565,492 @@ body.fcp-active:has(#fcp-app) #fcp-reload { display: none; }
 
 #fcp-app .fcp-gm-list .fcp-music-list.on > .fcp-music-key > i {
   color: #fff;
+}
+
+/* ---------- GM desk: encounters (the Encounter Planner module, from the phone) ---------- */
+
+/*
+ * A day of encounters, one card each. The colours say one thing only, how the party comes out of it:
+ * green, ochre, rust, dark red. Everything else stays ink on paper.
+ */
+.fcp-enc {
+  --fcp-enc-green: #3c7d3c;
+  --fcp-enc-yellow: #a37a12;
+  --fcp-enc-red: #c0562b;
+  --fcp-enc-dead: #5a0f0f;
+  --fcp-enc-grey: #857a6a;
+}
+
+.fcp-enc-chip,
+.fcp-enc-risk {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fcp-enc-grey);
+  font: 700 12px/1.4 var(--font-body);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.fcp-enc-chip.low,
+.fcp-enc-risk.green,
+.fcp-enc-bar.green i { background: var(--fcp-enc-green); }
+
+.fcp-enc-chip.moderate,
+.fcp-enc-risk.yellow,
+.fcp-enc-bar.yellow i { background: var(--fcp-enc-yellow); }
+
+.fcp-enc-chip.high,
+.fcp-enc-risk.red,
+.fcp-enc-bar.red i { background: var(--fcp-enc-red); }
+
+.fcp-enc-chip.beyond,
+.fcp-enc-risk.dead,
+.fcp-enc-bar.dead i { background: var(--fcp-enc-dead); }
+
+/* The party: closed it is one line and the three thresholds, open it is where the estimates are corrected. */
+.fcp-enc-party > summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fcp-s2);
+  min-height: var(--fcp-tap);
+  justify-content: center;
+  cursor: pointer;
+  list-style: none;
+  font: 600 15px/1.35 var(--font-body);
+}
+
+.fcp-enc-party > summary::-webkit-details-marker { display: none; }
+
+.fcp-enc-party > summary b::after {
+  content: " ▾";
+  color: var(--fcp-muted);
+}
+
+.fcp-enc-party[open] > summary b::after { content: " ▴"; }
+
+.fcp-enc-party[open] > summary { margin-bottom: var(--fcp-s3); }
+
+.fcp-enc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fcp-s1);
+}
+
+.fcp-enc-pcs,
+.fcp-enc-monsters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fcp-enc-pcs > li {
+  padding: var(--fcp-s2) 0;
+  border-top: 1px solid var(--fcp-line);
+}
+
+.fcp-enc-pcs > li.out .fcp-enc-own,
+.fcp-enc-pcs > li.out .fcp-enc-pc span { opacity: 0.45; }
+
+.fcp-enc-pc,
+.fcp-enc-check {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s3);
+  min-height: var(--fcp-tap);
+  font: 500 15px/1.3 var(--font-body);
+}
+
+#fcp-app .fcp-enc input[type="checkbox"] {
+  appearance: auto;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--fcp-act);
+}
+
+.fcp-enc-pc img,
+.fcp-enc-monster img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--fcp-track);
+}
+
+.fcp-enc-pc span,
+.fcp-enc-monster span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+
+.fcp-enc-pc b,
+.fcp-enc-monster b {
+  overflow: hidden;
+  font: 600 16px/1.25 var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fcp-enc small {
+  font: 500 13px/1.4 var(--font-body);
+  color: var(--fcp-ink-2);
+}
+
+.fcp-enc-own {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--fcp-s2);
+  margin-top: var(--fcp-s1);
+}
+
+.fcp-enc-own label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#fcp-app .fcp-enc-own input {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+/* A number the GM wrote, not the estimate. */
+#fcp-app .fcp-enc-own input.own {
+  outline: 2px solid var(--fcp-hope);
+  outline-offset: -2px;
+}
+
+.fcp-enc-slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fcp-s1);
+  margin-top: var(--fcp-s3);
+  font: 500 14px/1.3 var(--font-body);
+}
+
+#fcp-app .fcp-enc-slider input {
+  appearance: auto;
+  width: 100%;
+  min-height: var(--fcp-tap);
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--fcp-act);
+}
+
+/* The day: one bar per encounter, as full as the party's hit points after it. */
+.fcp-enc-day {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s3);
+}
+
+.fcp-enc-bars {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 3px;
+  height: 56px;
+}
+
+.fcp-enc-bar {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 20px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--fcp-track);
+  overflow: hidden;
+}
+
+.fcp-enc-bar i {
+  display: block;
+  width: 100%;
+  background: var(--fcp-enc-grey);
+}
+
+.fcp-enc-bar span {
+  position: absolute;
+  inset: 2px 0 auto;
+  font: 700 11px/1 var(--font-body);
+  text-align: center;
+  color: var(--fcp-ink);
+}
+
+.fcp-enc-verdict {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 500 15px/1.4 var(--font-body);
+  text-wrap: pretty;
+}
+
+.fcp-enc-verdict small {
+  display: block;
+  margin-top: var(--fcp-s1);
+}
+
+/* One encounter */
+.fcp-enc-head {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s2);
+}
+
+#fcp-app .fcp-enc-head input {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.fcp-enc-xp { white-space: nowrap; }
+
+.fcp-enc-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fcp-s1) var(--fcp-s2);
+  margin: var(--fcp-s3) 0 var(--fcp-s2);
+}
+
+.fcp-enc small.fcp-enc-down {
+  flex-basis: 100%;
+  color: var(--fcp-danger);
+}
+
+.fcp-enc-monsters > li {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s2);
+  border-top: 1px solid var(--fcp-line);
+}
+
+#fcp-app .fcp-enc-monster {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--fcp-s3);
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--fcp-s1) 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fcp-ink);
+}
+
+.fcp-enc-qty {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--fcp-s1);
+}
+
+.fcp-enc-qty b {
+  min-width: 1.6em;
+  font: 700 17px/1 var(--font-body);
+  text-align: center;
+}
+
+#fcp-app .fcp-enc-qty button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--fcp-tap);
+  height: var(--fcp-tap);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fcp-r-ctl);
+  background: var(--fcp-track);
+  box-shadow: none;
+  font: 700 20px/1 var(--font-body);
+  color: var(--fcp-ink);
+}
+
+.fcp-enc-card .fcp-gm-field {
+  margin-top: var(--fcp-s2);
+}
+
+.fcp-enc-card .fcp-gm-field > button {
+  flex: 1;
+  min-width: 0;
+}
+
+#fcp-app .fcp-enc-keys {
+  flex-wrap: wrap;
+}
+
+#fcp-app .fcp-enc-keys .fcp-btn {
+  flex: 1 1 100%;
+  height: auto;
+  padding-block: var(--fcp-s2);
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.fcp-enc-repeat {
+  margin: var(--fcp-s2) 0 0;
+  font: 500 14px/1.4 var(--font-body);
+}
+
+.fcp-enc-card .fcp-gm-hint {
+  margin: var(--fcp-s2) 0 0;
+}
+
+.fcp-enc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fcp-s1);
+  margin-top: var(--fcp-s3);
+  padding-top: var(--fcp-s2);
+  border-top: 1px solid var(--fcp-line);
+}
+
+#fcp-app .fcp-enc-tools button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-width: var(--fcp-tap);
+  min-height: var(--fcp-tap);
+  padding: 0 var(--fcp-s2);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: 600 14px var(--font-body);
+  color: var(--fcp-ink-2);
+}
+
+#fcp-app .fcp-enc-tools button.danger {
+  margin-left: auto;
+  color: var(--fcp-danger);
+}
+
+.fcp-enc-foot {
+  flex-wrap: wrap;
+}
+
+#fcp-app .fcp-enc-foot > button {
+  flex: 1 1 11em;
+  white-space: nowrap;
+}
+
+#fcp-app .fcp-enc-search select {
+  flex: none;
+  width: 5.5em;
+  min-height: var(--fcp-tap);
+}
+
+.fcp-enc-in {
+  font-weight: 700;
+  color: var(--fcp-act-ink);
+}
+
+/* ---------- GM desk: send to the dashboard (the Ponte dashboard module, from the phone) ---------- */
+
+.fcp-send-last {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s2);
+  margin: 0 0 var(--fcp-s2);
+  font: 600 15px/1.35 var(--font-body);
+}
+
+/* The same sign as in the dashboard's header: green, yellow, red, grey. */
+.fcp-send-last i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #857a6a;
+}
+
+.fcp-send-last.ok i { background: #3c7d3c; }
+.fcp-send-last.warn i { background: #c79a1e; }
+.fcp-send-last.bad i { background: #c0562b; }
+
+.fcp-send .fcp-gm-card .fcp-gm-field > .fcp-primary,
+.fcp-send .fcp-gm-card .fcp-gm-field > input {
+  flex: 1;
+  min-width: 0;
+}
+
+#fcp-app .fcp-send button:disabled {
+  opacity: 0.45;
+}
+
+.fcp-send .fcp-gm-card .fcp-gm-hint.fcp-send-rule {
+  margin: var(--fcp-s3) 0 0;
+  font-size: 13px;
+}
+
+#fcp-app .fcp-send .fcp-gm-top .fcp-btn {
+  flex: none;
+  padding: 0 var(--fcp-s3);
+}
+
+.fcp-send-list label {
+  display: flex;
+  align-items: center;
+  gap: var(--fcp-s3);
+  min-height: 56px;
+  padding: var(--fcp-s2) 0;
+}
+
+#fcp-app .fcp-send input[type="checkbox"] {
+  appearance: auto;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--fcp-act);
+}
+
+.fcp-send-list img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--fcp-track);
+}
+
+.fcp-send-list span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fcp-send-list li[data-state="none"] b {
+  color: var(--fcp-ink-2);
+}
+
+.fcp-send-list small.fcp-send-note {
+  color: var(--fcp-ink);
+}
+
+.fcp-send-list li[data-state="changed"] small.fcp-send-note,
+.fcp-send-list li[data-state="leaving"] small.fcp-send-note {
+  color: var(--fcp-danger);
 }

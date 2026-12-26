@@ -214,6 +214,18 @@ function registerRefreshHooks() {
     Hooks.on("deleteActor", actor => app.onActorDeleted(actor));
     for (const hook of ["createUser", "updateUser", "deleteUser", "userConnected"]) Hooks.on(hook, () => app.gmUsers.onUserChange());
     Hooks.on("updateCompendium", () => app.gmPacks.onPackChange());
+    // The ticks for the dashboard are the ponte module's world settings: changed on the laptop, they show here too.
+    if (app.gmSend) {
+      for (const verb of ["create", "update"]) Hooks.on(`${verb}Setting`, setting => app.gmSend.onSetting(setting.key));
+      for (const verb of ["create", "update", "delete"]) Hooks.on(`${verb}Actor`, () => app.gmSend.onActorChange());
+    }
+    // The encounter plan is the planner module's world setting: saved from the laptop, it shows here too.
+    if (app.gmEncounters) {
+      for (const verb of ["create", "update"]) Hooks.on(`${verb}Setting`, setting => app.gmEncounters.onSetting(setting.key));
+      for (const verb of ["create", "update", "delete"]) {
+        Hooks.on(`${verb}Actor`, (actor, changes) => app.gmEncounters.onActorChange(actor, verb === "update" ? changes : null));
+      }
+    }
     // Music is shared: a track started at the laptop, or one that just ended, shows on the phone too.
     for (const name of ["Playlist", "PlaylistSound"]) {
       for (const verb of ["create", "update", "delete"]) Hooks.on(`${verb}${name}`, () => app.gmMusic.onChange());
