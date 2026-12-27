@@ -54,7 +54,9 @@ export async function vistaDi(actor) {
     type: actor.type,
     system: copia(actor.system),
     img: actor.img,
-    items: actor.items.contents.map((i) => ({ _id: i.id, name: i.name, type: i.type, img: i.img, system: copia(i.system), labels: copia(i.labels) })),
+    items: actor.items.contents.map((i) => ({ _id: i.id, name: i.name, type: i.type, img: i.img, system: copia(i.system), labels: copia(i.labels),
+      // l'oggetto che l'ha concesso (avanzamento di dnd5e): «idOggetto.idAvanzamento»
+      origine: i.flags?.dnd5e?.advancementOrigin?.split(".")[0] ?? null })),
   };
   // i PG portano chi li possiede: il portale mostra a ogni giocatrice solo i suoi
   if (actor.type === "character") {
