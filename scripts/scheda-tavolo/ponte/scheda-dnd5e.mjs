@@ -1,4 +1,4 @@
-// COPIA di foundry-ponte-dashboard/scripts/scheda-dnd5e.mjs (HEAD): non modificare qui,
+// COPIA di foundry-ponte-dashboard/scripts/scheda-dnd5e.mjs (origin/main): non modificare qui,
 // cambia l'originale e rifai `node tools/sincronizza-scheda.mjs`.
 /** La scheda completa di un PG dnd5e (vedi scheda-comune.mjs). Puro. */
 import { elenco, testoPiano } from "./comune.mjs";

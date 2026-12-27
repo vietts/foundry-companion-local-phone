@@ -1,4 +1,4 @@
-// COPIA di tavolo-daggerheart/.deploy/portale/schede-dnd-tavolo.mjs (feat/schede-cariche): non modificare qui,
+// COPIA di tavolo-daggerheart/.deploy/portale/schede-dnd-tavolo.mjs (origin/main): non modificare qui,
 // cambia l'originale e rifai `node tools/sincronizza-scheda.mjs`.
 // La scheda D&D con l'impaginazione di quella Daggerheart: incantesimi a righe col nome in vista, lingue e strumenti sotto
 // le abilita' (le fasce larghe le fa schede-dnd.css). Puro. Sta a parte da `vistaDnd` perche' il modulo Foundry la copia.
