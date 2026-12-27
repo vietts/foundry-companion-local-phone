@@ -19,7 +19,7 @@ export function percorsoSlot(risorsa) {
 export function percorsoUso(risorsa) {
   const m = /^uso-([A-Za-z0-9]+)(?:-([A-Za-z0-9]+))?$/.exec(risorsa ?? "");
   if (!m) return null;
-  return { id: m[1], percorso: m[2] ? `system.activities.${m[2]}.uses.spent` : "system.uses.spent" };
+  return { id: m[1], attivita: m[2] ?? null, percorso: m[2] ? `system.activities.${m[2]}.uses.spent` : "system.uses.spent" };
 }
 
 /** Uno dei paesaggi dietro la scheda, sempre lo stesso per lo stesso attore (a ogni ridisegno non deve cambiare). */

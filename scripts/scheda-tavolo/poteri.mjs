@@ -66,6 +66,17 @@ export function poteriDi(item) {
   }));
 }
 
+/**
+ * Il testo di un solo potere dentro la descrizione della capacita' (testo del ponte, coi titoli in grassetto): dal suo
+ * titolo («**Campo protettivo.** Ogni volta che...») al titolo dopo, o quello del potere di cui e' una variante
+ * («Movimento telecinetico con Energia Psionica»). Se non c'e', la descrizione intera.
+ */
+export function testoPotere(nome, testo) {
+  const n = String(nome ?? "").toLowerCase();
+  const parti = String(testo ?? "").split(/\n+(?=\*\*)/).map(p => ({ p, titolo: /^\*\*([^*]+?)[.:]?\*\*/.exec(p)?.[1].trim().toLowerCase() }));
+  return (parti.find(x => x.titolo === n) ?? parti.find(x => x.titolo && n.startsWith(`${x.titolo} `)))?.p ?? String(testo ?? "");
+}
+
 /** Il dado di una riserva («d6»), se gli usi dell'oggetto sono i dadi di una scala: @scale.psi-warrior.die.number. */
 export function dadoRiserva(item, scale) {
   const m = /^@scale\.([\w-]+)\.([\w-]+)\.number$/.exec(String(item?._source?.system?.uses?.max ?? "").trim());

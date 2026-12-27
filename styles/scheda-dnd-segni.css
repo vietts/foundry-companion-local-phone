@@ -20,6 +20,10 @@
 .fs-potere{padding:6px 12px;border:1px solid var(--filo-forte);border-radius:14px;background:var(--vetro-2);font:400 15px/1.2 var(--titoli);color:var(--testo);cursor:pointer}
 .fs-ogg .fs-potere{min-height:40px;padding:8px 14px;font-size:16px;border-color:var(--testo-2)}
 .fs-potere small{margin-left:6px;font:400 13px var(--etichette);color:var(--testo-2)}
+/* sul telefono le file sono larghe tutta la riga: qui stanno accanto al nome */
+&.fs-telefono .carica .fila{grid-template-columns:auto;padding:0}
+&.fs-telefono .ispirazione .fila{grid-template-columns:auto auto;padding:8px 18px}
+&.fs-telefono .fs-potere{min-height:42px;padding:9px 14px;font-size:16px}
 .fs-potere:hover,.fs-potere:focus-visible{background:var(--testo);color:var(--notte);outline:none}
 :is(.fs-potere:hover,.fs-potere:focus-visible) small{color:var(--notte)}
 }
