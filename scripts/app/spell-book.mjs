@@ -2,7 +2,7 @@
  * What counts among a class's own spells, and how big a wizard's book is (dnd5e 2024).
  * Plain functions on actor-like objects: no Foundry globals, so node can test them.
  */
-import { spellFeatures } from "./spell-rules.mjs";
+import { HAND_ADDED, spellFeatures } from "./spell-rules.mjs";
 
 /** Item types and feat categories an advancement can start from without the spell being a class spell. */
 const OUTSIDE_TYPES = new Set(["race", "background"]);
@@ -25,7 +25,18 @@ export function outsideSource(actor, spell) {
   }
   const [type] = String(spell.system?.sourceItem ?? "").split(":");
   if (type && !["class", "subclass"].includes(type)) return origin ?? true;
-  return null;
+  return handAdded(actor, spell);
+}
+
+/** The feat a spell was added by hand for. Only one copy is the feat's: a second one is a class pick. */
+function handAdded(actor, spell) {
+  const [feat] = Object.entries(HAND_ADDED).find(([, id]) => id === spell.system?.identifier) ?? [];
+  const giver = feat && [...actor.items].find(i => i.type === "feat" && i.system?.identifier === feat);
+  if (!giver) return null;
+  const copies = [...actor.items].filter(i => i.type === "spell" && i.system?.identifier === spell.system.identifier
+    && !i.flags?.dnd5e?.advancementOrigin && !i.flags?.dnd5e?.cachedFor);
+  const its = copies.find(i => i.system.sourceItem === `feat:${feat}`) ?? copies[0];
+  return its === spell ? giver : null;
 }
 
 /** A school's level 3 feature ("Divination Savant" and the like) adds free spells to the book. */
@@ -51,11 +62,12 @@ export function bookTarget(level, savant, saved) {
 /**
  * What to record at a level up, from the spells in the book and the level the class started from. Spells still in the
  * book from a level that was taken back (`ahead`, see bookAfterLevelDown) are picks already made: not given again.
+ * Picks not made yet are carried over.
  */
 export function bookAfterLevelUp(count, from, to, savant, saved) {
   const gain = bookSize(to, savant) - bookSize(from, savant);
   const ahead = saved?.level === from ? Math.min(saved.ahead ?? 0, Math.max(0, count - saved.total)) : 0;
-  return { level: to, total: count + Math.max(0, gain - ahead), ahead: Math.max(0, ahead - gain) };
+  return { level: to, total: Math.max(count, bookTarget(from, savant, saved)) + Math.max(0, gain - ahead), ahead: Math.max(0, ahead - gain) };
 }
 
 /**

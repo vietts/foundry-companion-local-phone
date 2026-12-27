@@ -26,6 +26,15 @@ test("gli incantesimi di classe, sottoclasse e privilegi restano della classe", 
   assert.equal(outsideSource(pg, spell("class:wizard", { advancementOrigin: "cancellato.x" })), null);
 });
 
+test("Telecinesi: Mano magica aggiunta a mano è del talento, una seconda copia è della classe", () => {
+  const telecinesi = { id: "tele", type: "feat", system: { identifier: "telekinetic", type: { value: "feat" } } };
+  const mano = id => ({ id, type: "spell", system: { identifier: "mage-hand", sourceItem: "class:wizard" } });
+  const [a, b] = [mano("a"), mano("b")];
+  assert.equal(outsideSource(actor(telecinesi, a, b), a), telecinesi);
+  assert.equal(outsideSource(actor(telecinesi, a, b), b), null);
+  assert.equal(outsideSource(actor(a), a), null);
+});
+
 test("il libro del mago: sei, poi due a livello; il sapiente aggiunge i suoi", () => {
   assert.deepEqual([1, 2, 3, 4, 5].map(l => bookSize(l)), [6, 8, 10, 12, 14]);
   assert.deepEqual([1, 2, 3, 4, 5, 7, 17, 20].map(l => bookSize(l, true)), [6, 8, 12, 14, 17, 22, 47, 53]);
@@ -54,6 +63,8 @@ test("scendere di livello e risalire non regala incantesimi al libro", () => {
   // scelte non finite, o incantesimi tolti dopo la discesa: si recuperano
   assert.equal(su(15, 4, 5, bookAfterLevelDown(15, 5, 4, true)), 17);
   assert.equal(su(14, 4, 5, giu), 17);
+  // scelte lasciate a metà con uno copiato in più: al livello dopo ci sono ancora
+  assert.equal(bookTarget(6, false, bookAfterLevelUp(13, 5, 6, false, { level: 5, total: 15 })), 17);
   // un incantesimo copiato in più resta in più
   assert.equal(su(18, 4, 5, bookAfterLevelDown(18, 5, 4, true, { level: 5, total: 18 })), 18);
 });

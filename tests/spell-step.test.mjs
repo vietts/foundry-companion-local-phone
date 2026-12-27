@@ -4,10 +4,14 @@ import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 
 const MOD = "foundry-companion-local-phone";
-const LIVELLI = { "minor-illusion": 0, light: 0, "fire-bolt": 0, guidance: 0, alarm: 1, "detect-magic": 1, eyebite: 6, forcecage: 7 };
+const LIVELLI = { "minor-illusion": 0, light: 0, "fire-bolt": 0, guidance: 0, alarm: 1, "detect-magic": 1, eyebite: 6, forcecage: 7,
+  blur: 2, "burning-hands": 1, "fog-cloud": 1, "hold-person": 2, "ray-of-frost": 0, bless: 1 };
 for (let i = 1; i <= 20; i++) LIVELLI[`libro-${i}`] = 1;
 const indice = new Map(Object.entries(LIVELLI).map(([id, level]) => [id, { _id: id, name: id, img: "", type: "spell", system: { identifier: id, level, properties: level === 1 ? ["ritual"] : [] } }]));
-const lista = { name: "lista", indexes: [...indice.keys()].map(id => ({ uuid: `C.${id}`, _id: id, pack: "p" })) };
+const fuori = ["blur", "burning-hands", "ray-of-frost", "bless"]; // non sono nelle liste di classe
+const elenco = (name, ids) => ({ name, indexes: ids.map(id => ({ uuid: `C.${id}`, _id: id, pack: "p" })) });
+const lista = elenco("lista", [...indice.keys()].filter(id => !fuori.includes(id)));
+const terre = { "land-arid": elenco("arida", ["fire-bolt", "burning-hands", "blur"]), "land-polar": elenco("polare", ["ray-of-frost", "fog-cloud", "hold-person"]), "land-temperate": elenco("temperata", []), "land-tropical": elenco("tropicale", []) };
 
 const ganci = {};
 globalThis.document = new JSDOM("<body></body>").window.document;
@@ -15,15 +19,17 @@ globalThis.Hooks = { on: (nome, fn) => { ganci[nome] = fn; } };
 globalThis.foundry = { utils: { escapeHTML: s => s } };
 globalThis.ui = { notifications: { info() {}, warn() {}, error() {} } };
 globalThis.CONFIG = { DND5E: {} };
-globalThis.dnd5e = { registry: { spellLists: { forType: () => lista } } };
+globalThis.dnd5e = { registry: { spellLists: { forType: (tipo, id) => tipo === "class" ? lista : terre[id] } } };
 globalThis.game = {
   system: { id: "dnd5e" }, i18n: { lang: "it", localize: k => k, format: k => k }, settings: { get: () => ({}) },
+  items: { fromCompendium: d => structuredClone(d) },
   packs: { get: () => ({ getIndex: async () => indice }) }
 };
+globalThis.fromUuid = async uuid => indice.get(uuid.slice(2));
 const { installSpellStep, openSpellStep } = await import("../scripts/app/spell-step.mjs");
 installSpellStep();
 
-const incantesimo = (id, system = {}, flags = {}) => ({ id: `i-${id}-${Math.random()}`, uuid: `A.${id}.${Math.random()}`, type: "spell", name: id, img: "", system: { identifier: id, level: LIVELLI[id], prepared: 0, ...system }, flags });
+const incantesimo = (id, system = {}, flags = {}) => ({ id: `i-${id}-${Math.random()}`, uuid: `A.${id}.${Math.random()}`, type: "spell", name: id, img: "", system: { identifier: id, level: LIVELLI[id], prepared: 0, ...system }, flags, toObject() { return structuredClone({ system: this.system, flags: this.flags }); } });
 const feat = id => ({ id, type: "feat", name: id, system: { identifier: id, type: { value: "class" } } });
 
 function pg(cls, levels, items) {
@@ -38,6 +44,8 @@ function pg(cls, levels, items) {
     system: { scale: { [cls]: { "cantrips-known": { value: 3 } } }, spells: { spell1: { max: 4 }, pact: { max: 2, level: 5 } } },
     getFlag: (s, k) => flags[k],
     setFlag: async (s, k, v) => { flags[k] = { ...flags[k], ...v }; },
+    createEmbeddedDocuments: async (t, dati) => dati.forEach(d => m.set(`n${m.size}`, { ...incantesimo(d.system.identifier), ...d, id: `n${m.size}` })),
+    updateEmbeddedDocuments: async (t, dati) => dati.forEach(({ _id, system, flags: f }) => { Object.assign(m.get(_id).system, system); Object.assign(m.get(_id).flags, f); }),
     deleteEmbeddedDocuments: async (t, ids) => ids.forEach(id => m.delete(id))
   };
 }
@@ -117,4 +125,70 @@ test("illusionista che ha Illusione minore dalla specie: riceve un altro trucche
   // Illusione minore non si riprende: c'è già
   assert.ok(w.next(w.rows.find(r => r.pool && r.key === "minor-illusion")).warn);
   w.close();
+});
+
+test("Arcanum aggiunto a mano: confermando riceve il lancio gratuito", async () => {
+  const attivita = { a: { consumption: { spellSlot: true, targets: [] } } };
+  const a = pg("warlock", 11, [feat("mystic-arcanum"), incantesimo("eyebite", { sourceItem: "class:warlock", method: "pact", prepared: 1, activities: attivita })]);
+  let w = await openSpellStep(a);
+  assert.equal(w.root.querySelector("[data-confirm]").disabled, false);
+  await w.apply();
+  const { system, flags } = [...a.m.values()].find(i => i.type === "spell");
+  assert.deepEqual([system.method, system.prepared, system.uses.max], ["innate", 2, "1"]);
+  assert.equal(system.activities.a.consumption.targets.length, 1);
+  assert.equal(flags[MOD].pool, "mystic-arcanum");
+  w = await openSpellStep(a);
+  assert.equal(w.changes().length, 0);
+  w.close();
+});
+
+test("mago: un incantesimo copiato a scelte aperte si dichiara e non ne consuma", async () => {
+  const a = pg("wizard", 5, Array.from({ length: 13 }, (_, i) => incantesimo(`libro-${i + 1}`, daMago)));
+  let w = await openSpellStep(a);
+  assert.equal(w.limits().book, 14);
+  assert.deepEqual(w.extras(), { n: 0, less: false });
+  w.root.querySelector('[data-extra="1"]').click();
+  assert.equal(w.limits().book, 15);
+  assert.deepEqual(w.extras(), { n: 1, less: true });
+  assert.equal(w.root.querySelector("[data-confirm]").disabled, false);
+  await w.apply();
+  w = await openSpellStep(a);
+  assert.equal(w.limits().book, 15);
+  w.close();
+});
+
+test("mago: doppioni e incantesimi senza fonte di un'altra classe non gonfiano il libro", async () => {
+  const a = pg("wizard", 4, [...Array.from({ length: 12 }, (_, i) => incantesimo(`libro-${i + 1}`, daMago)), incantesimo("libro-1", daMago), incantesimo("bless")]);
+  await livello(a, 1);
+  assert.equal(a.flags.spellbook.cls.total, 14);
+  document.querySelector("#fcp-picker").remove();
+});
+
+test("lo stesso incantesimo non si prepara nella classe se è già scelto nel Tomo", async () => {
+  const a = pg("warlock", 5, [feat("pact-of-the-tome"), incantesimo("detect-magic", { sourceItem: "class:warlock" })]);
+  const w = await openSpellStep(a);
+  const nelTomo = w.rows.find(r => r.pool && r.key === "detect-magic");
+  nelTomo.state = w.next(nelTomo).state;
+  assert.ok(w.next(w.rows.find(r => !r.pool && r.key === "detect-magic")).warn);
+  w.close();
+});
+
+test("Circolo della Terra: si prende una terra intera, fuori dai numeri, e si cambia", async () => {
+  const a = pg("druid", 3, [feat("circle-of-the-land-spells"), incantesimo("blur", { sourceItem: "class:druid", prepared: 1 }), incantesimo("fog-cloud", { sourceItem: "class:druid", prepared: 1 })]);
+  a.system.spells.spell2 = { max: 2 };
+  let w = await openSpellStep(a);
+  const scelti = () => w.rows.filter(r => r.pool && r.state === "chosen").map(r => r.key).sort();
+  assert.deepEqual(scelti(), ["blur"]); // messo a mano e non da druido: è della terra
+  assert.deepEqual([w.counts().cantrips, w.counts().prepared], [0, 1]); // da druido e preparato: resta della classe
+  const tocca = id => { const r = w.rows.find(x => x.pool && x.key === id); w.pick(r, w.next(r).state); };
+  tocca("burning-hands");
+  assert.deepEqual(scelti(), ["blur", "burning-hands", "fire-bolt"]);
+  await w.apply();
+  assert.ok([...a.m.values()].filter(i => i.flags?.[MOD]?.pool).every(i => i.system.prepared === 2));
+  w = await openSpellStep(a);
+  assert.deepEqual(w.poolCounts(w.pools[0]).map(c => `${c.n}/${c.slot.count}`), ["3/3"]);
+  tocca("hold-person");
+  assert.deepEqual(scelti(), ["fog-cloud", "hold-person", "ray-of-frost"]);
+  await w.apply();
+  assert.equal([...a.m.values()].filter(i => i.flags?.[MOD]?.pool).length, 3);
 });

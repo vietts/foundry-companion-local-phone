@@ -280,6 +280,19 @@ body.fcp-active #notifications {
   color: var(--color-accent-2-900);
 }
 
+.fcp-ss-extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+#fcp-picker.fcp-ss .fcp-ss-extra button {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
 .fcp-ss-help {
   margin: 0;
   font-size: 13px;
