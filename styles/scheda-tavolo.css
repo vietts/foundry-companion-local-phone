@@ -240,6 +240,18 @@ button{font:inherit;color:inherit}
 
 /* La scheda D&D con l'impaginazione di quella Daggerheart. Sta a parte da schede.css, che il modulo Foundry copia. */
 .pg--dnd .pg-vita>.sez{margin-top:12px}
+.pg--dnd{grid-template-areas:"testata" "cuore" "vita" "abilita" "schede"}
+.pg--dnd>.sez--abilita{grid-area:abilita}
+.ispirazione{position:relative;z-index:1;display:flex;justify-content:center;margin:14px 0 4px}
+.ispirazione .fila{width:auto;gap:10px;padding:6px 16px;border:1px solid var(--filo-forte);border-radius:999px}
+.ispirazione .fila-conto{display:none}
+.ispirazione .piena{background:var(--speranza);border-color:#f3dc9f}
+.padronanze{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.padronanza{display:flex;flex-direction:column;gap:2px;width:100%;margin:0;padding:8px 12px;text-align:left;color:inherit;font:inherit;background:none;border:1px solid var(--filo);border-radius:10px;cursor:pointer;height:auto}
+.padronanza-nome b{margin-left:8px;color:#e2b75a;font-weight:400}
+.padronanza small{color:var(--testo-3);white-space:normal}
+.competenza-fila{margin:4px 0}
+.competenza-fila b{font-weight:400;color:var(--testo-3)}
 .inc-righe{display:flex;flex-direction:column}
 summary.inc-livello-testa{justify-content:flex-start;min-height:32px;margin:0;cursor:pointer;list-style:none}
 summary.inc-livello-testa::-webkit-details-marker{display:none}
@@ -269,9 +281,11 @@ summary.inc-livello-testa:focus-visible{outline:2px solid var(--testo);outline-o
 .riga--inc:hover .riga-nome,.riga--inc[data-attivo] .riga-nome{text-decoration:underline;text-underline-offset:3px}
 
 @container fs (min-width:700px) and (max-width:999.9px){
-  .pg--dnd{grid-template-columns:minmax(0,1.1fr) minmax(320px,1fr);column-gap:20px;align-items:start;grid-template-areas:"testata testata" "cuore vita" "schede schede"}
+  .pg--dnd{grid-template-columns:minmax(0,1.1fr) minmax(320px,1fr);column-gap:20px;align-items:start;grid-template-areas:"testata testata" "cuore vita" "abilita abilita" "schede schede"}
 }
 @container fs (min-width:700px){
+  .pg--dnd .abilita{columns:4 190px;column-gap:28px}
+  .padronanze{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
   .pg--dnd .sez--incantesimi{columns:230px;column-gap:26px}
   .pg--dnd .sez--incantesimi>:is(.sez-titolo,.inc-testa,.inc-patto){column-span:all}
   .pg--dnd .inc-livello{break-inside:avoid;margin:0 0 12px}
@@ -280,12 +294,12 @@ summary.inc-livello-testa:focus-visible{outline:2px solid var(--testo);outline-o
   .pg--dnd .sez--capacita .riga{border:0}
 }
 @container fs (min-width:1000px){
-  .pg--dnd{grid-template-areas:"vita testata schede" "vita cuore schede" "incantesimi incantesimi incantesimi" "capacita capacita capacita";grid-template-rows:auto 1fr auto auto}
+  .pg--dnd{grid-template-areas:"vita testata schede" "vita cuore schede" "abilita abilita abilita" "incantesimi incantesimi incantesimi" "capacita capacita capacita";grid-template-rows:auto 1fr auto auto auto}
   .pg--dnd :is(.pg-schede,.tab){display:contents}
   .pg--dnd .tab-pannello{margin:0;animation:sale .5s ease-out .18s both}
   .pg--dnd .tab-pannello[data-pannello="equip"]{grid-area:schede}
   .pg--dnd .tab-pannello[data-pannello="incantesimi"]{grid-area:incantesimi}
-  .pg--dnd .tab-pannello[data-pannello="capacita"]{grid-area:capacita}
+  .pg--dnd .tab-pannello[data-pannello="capacita"]{grid-area:capacita;display:flex;flex-direction:column;gap:16px}
   .pg--dnd .sez--capacita{grid-template-columns:repeat(4,minmax(0,1fr))}
   .pg--dnd .pg-cuore{position:relative;top:auto}
 }

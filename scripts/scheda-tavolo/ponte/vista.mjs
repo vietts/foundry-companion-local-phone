@@ -58,6 +58,7 @@ export async function vistaDi(actor) {
       // l'oggetto che l'ha concesso (avanzamento di dnd5e): «idOggetto.idAvanzamento»
       origine: i.flags?.dnd5e?.advancementOrigin?.split(".")[0] ?? null })),
   };
+  if (game.system.id === "dnd5e" && actor.type === "character") vista.competenze = await competenzeDi(actor);
   // i PG portano chi li possiede: il portale mostra a ogni giocatrice solo i suoi
   if (actor.type === "character") {
     const utenti = game.users.contents.map((u) => ({ id: u.id, nome: u.name, isGM: u.isGM }));
@@ -87,6 +88,30 @@ export async function vistaDi(actor) {
     vista.avversariPossibili = (await Promise.all(uuid.map(nomeDa))).filter(Boolean);
   }
   return vista;
+}
+
+/**
+ * Competenze in armi e armature e padronanze scelte di un PG dnd5e, coi nomi di Foundry. La proprietà di padronanza
+ * (Vessare, Rovesciare…) si legge dall'arma che il PG ha, altrimenti da quella base nel compendio.
+ */
+export async function competenzeDi(actor) {
+  const tratti = actor.system?.traits ?? {};
+  const nome = (chiave, trait) => dnd5e.documents.Trait.keyLabel(chiave, { trait }) || chiave;
+  const lista = (p, trait) => [...elenco(p?.value).map((k) => nome(k, trait)), ...String(p?.custom ?? "").split(";").map((x) => x.trim()).filter(Boolean)];
+  const padronanze = [];
+  for (const id of elenco(tratti.weaponProf?.mastery?.value)) {
+    let arma = elenco(actor.items.contents).find((i) => i.type === "weapon" && i.system.type?.baseItem === id);
+    if (!arma) {
+      try { arma = await fromUuid(CONFIG.DND5E.weaponIds?.[id]); } catch { arma = null; }
+    }
+    const proprieta = arma?.system?.mastery ?? null;
+    padronanze.push({
+      nome: nome(id, "weapon"),
+      proprieta,
+      etichetta: proprieta ? game.i18n.localize(CONFIG.DND5E.weaponMasteries?.[proprieta]?.label ?? proprieta) : null,
+    });
+  }
+  return { armi: lista(tratti.weaponProf, "weapon"), armature: lista(tratti.armorProf, "armor"), padronanze };
 }
 
 /** Nome, immagine e cartella: uguali per ogni sistema. */
