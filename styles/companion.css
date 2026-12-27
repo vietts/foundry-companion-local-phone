@@ -218,6 +218,32 @@ body.fcp-active #notifications {
   }
 }
 
+/* One tab for the class and one for each feature with picks of its own (Pact of the Tome, Mystic Arcanum). */
+.fcp-ss-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fcp-ss-tabs:empty {
+  display: none;
+}
+
+#fcp-picker.fcp-ss .fcp-ss-tab {
+  width: auto;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--color-text);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+#fcp-picker.fcp-ss .fcp-ss-tab.active {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
 .fcp-ss-counters {
   display: flex;
   flex-wrap: wrap;
@@ -252,6 +278,19 @@ body.fcp-active #notifications {
   border-color: var(--color-accent-2-700);
   background: var(--color-accent-2-100);
   color: var(--color-accent-2-900);
+}
+
+.fcp-ss-extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+#fcp-picker.fcp-ss .fcp-ss-extra button {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
 }
 
 .fcp-ss-help {
