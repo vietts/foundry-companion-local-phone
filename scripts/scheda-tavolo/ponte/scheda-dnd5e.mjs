@@ -3,7 +3,7 @@
 /** La scheda completa di un PG dnd5e (vedi scheda-comune.mjs). Puro. */
 import { elenco, testoPiano } from "./comune.mjs";
 import { CARATTERISTICHE, NOMI_CAR, velocita } from "./dnd5e-base.mjs";
-import { cariche, monete, schedaComune, testoDi, usiDi, voceInventario } from "./scheda-comune.mjs";
+import { cariche, ignoto, monete, schedaComune, testoDi, usiDi, voceInventario } from "./scheda-comune.mjs";
 
 const INVENTARIO = new Set(["equipment", "loot", "consumable", "tool", "container", "backpack"]);
 const MONETE = ["pp", "gp", "ep", "sp", "cp"];
@@ -195,7 +195,8 @@ export function schedaDnd(vista, l) {
   const maxPatto = numero(pa?.max) ?? numero(pa?.override);
   const patto = maxPatto ? { livello: numero(pa?.level), valore: numero(pa?.value) ?? 0, max: maxPatto } : null;
   const incantesimi = oggetti
-    .filter((o) => o.type === "spell")
+    // gli incantesimi di un oggetto non identificato ne svelerebbero i poteri
+    .filter((o) => o.type === "spell" && !ignoto(fonteDi(o, oggetti)))
     .map((o) => incantesimo(o, nomePg, vista, oggetti))
     .sort((a, b) => a.livello - b.livello);
 

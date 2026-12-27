@@ -695,7 +695,9 @@ export class CompanionApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!row.id || !this.expandedItems.has(row.id)) continue;
         const item = actor?.items.get(row.itemId ?? row.id);
         if (!item) continue;
-        const raw = item.system?.description?.value ?? item.system?.description ?? "";
+        // Non identificato (dnd5e): il giocatore vede solo la descrizione «da ignoto», mai quella vera.
+        const raw = item.system?.identified === false ? item.system.unidentified?.description ?? ""
+          : item.system?.description?.value ?? item.system?.description ?? "";
         try {
           row.description = await TextEditor.enrichHTML(typeof raw === "string" ? raw : "", { relativeTo: item, secrets: false });
         } catch (err) {
