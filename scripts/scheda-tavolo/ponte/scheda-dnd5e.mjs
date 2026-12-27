@@ -243,6 +243,9 @@ export function schedaDnd(vista, l) {
         elenco: incantesimi,
       },
       lingue,
+      ispirazione: Boolean(s.attributes?.inspiration),
+      // nomi gia' tradotti da Foundry (vista.mjs, competenzeDi): qui non ci sono le tabelle di dnd5e
+      competenze: vista.competenze ?? null,
       strumenti: [...new Set(oggetti.filter((o) => o.type === "tool").map((o) => o.name))],
     },
   };
