@@ -94,10 +94,11 @@ async function apri(opz) {
   return { actor, sheet, content, ridisegna };
 }
 
-const clic = (el, mod = {}) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, ...mod }));
+const clic = (el, mod = {}) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true, ...mod }));
 const tasto = (el, key) => el.dispatchEvent(new window.KeyboardEvent("keydown", { bubbles: true, key }));
 const attesa = () => new Promise(r => setTimeout(r, 0));
-const icona = (content, sez, nome, n = 0) => [...content.querySelectorAll(`.sez--${sez} .ic`)].filter(b => b.getAttribute("aria-label") === nome)[n];
+// gli incantesimi sono righe (il bottone e' la riga), il resto quadratini
+const icona = (content, sez, nome, n = 0) => [...content.querySelectorAll(`.sez--${sez} ${sez === "incantesimi" ? ".riga--inc" : ".ic"}`)].filter(b => b.getAttribute("aria-label") === nome)[n];
 const pannello = content => content.querySelector(".info");
 
 test("medaglione = prova di caratteristica, con l'evento del clic (Alt arriva a dnd5e)", async () => {
@@ -240,6 +241,19 @@ test("le cose di prima funzionano ancora: slot, tab, cuore dei PF", async () => 
   assert.ok(Object.keys(actor.chiamate.at(-1)[1])[0].startsWith("system.spells.spell1"));
   clic(content.querySelector(".stemma--cuore"));
   assert.ok(pannello(content).querySelector(".fs-pf"));
+});
+
+test("livelli di incantesimi: toccare uno slot non richiude, e un livello chiuso resta chiuso al ridisegno", async () => {
+  const { actor, content, ridisegna } = await apri();
+  const fila = () => content.querySelector('summary .fs-cliccabile[data-risorsa="slot-1"]');
+  const livello = fila().closest("details");
+  clic(fila().querySelector(".casella"));
+  assert.equal(actor.chiamate.at(-1)[0], "update");
+  assert.equal(livello.open, true);
+  livello.open = false;
+  await ridisegna();
+  assert.equal(fila().closest("details").open, false);
+  assert.ok([...content.querySelectorAll("details.inc-livello")].some(d => d.open), "gli altri restano aperti");
 });
 
 /* ---------------- trascinare oggetti ---------------- */

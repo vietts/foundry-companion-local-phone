@@ -237,6 +237,48 @@ button{font:inherit;color:inherit}
 .scelta-voce[aria-pressed="true"]{background:var(--testo);color:var(--notte);border-color:var(--testo)}
 .scelta-chi{font:400 12px var(--etichette);opacity:.75}
 .aggiornata{margin:0 0 6px;text-align:center;font:400 13px var(--etichette);color:var(--testo-3);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+
+/* La scheda D&D con l'impaginazione di quella Daggerheart. Sta a parte da schede.css, che il modulo Foundry copia. */
+.pg--dnd .pg-vita>.sez{margin-top:12px}
+.inc-righe{display:flex;flex-direction:column}
+summary.inc-livello-testa{justify-content:flex-start;min-height:32px;margin:0;cursor:pointer;list-style:none}
+summary.inc-livello-testa::-webkit-details-marker{display:none}
+summary.inc-livello-testa::before{content:"";flex:none;width:6px;height:6px;margin:0 3px;border:solid var(--testo-3);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary.inc-livello-testa::before{transform:rotate(45deg)}
+summary.inc-livello-testa .fila{margin-left:auto}
+summary.inc-livello-testa:focus-visible{outline:2px solid var(--testo);outline-offset:3px;border-radius:4px}
+.riga--inc{width:100%;margin:0;background:none;border:0;border-top:1px solid var(--filo);text-align:left;cursor:pointer;color:inherit;font:inherit}
+.riga--inc:first-child{border-top:0}
+.riga--inc .ic{flex:none;width:38px}
+.riga--inc .ic-mono{font-size:18px}
+.riga--inc .riga-dettagli{white-space:normal}
+/* senza icona: l'iniziale (il nome e' gia' scritto accanto); resta il pallino dei preparati */
+.riga--inc .ic.senza-img::before{content:none}
+.riga--inc .ic.ic--segnata.senza-img::before{content:"";inset:auto;top:4px;left:4px;padding:0}
+.riga--inc .ic.senza-img::after{content:attr(data-iniziale);position:absolute;inset:0;display:grid;place-items:center;font:400 18px var(--titoli);color:var(--testo-3)}
+.riga--inc:hover .riga-nome,.riga--inc[data-attivo] .riga-nome{text-decoration:underline;text-underline-offset:3px}
+
+@container fs (min-width:700px) and (max-width:999.9px){
+  .pg--dnd{grid-template-columns:minmax(0,1.1fr) minmax(320px,1fr);column-gap:20px;align-items:start;grid-template-areas:"testata testata" "cuore vita" "schede schede"}
+}
+@container fs (min-width:700px){
+  .pg--dnd .sez--incantesimi{columns:230px;column-gap:26px}
+  .pg--dnd .sez--incantesimi>:is(.sez-titolo,.inc-testa,.inc-patto){column-span:all}
+  .pg--dnd .inc-livello{break-inside:avoid;margin:0 0 12px}
+  .pg--dnd .sez--capacita{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px;align-content:start}
+  .pg--dnd .sez--capacita>.sez-titolo{grid-column:1/-1}
+  .pg--dnd .sez--capacita .riga{border:0}
+}
+@container fs (min-width:1000px){
+  .pg--dnd{grid-template-areas:"vita testata schede" "vita cuore schede" "incantesimi incantesimi incantesimi" "capacita capacita capacita";grid-template-rows:auto 1fr auto auto}
+  .pg--dnd :is(.pg-schede,.tab){display:contents}
+  .pg--dnd .tab-pannello{margin:0;animation:sale .5s ease-out .18s both}
+  .pg--dnd .tab-pannello[data-pannello="equip"]{grid-area:schede}
+  .pg--dnd .tab-pannello[data-pannello="incantesimi"]{grid-area:incantesimi}
+  .pg--dnd .tab-pannello[data-pannello="capacita"]{grid-area:capacita}
+  .pg--dnd .sez--capacita{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pg--dnd .pg-cuore{position:relative;top:auto}
+}
 /* ── dentro la finestra di Foundry ── */
 &{position:relative;height:100%;min-height:0;overflow:hidden;container:fs/inline-size;isolation:isolate}
 .fs-fondo{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}

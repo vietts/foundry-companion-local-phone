@@ -18,7 +18,7 @@ import { MODULE_ID } from "../constants.mjs";
 import { vistaDi } from "./ponte/vista.mjs";
 import { lettore } from "./ponte/comune.mjs";
 import { schedaDnd } from "./ponte/scheda-dnd5e.mjs";
-import { vistaDnd } from "./portale/schede-dnd.mjs";
+import { vistaDndTavolo } from "./portale/schede-dnd-tavolo.mjs";
 import { h } from "./portale/schede-vista.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta, rifaiConservando } from "./monta.mjs";
 import { applicaPf, pannelloPf } from "./pf.mjs";
@@ -103,7 +103,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     this.#scheda = context.scheda;
     let albero;
     try {
-      albero = context.scheda ? vistaDnd(context.scheda, { img: immagine }) : null;
+      albero = context.scheda ? vistaDndTavolo(context.scheda, { img: immagine }) : null;
     } catch (e) {
       console.error(`${MODULE_ID} | scheda del tavolo: disegno non riuscito`, e);
     }
@@ -114,7 +114,10 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
   _replaceHTML(result, content) {
     if (!this.#cornice || !content.contains(this.#cornice)) this.#costruisci(content);
     const alto = this.#radice.scrollTop;
+    // I livelli di incantesimi chiusi restano chiusi: ogni slot speso ridisegna la scheda.
+    const chiusi = [...this.#radice.querySelectorAll("details.inc-livello:not([open])")].map(d => d.dataset.livello);
     this.#radice.replaceChildren(result);
+    for (const d of this.#radice.querySelectorAll("details.inc-livello")) if (chiusi.includes(d.dataset.livello)) d.open = false;
     this.#applicaTab();
     this.#preparaSlot();
     this.#preparaAzioni();
@@ -151,7 +154,8 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
       this.#tab = tab.dataset.tab;
       return this.#applicaTab();
     }
-    if (this.#toccaSlot(t)) return;
+    // gli slot stanno nel titolo richiudibile del livello: toccarne uno non deve aprire o chiudere
+    if (this.#toccaSlot(t)) return ev.preventDefault();
     const tiro = t.closest("[data-fs-tiro]");
     if (tiro && this.#radice.contains(tiro)) return this.#tira(tiro, ev);
     const pf = t.closest("[data-fs-pf]");
@@ -183,7 +187,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const gruppi = [
       [".sez--armi .ic", items.filter(i => i.type === "weapon")],
       [".sez--inventario .ic", items.filter(i => TIPI_INVENTARIO.has(i.type))],
-      [".sez--incantesimi .ic", items.filter(i => i.type === "spell")],
+      [".sez--incantesimi .riga--inc", items.filter(i => i.type === "spell")],
       [".sez--capacita .ic", items.filter(i => i.type === "feat")]
     ];
     for (const [sel, candidati] of gruppi) {
