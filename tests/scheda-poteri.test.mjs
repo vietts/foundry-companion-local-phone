@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, statoPreparato } from "../scripts/scheda-tavolo/poteri.mjs";
+import { dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, statoPreparato, testoPotere } from "../scripts/scheda-tavolo/poteri.mjs";
 import { ispirazioneDopoRiposo } from "../scripts/scheda-tavolo/regole.mjs";
 import { disegnoDnd } from "../scripts/scheda-tavolo/dnd/disegno.mjs";
 import { tutti } from "../scripts/scheda-tavolo/portale/schede-vista.mjs";
@@ -69,4 +69,33 @@ test("umani: il riposo lungo ridà l'Ispirazione eroica, il breve no, gli altri 
     assert.equal(ispirazioneDopoRiposo(a, r), false);
     assert.deepEqual(r.updateData, {});
   }
+});
+
+test("telefono: ispirazione, cariche da segnare e poteri della riserva", () => {
+  const s = JSON.parse(readFileSync(new URL("./fixtures/scheda-dnd5e.json", import.meta.url), "utf8"));
+  s.dnd.ispirazione = true;
+  s.capacita.push({ nome: "Potere psionico", usi: { valore: 3, max: 4, recupero: "sr", id: "psi", attivita: null }, testo: "Introduzione.\n**Campo protettivo.** Riduce i danni.\n**Movimento telecinetico.** Sposta." });
+  s.capacita.push({ nome: "Riserva grande", usi: { valore: 8, max: 8, recupero: "lr", id: "big", attivita: null }, testo: "" });
+  const poteri = [{ id: "a", nome: "Campo protettivo", tempo: "Reazione", quando: null, usi: null }];
+  const oggetti = { capacita: [{ id: "psi", name: "Potere psionico" }, { id: "big", name: "Riserva grande" }] };
+  const riserve = { psi: { dado: "d6", poteri }, big: { dado: "d8", poteri } };
+  const tutto = (o = {}) => disegnoDnd(s, { mio: true, oggetti, riserve, ...o });
+  const con = (d, k, v) => tutti(d, n => n.props?.[k] === v);
+  const d = tutto();
+  assert.deepEqual(con(d, "data-key", "ispirazione").map(n => [n.props["data-action"], n.props["aria-label"]]), [["counter", "Ispirazione eroica 1"]]);
+  assert.deepEqual(con(d, "data-key", "uso-psi").map(n => n.props["data-box"]), ["1", "2", "3", "4"]);
+  assert.deepEqual(con(d, "data-action", "useActivity").map(n => [n.props["data-item-id"], n.props["data-activity"]]), [["psi.a", "a"], ["big.a", "a"]]);
+  const fermo = tutto({ dadi: false });
+  assert.equal(con(fermo, "data-action", "useActivity").length, 0, "senza dadi non si tira");
+  const b = con(fermo, "data-fs-chiave", "psi.a");
+  assert.equal(b.length, 1, "ma il potere si vede");
+  assert.deepEqual([b[0].info.titolo, b[0].info.sotto, b[0].info.testo], ["Campo protettivo", "Potere psionico · Reazione", "**Campo protettivo.** Riduce i danni."]);
+  assert.equal(con(tutto({ mio: false }), "data-key", "ispirazione").length, 0, "chi guarda non segna");
+});
+
+test("il testo di un potere: il suo paragrafo, quello di cui è variante, o tutto", () => {
+  const t = "Intro.\n**Campo protettivo.** Uno.\n**Movimento telecinetico.** Due.\nSeguito.";
+  assert.equal(testoPotere("Campo protettivo", t), "**Campo protettivo.** Uno.");
+  assert.equal(testoPotere("Movimento telecinetico con Energia Psionica", t), "**Movimento telecinetico.** Due.\nSeguito.");
+  assert.equal(testoPotere("Altro", t), t);
 });

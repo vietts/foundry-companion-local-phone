@@ -3,6 +3,7 @@ import { SETTINGS } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
 import { spellSources, openSpellStep, isCaster } from "../app/spell-step.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
+import { percorsoUso } from "../scheda-tavolo/regole.mjs";
 import { preparaDisegnoDnd } from "../scheda-tavolo/dnd/dati.mjs";
 import { tempNuovi } from "../scheda-tavolo/pf.mjs";
 
@@ -644,6 +645,16 @@ export class Dnd5eAdapter extends SystemAdapter {
       if (key === "death.success" || key === "death.failure") {
         const field = key.split(".")[1];
         return actor.update({ [`system.attributes.death.${field}`]: Math.clamp(this.#next(a.death?.[field] ?? 0, n), 0, 3) });
+      }
+      if (key === "ispirazione") return actor.update({ "system.attributes.inspiration": !a.inspiration });
+      // Cariche: caselle piene = usi rimasti, dnd5e conta quelli spesi.
+      const uso = percorsoUso(key);
+      if (uso) {
+        const item = actor.items.get(uso.id);
+        const uses = uso.attivita ? item?.system.activities?.get(uso.attivita)?.uses : item?.system.uses;
+        const max = Number(uses?.max) || 0;
+        if (!max) return false;
+        return item.update({ [uso.percorso]: max - Math.clamp(this.#next(uses.value ?? 0, n), 0, max) });
       }
       if (key.startsWith("slot:")) {
         const slotKey = key.slice(5);

@@ -8,9 +8,11 @@
  * Sul computer la Scheda del tavolo D&D resta quella di scheda.mjs, che parla a dnd5e per conto suo.
  */
 import { vistaDnd } from "../portale/schede-dnd.mjs";
-import { caselle, h, sezione, trova, tutti } from "../portale/schede-vista.mjs";
+import { vistaDndTavolo } from "../portale/schede-dnd-tavolo.mjs";
+import { caselle, h, sezione, testoDi, trova, tutti } from "../portale/schede-vista.mjs";
 import { abbinaOggetti } from "../equip.mjs";
-import { CLASSI_PREPARATO } from "../poteri.mjs";
+import { CLASSI_PREPARATO, testoPotere } from "../poteri.mjs";
+import { percorsoUso } from "../regole.mjs";
 import { aggiungi, bottone, bottoni, conClasse, condizioniChiuse, pfDentro, tocca, toccaCaselle } from "../gioco.mjs";
 
 const sez = (albero, id) => trova(albero, n => n.props?.["data-sezione"] === id);
@@ -56,13 +58,14 @@ export function comandiDnd(elenchi, { dadi = true } = {}) {
  * @param {{testo:string,dati:object,dove?:string}[]} o.azioni  riposi, livello; con `dove: "incantesimi"` accanto a CD e attacco
  * @param {{successi:number,fallimenti:number}|null} o.morte  a 0 PF: i tiri contro la morte
  * @param {{valore:number,max:number,dadi:string}|null} o.dadiVita
+ * @param {Record<string,{dado:string|null,poteri:object[]}>} o.riserve  id della capacita' → dado della riserva e poteri (poteri.mjs)
  * @param {string|null} o.concentrazione  su cosa si e' concentrati
  * @param {Function} o.nomeCar   «str» → «Forza»
  * @param {Function} o.t         chiave → testo; con un secondo argomento, i dati da metterci
  */
 export function disegnoDnd(scheda, {
   img = p => p || null, mio = false, dadi = true, fissato = null, oggetti = {}, comandi = {}, condizioni = [], effetti = [],
-  azioni = [], morte = null, dadiVita = null, concentrazione = null, nomeCar = id => id, t = k => k
+  azioni = [], morte = null, dadiVita = null, concentrazione = null, riserve = {}, nomeCar = id => id, t = k => k
 } = {}) {
   const albero = vistaDnd(scheda, { img });
   const d = scheda.dnd ?? {};
@@ -117,7 +120,40 @@ export function disegnoDnd(scheda, {
     };
   }
 
+  // Ispirazione eroica e cariche: le stesse del computer, prese dal suo disegno.
+  const tavolo = vistaDndTavolo(scheda, { img });
+  const ispirazione = trova(tavolo, conClasse("ispirazione"));
+  if (ispirazione) {
+    toccaCaselle(ispirazione, "ispirazione", testoDi(trova(ispirazione, conClasse("fila-nome"))));
+    trova(albero, conClasse("pg-cuore")).figli.splice(1, 0, ispirazione);
+  }
   const vita = trova(albero, conClasse("pg-vita"));
+  const cariche = sez(tavolo, "cariche");
+  if (cariche) {
+    vita.figli.splice(1, 0, cariche);
+    // il contenuto di una sezione e' annidato: si lavora sulla lista piatta
+    cariche.figli = cariche.figli.flat(Infinity).flatMap(riga => {
+      if (!conClasse("carica")(riga)) return [riga];
+      const fila = trova(riga, n => /^uso-/.test(n.props?.["data-risorsa"] ?? ""));
+      const nome = testoDi(trova(riga, conClasse("carica-nome")));
+      if (fila) toccaCaselle(fila, fila.props["data-risorsa"], nome);
+      const id = percorsoUso(fila?.props["data-risorsa"])?.id ?? (oggetti.capacita ?? []).find(x => x.name === nome)?.id;
+      const { dado, poteri = [] } = riserve[id] ?? {};
+      const sotto = trova(riga, n => n.tag === "small");
+      if (dado && sotto) sotto.figli = [[dado, testoDi(sotto)].filter(Boolean).join(" · ")];
+      if (!poteri.length) return [riga];
+      return [riga, h("div", { class: "fs-poteri" }, poteri.map(p => {
+        const nota = [p.tempo, p.usi].filter(Boolean).join(" · ");
+        // senza dadi (si tira al tavolo) il bottone apre il testo del potere
+        const testo = [p.quando, testoPotere(p.nome, scheda.capacita?.find(c => c.nome === nome)?.testo)].filter(Boolean).join("\n\n");
+        const comando = dadi ? { "data-action": "useActivity", "data-item-id": `${id}.${p.id}`, "data-activity": p.id }
+          : { "data-fs-chiave": `${id}.${p.id}`, info: { titolo: p.nome, sotto: [nome, nota].filter(Boolean).join(" · "), righe: [], testo } };
+        return h("button", { type: "button", class: "fs-potere", ...comando },
+          p.nome, nota ? h("small", {}, nota) : null);
+      }))];
+    });
+  }
+
   const cima = [];
   if (morte) {
     const fila = (chiave, nome, quanti) => {

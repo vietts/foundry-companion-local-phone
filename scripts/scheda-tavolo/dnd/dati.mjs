@@ -5,7 +5,7 @@
 import { vistaDi } from "../ponte/vista.mjs";
 import { lettore } from "../ponte/comune.mjs";
 import { schedaDnd } from "../ponte/scheda-dnd5e.mjs";
-import { ordinaElenco, ordinaIncantesimi, statoPreparato } from "../poteri.mjs";
+import { dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, statoPreparato } from "../poteri.mjs";
 import { classesToLevel } from "../../app/level-up.mjs";
 import { comandiDnd, disegnoDnd } from "./disegno.mjs";
 
@@ -59,6 +59,8 @@ export async function preparaDisegnoDnd(actor, adapter, { dadi = true, fissato =
       armi: di(x => x === "weapon"), inventario: di(x => INVENTARIO.has(x)),
       incantesimi: spells.map(i => ({ id: i.id, name: i.name, prep: statoPreparato(i) })), capacita: di(x => x === "feat")
     },
+    riserve: Object.fromEntries(actor.items.filter(i => i.type === "feat")
+      .map(i => [i.id, { dado: dadoRiserva(i, actor.system.scale), poteri: poteriDi(i) }])),
     condizioni: adapter.conditions(actor),
     effetti: actor.effects.filter(e => e.name && !e.disabled && !e.isSuppressed && !e.statuses?.size).map(e => e.name),
     morte: Math.max(a.hp?.value ?? 0, 0) <= 0 ? { successi: a.death?.success ?? 0, fallimenti: a.death?.failure ?? 0 } : null,
