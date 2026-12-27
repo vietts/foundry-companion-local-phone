@@ -1,4 +1,4 @@
-// COPIA di foundry-ponte-dashboard/scripts/scheda-comune.mjs (origin/main): non modificare qui,
+// COPIA di foundry-ponte-dashboard/scripts/scheda-comune.mjs (HEAD): non modificare qui,
 // cambia l'originale e rifai `node tools/sincronizza-scheda.mjs`.
 /**
  * La scheda completa di un PG (blocco `scheda` dentro i dati del pg), per la pagina Schede del portale.
