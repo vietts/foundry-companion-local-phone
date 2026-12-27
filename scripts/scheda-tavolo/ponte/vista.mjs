@@ -1,4 +1,4 @@
-// COPIA di foundry-ponte-dashboard/scripts/vista.mjs (origin/main): non modificare qui,
+// COPIA di foundry-ponte-dashboard/scripts/vista.mjs (HEAD): non modificare qui,
 // cambia l'originale e rifai `node tools/sincronizza-scheda.mjs`.
 /**
  * La «vista» di un attore: un oggetto semplice con i valori CALCOLATI dal sistema (CA, PF massimi,
