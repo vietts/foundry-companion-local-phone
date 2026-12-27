@@ -217,8 +217,11 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const id = this.#oggettoDi.get(bottone);
     const item = id && this.actor.items.get(id);
     if (!item || !this.isEditable) return;
-    const uso = usoDi({ tipo: item.type, attivita: item.system.activities?.size ?? 0 });
+    // Non identificato: si puo' solo indossare o togliere; «Usa» e la sintonia direbbero cosa fa.
+    const ignoto = item.system.identified === false;
+    const uso = !ignoto && usoDi({ tipo: item.type, attivita: item.system.activities?.size ?? 0 });
     const equip = TIPI_EQUIP.has(item.type) ? azioniOggetto(statoOggetto(item), contoSintonia(this.actor), testiFoundry()) : null;
+    if (ignoto && equip) Object.assign(equip, { bottoni: equip.bottoni.filter(a => !a.azione.includes("sintonia") && a.azione !== "sintonizza"), nota: null });
     if (!uso && !equip) return;
     const azioni = { bottoni: [], nota: null, ...equip };
     // Con un uso, e' lui il bottone pieno: equipaggiare passa in secondo piano.

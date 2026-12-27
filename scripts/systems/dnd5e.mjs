@@ -338,6 +338,7 @@ export class Dnd5eAdapter extends SystemAdapter {
   /* ---------------- Actions ---------------- */
 
   #uses(item) {
+    if (item.system.identified === false) return null; // le cariche direbbero cosa fa
     const u = item.system.uses;
     if (!u || !u.max) return null;
     return { value: u.value ?? 0, max: u.max };
