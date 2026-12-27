@@ -242,7 +242,7 @@ button{font:inherit;color:inherit}
 .pg--dnd .pg-vita>.sez{margin-top:12px}
 .pg--dnd{grid-template-areas:"testata" "cuore" "vita" "abilita" "schede"}
 .pg--dnd>.sez--abilita{grid-area:abilita}
-.ispirazione{display:flex;justify-content:center;margin:0 0 4px}
+.ispirazione{position:relative;z-index:1;display:flex;justify-content:center;margin:14px 0 4px}
 .ispirazione .fila{width:auto;gap:10px;padding:6px 16px;border:1px solid var(--filo-forte);border-radius:999px}
 .ispirazione .fila-conto{display:none}
 .ispirazione .piena{background:var(--speranza);border-color:#f3dc9f}
