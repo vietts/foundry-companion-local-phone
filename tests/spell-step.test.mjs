@@ -192,3 +192,20 @@ test("Circolo della Terra: si prende una terra intera, fuori dai numeri, e si ca
   await w.apply();
   assert.equal([...a.m.values()].filter(i => i.flags?.[MOD]?.pool).length, 3);
 });
+
+test("scheda di dnd5e: con due talenti uguali ogni incantesimo dice il suo", async () => {
+  const talento = (id, name) => ({ id, type: "feat", name, system: { identifier: "magic-initiate", type: { value: "feat" } } });
+  const mago = talento("t1", "Iniziato (mago)"), chierico = talento("t2", "Iniziato (chierico)");
+  const da = (id, t) => Object.assign(incantesimo(id, { sourceItem: "feat:magic-initiate" }, { dnd5e: { advancementOrigin: `${t.id}.x` } }), { id });
+  const items = [mago, chierico, da("light", mago), da("guidance", chierico), Object.assign(incantesimo("bless", { sourceItem: "class:wizard" }, { dnd5e: { advancementOrigin: "sub.x" } }), { id: "bless" })];
+  const actor = { isOwner: false, items: { get: id => items.find(i => i.id === id), filter: f => items.filter(f) } };
+  const el = document.createElement("div");
+  const riga = (id, testo) => `<li data-item-id="${id}"><span class="subtitle">${testo}</span></li>`;
+  el.innerHTML = `<section class="tab" data-tab="spells">${riga("light", "Iniziato (mago) • V")}${riga("guidance", "Iniziato (mago) • V e S")}${riga("bless", "Mago • V")}</section>`;
+  const testi = () => [...el.querySelectorAll(".subtitle")].map(s => s.textContent);
+  const attesi = ["Iniziato (mago) • V", "Iniziato (chierico) • V e S", "Mago • V"];
+  await ganci.renderCharacterActorSheet({ actor }, el);
+  assert.deepEqual(testi(), attesi);
+  await ganci.renderCharacterActorSheet({ actor }, el);
+  assert.deepEqual(testi(), attesi);
+});

@@ -39,6 +39,19 @@ function handAdded(actor, spell) {
   return its === spell ? giver : null;
 }
 
+/**
+ * The feat that granted a spell, when the character has another one with the same identifier (Magic Initiate taken
+ * twice), and the names of those others: dnd5e looks the source up by identifier and always shows the first.
+ */
+export function twinSource(actor, spell) {
+  const [originId] = String(spell.flags?.dnd5e?.advancementOrigin ?? "").split(".");
+  const origin = originId ? actor.items.get(originId) : null;
+  if (!origin || spell.system?.sourceItem !== `${origin.type}:${origin.system?.identifier}`) return null;
+  const others = actor.items.filter(i => i !== origin && i.type === origin.type && i.system?.identifier === origin.system.identifier)
+    .map(i => i.name).filter(name => name !== origin.name);
+  return others.length ? { name: origin.name, others } : null;
+}
+
 /** A school's level 3 feature ("Divination Savant" and the like) adds free spells to the book. */
 export const hasSavant = actor => spellFeatures(actor, "wizard").some(f => f.rule.savant);
 

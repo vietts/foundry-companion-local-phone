@@ -18,7 +18,7 @@
  */
 import { MODULE_ID, log } from "../constants.mjs";
 import { vesti } from "../scheda-tavolo/tema.mjs";
-import { bookAfterLevelDown, bookAfterLevelUp, bookSize, bookTarget, cantripsInScale, hasSavant, outsideSource } from "./spell-book.mjs";
+import { bookAfterLevelDown, bookAfterLevelUp, bookSize, bookTarget, cantripsInScale, hasSavant, outsideSource, twinSource } from "./spell-book.mjs";
 import { asPoolSpell, needsFix, newlyOver, poolOf, slotFor, spellFeatures, spellPools } from "./spell-rules.mjs";
 
 const t = key => game.i18n.localize(key);
@@ -759,6 +759,18 @@ async function toggleDescription(li, uuid) {
   box.dataset.loaded = "1";
 }
 
+/** The sheet's Spells tab writes "source • components" under each name: put the right feat there (see twinSource). */
+function fixSources(actor, element) {
+  for (const row of element.querySelectorAll('.tab[data-tab="spells"] [data-item-id]')) {
+    const spell = actor.items.get(row.dataset.itemId);
+    const source = spell?.type === "spell" && twinSource(actor, spell);
+    const label = source && row.querySelector(".subtitle");
+    if (!label) continue;
+    const [shown, ...rest] = label.textContent.trim().split(" • ");
+    if (source.others.includes(shown)) label.textContent = [source.name, ...rest].join(" • ");
+  }
+}
+
 /* ---------------- Entry points ---------------- */
 
 let installed = false;
@@ -817,6 +829,7 @@ export function installSpellStep() {
   // look for it. The lists may still be loading right after a page load, hence the wait.
   Hooks.on("renderCharacterActorSheet", async (sheet, element) => {
     const actor = sheet.actor;
+    if (actor) fixSources(actor, element);
     if (!actor?.isOwner) return;
     const sources = await waitForSources(actor);
     const cards = [...element.querySelectorAll('.tab[data-tab="spells"] .spellcasting.card')];
