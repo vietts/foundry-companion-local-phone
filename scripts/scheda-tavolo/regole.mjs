@@ -15,6 +15,13 @@ export function percorsoSlot(risorsa) {
   return `system.spells.${m[1] === "pact" ? "pact" : `spell${m[1]}`}.value`;
 }
 
+/** Di chi sono le cariche di una fila: `uso-<oggetto>` o `uso-<oggetto>-<attività>`, e dove si scrivono gli usi spesi. */
+export function percorsoUso(risorsa) {
+  const m = /^uso-([A-Za-z0-9]+)(?:-([A-Za-z0-9]+))?$/.exec(risorsa ?? "");
+  if (!m) return null;
+  return { id: m[1], percorso: m[2] ? `system.activities.${m[2]}.uses.spent` : "system.uses.spent" };
+}
+
 /** Uno dei paesaggi dietro la scheda, sempre lo stesso per lo stesso attore (a ogni ridisegno non deve cambiare). */
 export function sfondoPer(id, quanti = 4) {
   let h = 0;

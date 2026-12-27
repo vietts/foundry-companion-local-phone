@@ -3,7 +3,7 @@
 /** La scheda completa di un PG dnd5e (vedi scheda-comune.mjs). Puro. */
 import { elenco, testoPiano } from "./comune.mjs";
 import { CARATTERISTICHE, NOMI_CAR, velocita } from "./dnd5e-base.mjs";
-import { monete, schedaComune, testoDi, usiDi, voceInventario } from "./scheda-comune.mjs";
+import { cariche, monete, schedaComune, testoDi, usiDi, voceInventario } from "./scheda-comune.mjs";
 
 const INVENTARIO = new Set(["equipment", "loot", "consumable", "tool", "container", "backpack"]);
 const MONETE = ["pp", "gp", "ep", "sp", "cp"];
@@ -122,10 +122,24 @@ function gittata(r, etichetta) {
   return r.units && r.units !== "m" && r.units !== "ft" ? UNITA[r.units] ?? r.units : null;
 }
 
-function incantesimo(o, nomePg, vista) {
+/**
+ * L'oggetto da cui arriva un incantesimo che non è della classe: talento, specie, sottoclasse, oggetto magico.
+ * `system.sourceItem` è «tipo:identificatore».
+ */
+function fonteDi(o, oggetti) {
+  const [tipo, nome] = String(o.system?.sourceItem ?? "").split(":");
+  if (!nome || tipo === "class") return null;
+  return oggetti.find((x) => x.type === tipo && x.system?.identifier === nome) ?? null;
+}
+
+function incantesimo(o, nomePg, vista, oggetti) {
   const s = o.system ?? {};
   const prop = new Set(elenco(s.properties));
   const att = s.activation ?? elenco(s.activities).map((a) => a?.activation).find(Boolean);
+  const fonte = fonteDi(o, oggetti);
+  // cariche sue (da specie o talento), o quelle dell'oggetto che lo lancia: gli incantesimi «sempre preparati»
+  // si lanciano con gli slot, non con gli usi di chi li ha concessi
+  const usi = cariche(o) ?? (fonte && Number(s.prepared) !== 2 ? cariche(fonte) : null);
   return {
     nome: o.name,
     icona: o.img || null,
@@ -137,6 +151,10 @@ function incantesimo(o, nomePg, vista) {
     concentrazione: prop.has("concentration"),
     rituale: prop.has("ritual"),
     preparato: Boolean(s.prepared),
+    sempre: Number(s.prepared) === 2,
+    modo: s.method && s.method !== "spell" ? s.method : null,
+    fonte: fonte?.name ?? null,
+    usi,
     testo: testoDi(o, nomePg, arricchimentiDnd(vista, o)),
   };
 }
@@ -176,7 +194,7 @@ export function schedaDnd(vista, l) {
   const patto = maxPatto ? { livello: numero(pa?.level), valore: numero(pa?.value) ?? 0, max: maxPatto } : null;
   const incantesimi = oggetti
     .filter((o) => o.type === "spell")
-    .map((o) => incantesimo(o, nomePg, vista))
+    .map((o) => incantesimo(o, nomePg, vista, oggetti))
     .sort((a, b) => a.livello - b.livello);
 
   const dadiVita = classi
@@ -214,7 +232,7 @@ export function schedaDnd(vista, l) {
       competenza: numero(s.attributes?.prof),
       armi: oggetti
         .filter((o) => o.type === "weapon")
-        .map((o) => ({ nome: o.name, icona: o.img || null, colpire: o.labels?.toHit ?? null, danno: dannoArma(o), gittata: gittata(o.system?.range, o.labels?.range), testo: testoDi(o, nomePg, arricchimentiDnd(vista, o)) })),
+        .map((o) => ({ nome: o.name, icona: o.img || null, colpire: o.labels?.toHit ?? null, danno: dannoArma(o), gittata: gittata(o.system?.range, o.labels?.range), testo: testoDi(o, nomePg, arricchimentiDnd(vista, o)), ...(cariche(o) ? { usi: cariche(o) } : {}) })),
       incantesimi: {
         cd: numero(s.attributes?.spell?.dc ?? s.attributes?.spelldc),
         attacco: numero(s.attributes?.spell?.attack),

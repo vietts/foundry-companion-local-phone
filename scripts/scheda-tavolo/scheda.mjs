@@ -28,7 +28,7 @@ import { abbinaOggetti, applicaAzione, azioniOggetto, contoSintonia, statoOggett
 const TIPI_INVENTARIO = new Set(["equipment", "loot", "consumable", "tool", "container", "backpack"]);
 /** Chi ha i bottoni Equipaggia / Sintonizza: armi e inventario, non incantesimi ne' capacita'. */
 const TIPI_EQUIP = new Set(["weapon", ...TIPI_INVENTARIO]);
-import { apriDopoRiposo, percorsoSlot, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
+import { apriDopoRiposo, percorsoSlot, percorsoUso, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
 import { assicuraStile, installaTemaWizard, sfondoUrl, usaSchedaTavolo } from "./tema.mjs";
@@ -339,13 +339,14 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
   /** Le file di slot diventano cliccabili per chi puo' modificare l'attore. */
   #preparaSlot() {
     if (!this.isEditable) return;
-    for (const fila of this.#radice.querySelectorAll('.fila[data-risorsa^="slot-"]')) {
-      if (!percorsoSlot(fila.dataset.risorsa)) continue;
+    for (const fila of this.#radice.querySelectorAll('.fila[data-risorsa^="slot-"], .fila[data-risorsa^="uso-"]')) {
+      const uso = percorsoUso(fila.dataset.risorsa);
+      if (!uso && !percorsoSlot(fila.dataset.risorsa)) continue;
       fila.classList.add("fs-cliccabile");
       fila.querySelectorAll(".casella").forEach((c, i) => {
         c.setAttribute("role", "button");
         c.setAttribute("tabindex", "0");
-        c.setAttribute("aria-label", `Slot ${i + 1}`);
+        c.setAttribute("aria-label", uso ? `${fila.closest(".carica")?.querySelector(".carica-nome")?.textContent} ${i + 1}` : `Slot ${i + 1}`);
       });
     }
   }
@@ -400,8 +401,16 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const casella = t.closest?.(".fs-cliccabile .casella");
     if (!casella || !this.isEditable) return false;
     const fila = casella.closest(".fila");
-    const percorso = percorsoSlot(fila.dataset.risorsa);
     const n = [...fila.querySelectorAll(".casella")].indexOf(casella) + 1;
+    const uso = percorsoUso(fila.dataset.risorsa);
+    if (uso) {
+      // dnd5e conta gli usi spesi, le caselle piene sono quelli rimasti
+      const piene = fila.querySelectorAll(".casella.piena").length;
+      const max = fila.querySelectorAll(".casella").length;
+      this.actor.items.get(uso.id)?.update({ [uso.percorso]: max - prossimoValoreSlot(n, piene) });
+      return true;
+    }
+    const percorso = percorsoSlot(fila.dataset.risorsa);
     const attuale = Number(foundry.utils.getProperty(this.actor, percorso)) || 0;
     this.actor.update({ [percorso]: prossimoValoreSlot(n, attuale) });
     return true;

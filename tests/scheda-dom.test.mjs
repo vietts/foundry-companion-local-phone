@@ -256,6 +256,29 @@ test("livelli di incantesimi: toccare uno slot non richiude, e un livello chiuso
   assert.ok([...content.querySelectorAll("details.inc-livello")].some(d => d.open), "gli altri restano aperti");
 });
 
+test("cariche: toccare una casella scrive gli usi spesi sull'oggetto o sulla sua attività", async () => {
+  const prima = scheda.capacita[0].usi;
+  const primaSeconda = scheda.capacita[1].usi;
+  const { actor } = await apri();
+  scheda.capacita[0].usi = { valore: 2, max: 3, recupero: "lr", id: actor.items.find(i => i.name === scheda.capacita[0].nome).id, attivita: null };
+  scheda.capacita[1].usi = { valore: 1, max: 1, recupero: "sr", id: actor.items.find(i => i.name === scheda.capacita[1].nome).id, attivita: "att1" };
+  const scritte = [];
+  const sheet = new SchedaTavoloDnd(actor);
+  for (const i of actor.items) i.update = dati => scritte.push([i.name, dati]);
+  const content = document.createElement("div");
+  document.body.append(content);
+  sheet._replaceHTML(await sheet._renderHTML({ scheda }), content);
+  const [a, b] = content.querySelectorAll(".sez--cariche .fila");
+  clic(a.querySelectorAll(".casella")[1]);
+  clic(b.querySelectorAll(".casella")[0]);
+  assert.deepEqual(scritte, [
+    [scheda.capacita[0].nome, { "system.uses.spent": 2 }],
+    [scheda.capacita[1].nome, { "system.activities.att1.uses.spent": 1 }]
+  ]);
+  scheda.capacita[0].usi = prima;
+  scheda.capacita[1].usi = primaSeconda;
+});
+
 /* ---------------- trascinare oggetti ---------------- */
 function dnd5eFinto() {
   const visti = [];

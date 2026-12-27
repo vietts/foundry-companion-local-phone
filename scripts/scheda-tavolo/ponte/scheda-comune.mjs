@@ -50,14 +50,30 @@ export function voceInventario(o, nomePg, arricchisci = null) {
     quantita: Number(o.system?.quantity ?? 1),
     equipaggiato: Boolean(o.system?.equipped),
     testo: testoDi(o, nomePg, arricchisci),
+    ...(cariche(o) ? { usi: cariche(o) } : {}),
   };
 }
 
-/** Gli usi di una capacità, se ne ha: { valore, max } oppure null. */
+/**
+ * Le cariche di un oggetto, se ne ha: { valore, max, recupero, id, attivita } oppure null. `recupero` è il codice di
+ * Foundry (sr, lr, dawn…). Se l'oggetto non ne ha di sue si guardano le attività; `id` e `attivita` dicono dove
+ * scrivere quando se ne spende una.
+ */
 export function usiDi(o) {
-  const u = o.system?.uses ?? o.system?.resource;
-  const max = Number(u?.max);
-  if (!u || !Number.isFinite(max) || max <= 0) return null;
-  const valore = u.value != null ? Number(u.value) : u.spent != null ? max - Number(u.spent) : max;
-  return { valore, max };
+  const attivita = Object.entries(o.system?.activities ?? {});
+  for (const [chiave, u] of [[null, o.system?.uses ?? o.system?.resource], ...attivita.map(([k, a]) => [a?._id ?? k, a?.uses])]) {
+    const max = Number(u?.max);
+    if (!u || !Number.isFinite(max) || max <= 0) continue;
+    const valore = u.value != null ? Number(u.value) : u.spent != null ? max - Number(u.spent) : max;
+    const periodi = Object.values(u.recovery ?? {}).map((r) => r?.period);
+    const recupero = ["sr", "lr", "day", "dawn", "dusk"].find((p) => periodi.includes(p)) ?? null;
+    return { valore, max, recupero, id: o._id ?? null, attivita: chiave };
+  }
+  return null;
+}
+
+/** Le cariche di armi e oggetti contano solo se si ricaricano: un «1/1» di una corda non è una carica. */
+export function cariche(o) {
+  const u = usiDi(o);
+  return u?.recupero ? u : null;
 }
