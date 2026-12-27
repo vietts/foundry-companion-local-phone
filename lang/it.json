@@ -375,6 +375,7 @@
   "FCP.Spells.HelpExtend": "{name}: puoi preparare anche dalle altre liste indicate accanto al nome.",
   "FCP.Spells.Elsewhere": "Ce l’hai già da {name}",
   "FCP.Spells.ElsewhereUnknown": "Ce l’hai già da un talento",
+  "FCP.Spells.Orphan": "Il privilegio che lo dava non c'è più: toccalo per toglierlo",
   "FCP.Spells.Waiting": "Carico le liste degli incantesimi…",
   "FCP.Pad.Hint": "Gira il telefono in verticale per tornare alla scheda.",
   "FCP.Pad.ExitFullscreen": "Esci dallo schermo intero",

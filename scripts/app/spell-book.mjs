@@ -48,9 +48,25 @@ export function bookTarget(level, savant, saved) {
   return saved?.level === level ? Math.max(rule, saved.total) : rule;
 }
 
-/** What to record at a level up, from the spells in the book and the level the class started from. */
-export function bookAfterLevelUp(count, from, to, savant) {
-  return { level: to, total: count + bookSize(to, savant) - bookSize(from, savant) };
+/**
+ * What to record at a level up, from the spells in the book and the level the class started from. Spells still in the
+ * book from a level that was taken back (`ahead`, see bookAfterLevelDown) are picks already made: not given again.
+ */
+export function bookAfterLevelUp(count, from, to, savant, saved) {
+  const gain = bookSize(to, savant) - bookSize(from, savant);
+  const ahead = saved?.level === from ? Math.min(saved.ahead ?? 0, Math.max(0, count - saved.total)) : 0;
+  return { level: to, total: count + Math.max(0, gain - ahead), ahead: Math.max(0, ahead - gain) };
+}
+
+/**
+ * What to record when levels are taken back. dnd5e leaves the spells in the book, so `ahead` says how many of them
+ * belong to the lost levels. `savant` is as it was before: going under level 3 removes the feature.
+ */
+export function bookAfterLevelDown(count, from, to, savant, saved) {
+  const lost = bookSize(from, savant) - bookSize(to, savant);
+  const total = bookTarget(from, savant, saved) - lost;
+  const before = saved?.level === from ? saved.ahead ?? 0 : 0;
+  return { level: to, total, ahead: Math.min(Math.max(0, count - total), lost + before) };
 }
 
 /**

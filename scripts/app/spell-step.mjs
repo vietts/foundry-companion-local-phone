@@ -18,7 +18,7 @@
  */
 import { MODULE_ID, log } from "../constants.mjs";
 import { vesti } from "../scheda-tavolo/tema.mjs";
-import { bookAfterLevelUp, bookTarget, cantripsInScale, hasSavant, outsideSource } from "./spell-book.mjs";
+import { bookAfterLevelDown, bookAfterLevelUp, bookTarget, cantripsInScale, hasSavant, outsideSource } from "./spell-book.mjs";
 import { asPoolSpell, newlyOver, poolOf, slotFor, spellFeatures, spellPools } from "./spell-rules.mjs";
 
 const t = key => game.i18n.localize(key);
@@ -220,6 +220,10 @@ class SpellStep {
     // Spells from before sourceItem (old or imported sheets) are matched by name/identifier or compendium source,
     // so a spell the character has is never offered again (choosing it made a second copy).
     const loose = new Map();
+    // Granted by an advancement: kept apart, or the subclass's copy of a spell would hide the one the player picked.
+    const given = new Map();
+    // Picks of a feature the character no longer has (an invocation swapped, a level taken back): dnd5e leaves them.
+    const orphans = [];
     const bySource = new Map();
     // Always ready thanks to a feat or the species: not counted, but said on the row, so nobody spends a pick on it.
     const elsewhere = new Map();
@@ -233,10 +237,17 @@ class SpellStep {
       }
       const outside = outsideSource(this.actor, item);
       if (outside) {
-        if (item.system.prepared === 2 && !item.flags?.dnd5e?.cachedFor) elsewhere.set(spellKey(item), outside.name ?? "");
+        if ((item.system.prepared === 2 || item.system.level === 0) && !item.flags?.dnd5e?.cachedFor) elsewhere.set(spellKey(item), outside.name ?? "");
         continue;
       }
-      if (this.source.tags.has(item.system.sourceItem)) owned.set(spellKey(item), item);
+      const tagged = this.source.tags.has(item.system.sourceItem);
+      if (item.flags?.[MODULE_ID]?.pool) {
+        if (tagged) orphans.push(item);
+        continue;
+      }
+      if (item.flags?.dnd5e?.advancementOrigin) {
+        if (tagged || !item.system.sourceItem) given.set(spellKey(item), item);
+      } else if (tagged) owned.set(spellKey(item), item);
       else if (!item.system.sourceItem) {
         loose.set(spellKey(item), item);
         const from = item._stats?.compendiumSource;
@@ -250,7 +261,7 @@ class SpellStep {
       const key = spellKey(e);
       const level = e.system?.level ?? 0;
       if (seen.has(key)) continue;
-      const item = owned.get(key) ?? bySource.get(e.uuid) ?? loose.get(key);
+      const item = owned.get(key) ?? bySource.get(e.uuid) ?? loose.get(key) ?? given.get(key);
       // Spells above the castable level stay hidden, unless the character already has them.
       if (level > maxLevel && !item) continue;
       // Magical Secrets opens the other lists to prepared spells, not to cantrips.
@@ -262,10 +273,15 @@ class SpellStep {
       if (e.list !== this.source.list) row.list = e.list.name;
     }
     // Class spells on the sheet that are not on the list (another book, a homebrew): shown, never touched.
-    for (const [key, item] of owned) {
-      if (seen.has(key)) continue;
-      this.rows.push({ ...this.#row(item.uuid, item.name, item.img, item.system.level ?? 0, item.system.school, item, item.system.identifier), locked: true });
+    const shown = new Set(this.rows.map(r => r.item));
+    const sheetRow = item => this.#row(item.uuid, item.name, item.img, item.system.level ?? 0, item.system.school, item, item.system.identifier);
+    for (const [key, item] of owned) if (!seen.has(key)) this.rows.push({ ...sheetRow(item), locked: true });
+    // A granted copy next to the player's own gets its row too, locked and outside the numbers.
+    for (const [key, item] of given) {
+      if (shown.has(item) || (!seen.has(key) && !item.system.sourceItem)) continue;
+      this.rows.push({ ...sheetRow(item), locked: true });
     }
+    for (const item of orphans) this.rows.push({ ...sheetRow(item), from: "chosen", state: "chosen", locked: false, inBook: false, orphan: true });
     for (const [pool, had] of pooled) this.rows.push(...await this.#poolRows(pool, had, elsewhere));
     this.rows.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, game.i18n.lang));
   }
@@ -278,7 +294,7 @@ class SpellStep {
       const row = this.#row(e.uuid, e.name, e.img, level, e.system?.school, item, e.system?.identifier);
       const slot = slotFor(pool, level, [...(e.system?.properties ?? [])].includes("ritual"));
       const state = item ? "chosen" : "none";
-      rows.push(Object.assign(row, { pool, slot, from: state, state, locked: false, list: pool.lists.length > 1 ? e.list?.name : null }));
+      rows.push(Object.assign(row, { pool, slot, from: state, state, locked: false, list: pool.lists.length > 1 ? e.list?.name : null, orphan: !!item && slot < 0 }));
       if (!item && elsewhere.has(row.key)) row.elsewhere = elsewhere.get(row.key);
     };
     const seen = new Set();
@@ -349,6 +365,7 @@ class SpellStep {
   /** Which way a tap moves a spell, or a reason it cannot. */
   next(row) {
     if (row.locked) return null;
+    if (row.orphan) return { state: row.state === "chosen" ? "none" : "chosen" };
     // The same spell picked in two tabs would be a wasted pick. In the book it is only written down, not ready.
     if (row.state === "none") {
       const twin = this.rows.find(r => r !== row && r.pool !== row.pool && r.key === row.key && !["none", "book"].includes(r.state));
@@ -545,7 +562,7 @@ class SpellStep {
     const school = CONFIG.DND5E.spellSchools?.[r.school]?.label;
     const changed = r.state !== r.from;
     const have = r.elsewhere == null ? null : r.elsewhere ? f("FCP.Spells.Elsewhere", { name: r.elsewhere }) : t("FCP.Spells.ElsewhereUnknown");
-    const sub = [school, r.list, have].filter(Boolean).join(" · ");
+    const sub = [school, r.list, have, r.orphan && t("FCP.Spells.Orphan")].filter(Boolean).join(" · ");
     return `<li class="fcp-pk-row fcp-ss-row is-${r.state}${changed ? " changed" : ""}${r.locked ? " locked" : ""}" data-uuid="${escape(r.uuid)}">
       <button type="button" class="fcp-pk-choose" data-pick ${r.locked ? "disabled" : ""}>
         <img src="${escape(r.img)}" alt="">
@@ -687,6 +704,12 @@ export function installSpellStep() {
   if (installed || game.system.id !== "dnd5e") return;
   installed = true;
 
+  // Taking a level back under 3 removes the savant feature: remember whether it was there.
+  const savantBefore = new WeakMap();
+  Hooks.on("dnd5e.preAdvancementManagerComplete", manager => {
+    if (manager.actor?.type === "character") savantBefore.set(manager, hasSavant(manager.actor));
+  });
+
   Hooks.on("dnd5e.advancementManagerComplete", manager => {
     const actor = manager.actor;
     if (!actor?.isOwner || actor.type !== "character") return;
@@ -695,6 +718,19 @@ export function installSpellStep() {
     const clsId = manager.steps?.find(s => (s.type === "forward") && s.class?.item)?.class.item.id;
     const id = clsId && actor.items.get(clsId)?.type === "class" ? clsId : null;
     if (!id) return;
+    // A level taken back ends with a forward step too (dnd5e sets the final level with it): only the book is noted.
+    const lost = manager.steps.filter(s => s.type === "reverse" && s.class?.item?.id === id).map(s => s.class.level);
+    if (lost.length) {
+      const savant = savantBefore.get(manager) ?? hasSavant(actor);
+      setTimeout(async () => {
+        const source = spellSources(actor).find(s => s.cls.id === id);
+        if (!source?.book) return;
+        const saved = actor.getFlag(MODULE_ID, "spellbook")?.[id];
+        const noted = bookAfterLevelDown(inBook(actor, source.tags), Math.max(...lost), source.cls.system.levels, savant, saved);
+        await actor.setFlag(MODULE_ID, "spellbook", { [id]: noted });
+      }, 250);
+      return;
+    }
     // Let the sheet settle on the new level (slots, scale values) before reading the counters.
     const from = Math.min(...manager.steps.filter(s => s.type === "forward" && s.class?.item?.id === id).map(s => s.class.level)) - 1;
     setTimeout(async () => {
@@ -702,7 +738,8 @@ export function installSpellStep() {
       if (!source) return;
       if (source.book) {
         // Kept on the actor: closing the window and coming back later must not lose the picks of this level.
-        const saved = bookAfterLevelUp(inBook(actor, source.tags), from, source.cls.system.levels, hasSavant(actor));
+        const saved = bookAfterLevelUp(inBook(actor, source.tags), from, source.cls.system.levels, hasSavant(actor),
+          actor.getFlag(MODULE_ID, "spellbook")?.[id]);
         await actor.setFlag(MODULE_ID, "spellbook", { [id]: saved });
       }
       openSpellStep(actor, id);

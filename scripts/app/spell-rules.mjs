@@ -84,9 +84,17 @@ export function spellFeatures(actor, cls) {
     .filter(f => f.item && (!f.rule.needs || knowsOnItsOwn(actor, f.rule.needs)));
 }
 
-/** A cantrip the character has from elsewhere than an advancement's grant. */
-const knowsOnItsOwn = (actor, id) => [...actor.items].some(i => i.type === "spell" && i.system?.identifier === id
-  && !i.flags?.dnd5e?.advancementOrigin);
+/**
+ * A cantrip the character already knew: picked by hand, or given by the species or a feat. Not the copy the subclass
+ * itself grants (that is the one the feature speaks of), nor one a magic item casts.
+ */
+const knowsOnItsOwn = (actor, id) => [...actor.items].some(i => {
+  if (i.type !== "spell" || i.system?.identifier !== id || i.flags?.dnd5e?.cachedFor) return false;
+  const origin = i.flags?.dnd5e?.advancementOrigin;
+  if (!origin) return true;
+  const giver = [...actor.items].find(g => g.id === origin.split(".")[0]);
+  return !!giver && giver.type !== "subclass";
+});
 
 /** Separate picks of a class: [{ id, name, lists, free, adopts, slots }], with real numbers in the slots. */
 export function spellPools(actor, cls, level, castable) {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bookAfterLevelUp, bookSize, bookTarget, cantripsInScale, hasSavant, outsideSource } from "../scripts/app/spell-book.mjs";
+import { bookAfterLevelDown, bookAfterLevelUp, bookSize, bookTarget, cantripsInScale, hasSavant, outsideSource } from "../scripts/app/spell-book.mjs";
 
 const actor = (...items) => { const m = new Map(items.map(i => [i.id, i])); return { items: { get: id => m.get(id), [Symbol.iterator]: () => m.values() } }; };
 const feat = { id: "talento", type: "feat", name: "Iniziato alla magia", system: { type: { value: "feat" } } };
@@ -35,11 +35,27 @@ test("il libro del mago: sei, poi due a livello; il sapiente aggiunge i suoi", (
 
 test("un incantesimo copiato in più non mangia le scelte del livello dopo", () => {
   const saved = bookAfterLevelUp(15, 4, 5, true);
-  assert.deepEqual(saved, { level: 5, total: 18 });
+  assert.deepEqual(saved, { level: 5, total: 18, ahead: 0 });
   assert.equal(bookTarget(5, true, saved), 18);
   assert.equal(bookTarget(5, true, undefined), 17);
   assert.equal(bookTarget(6, true, saved), 19); // vale solo per quel livello
   assert.equal(bookTarget(5, true, bookAfterLevelUp(10, 4, 5, true)), 17); // libro incompleto: si recupera
+});
+
+test("scendere di livello e risalire non regala incantesimi al libro", () => {
+  const giu = bookAfterLevelDown(17, 5, 4, true);
+  assert.deepEqual(giu, { level: 4, total: 14, ahead: 3 });
+  const su = (count, from, to, saved) => bookTarget(to, true, bookAfterLevelUp(count, from, to, true, saved));
+  assert.equal(su(17, 4, 5, giu), 17);
+  // due livelli giù, uno alla volta, e su insieme
+  assert.equal(su(17, 3, 5, bookAfterLevelDown(17, 4, 3, true, giu)), 17);
+  // sotto il 3° il sapiente sparisce e poi torna
+  assert.equal(su(12, 2, 3, bookAfterLevelDown(12, 3, 2, true)), 12);
+  // scelte non finite, o incantesimi tolti dopo la discesa: si recuperano
+  assert.equal(su(15, 4, 5, bookAfterLevelDown(15, 5, 4, true)), 17);
+  assert.equal(su(14, 4, 5, giu), 17);
+  // un incantesimo copiato in più resta in più
+  assert.equal(su(18, 4, 5, bookAfterLevelDown(18, 5, 4, true, { level: 5, total: 18 })), 18);
 });
 
 test("trucchetti: il +1 del Taumaturgo si somma anche se la classe tradotta usa un altro nome", () => {

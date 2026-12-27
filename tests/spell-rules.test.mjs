@@ -32,9 +32,13 @@ test("Scoperte magiche arriva al livello di slot del bardo; Segreti magici allar
 });
 
 test("Illusioni migliorate: il trucchetto in più solo se illusione minore c'era già", () => {
+  const sotto = { id: "a", type: "subclass", system: {} };
+  const specie = { id: "s", type: "race", system: {} };
   const dato = spell({ identifier: "minor-illusion" }, { dnd5e: { advancementOrigin: "a.b" } });
+  const diSpecie = spell({ identifier: "minor-illusion" }, { dnd5e: { advancementOrigin: "s.b" } });
   const suo = spell({ identifier: "minor-illusion" });
-  assert.equal(spellPools(pg(feat("improved-illusions"), dato), "wizard", 3, 2).length, 0);
+  assert.equal(spellPools(pg(feat("improved-illusions"), sotto, dato), "wizard", 3, 2).length, 0);
+  assert.equal(spellPools(pg(feat("improved-illusions"), sotto, specie, dato, diSpecie), "wizard", 3, 2).length, 1);
   assert.equal(spellPools(pg(feat("improved-illusions"), dato, suo), "wizard", 3, 2).length, 1);
 });
 

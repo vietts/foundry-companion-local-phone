@@ -375,6 +375,7 @@
   "FCP.Spells.HelpExtend": "{name}: you can also prepare from the other lists shown next to the name.",
   "FCP.Spells.Elsewhere": "You already have it from {name}",
   "FCP.Spells.ElsewhereUnknown": "You already have it from a feat",
+  "FCP.Spells.Orphan": "The feature that gave it is gone: tap to remove it",
   "FCP.Spells.Waiting": "Loading the spell lists…",
   "FCP.Pad.Hint": "Turn the phone upright to get back to the sheet.",
   "FCP.Pad.ExitFullscreen": "Exit full screen",
