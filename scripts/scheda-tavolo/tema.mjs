@@ -10,6 +10,7 @@ import { sfondoPer } from "./regole.mjs";
 
 const FOGLI = [
   ["fcp-scheda-tavolo-stile", "styles/scheda-tavolo.css"],
+  ["fcp-scheda-segni-stile", "styles/scheda-dnd-segni.css"],
   ["fcp-tema-tavolo-stile", "styles/tema-tavolo.css"],
   ["fcp-level-up-guidato-stile", "styles/level-up-guidato.css"],
   ["fcp-livello-dh-stile", "styles/livello-dh.css"]

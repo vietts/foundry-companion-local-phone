@@ -1,0 +1,25 @@
+/* Aggiunte della Scheda del tavolo D&D al disegno del portale (scheda-tavolo.css e' generato: qui si scrive a mano).
+   Le classi le mettono scheda.mjs (computer) e dnd/disegno.mjs (telefono), vedi poteri.mjs. */
+.fs-cornice:not(#fs-mai){
+/* ── incantesimi preparati: spunta d'oro piena; gli altri spenti col cerchio vuoto ── */
+.riga--inc.fs-prep{position:relative;padding-right:38px}
+/* via il pallino da 6px del portale, anche dai trucchetti: quelli sono sempre pronti e non si segnano */
+.sez--incantesimi .ic--segnata:not(.senza-img)::before,.riga--inc .ic.ic--segnata.senza-img::before{content:none}
+.riga--inc.fs-prep::after,.ic.fs-prep::after{content:"✓";position:absolute;display:grid;place-items:center;box-sizing:border-box;border-radius:50%;
+  background:var(--speranza);border:1.5px solid #f3dc9f;color:#1b1508;font:700 14px/1 system-ui,sans-serif}
+.riga--inc.fs-prep::after{right:6px;top:50%;width:24px;height:24px;margin-top:-12px}
+.ic.fs-prep::after{inset:auto 3px 3px auto;width:20px;height:20px;font-size:12px;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+:is(.riga--inc,.ic).fs-prep--no::after{content:"";background:transparent;border-color:var(--testo-3)}
+.riga--inc.fs-prep:not(.fs-prep--no) .ic,.ic.fs-prep:not(.fs-prep--no){border-color:var(--speranza)}
+.riga--inc.fs-prep--no .ic img,.ic.fs-prep--no img{filter:grayscale(1) brightness(.6)}
+.riga--inc.fs-prep--no .riga-nome{color:var(--testo-3)}
+.riga--inc.fs-prep--no .riga-dettagli{opacity:.75}
+/* ── i poteri di una capacita' con piu' usi, sotto le sue cariche ── */
+.fs-poteri{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 12px}
+.fs-poteri+.carica{border-top:1px solid var(--filo)}
+.fs-potere{padding:6px 12px;border:1px solid var(--filo-forte);border-radius:14px;background:var(--vetro-2);font:400 15px/1.2 var(--titoli);color:var(--testo);cursor:pointer}
+.fs-ogg .fs-potere{min-height:40px;padding:8px 14px;font-size:16px;border-color:var(--testo-2)}
+.fs-potere small{margin-left:6px;font:400 13px var(--etichette);color:var(--testo-2)}
+.fs-potere:hover,.fs-potere:focus-visible{background:var(--testo);color:var(--notte);outline:none}
+:is(.fs-potere:hover,.fs-potere:focus-visible) small{color:var(--notte)}
+}

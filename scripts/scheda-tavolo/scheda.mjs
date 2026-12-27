@@ -31,6 +31,7 @@ const TIPI_EQUIP = new Set(["weapon", ...TIPI_INVENTARIO]);
 import { apriDopoRiposo, percorsoSlot, percorsoUso, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
+import { CLASSI_PREPARATO, dadoRiserva, poteriDi, statoPreparato } from "./poteri.mjs";
 import { assicuraStile, installaTemaWizard, sfondoUrl, usaSchedaTavolo } from "./tema.mjs";
 import { leggiTiro, segnaTiri, testiTiri, tira, usoDi } from "./tiri.mjs";
 import { evidenziaRilascio, protoDnd5e, tipiRifiutati } from "./trascina.mjs";
@@ -124,6 +125,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     this.#preparaPf();
     this.#preparaTiri();
     this.#preparaOggetti();
+    this.#preparaPoteri();
     this.#radice.scrollTop = alto;
   }
 
@@ -164,6 +166,8 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const azione = t.closest("[data-fs-azione]");
     if (azione) return this.#azione(azione);
     if (t.closest(".info-chiudi")) return chiudiInfo(this.#pannello);
+    const potere = t.closest("[data-fs-potere]");
+    if (potere) return this.#usaPotere(potere, ev);
     const ogg = t.closest("[data-fs-ogg]");
     if (ogg && this.#pannello.contains(ogg)) return this.#azioneOggetto(ogg, ev);
     const conInfo = t.closest("button");
@@ -196,6 +200,13 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
       bottoni.forEach((b, n) => {
         if (!ids[n]) return;
         this.#oggettoDi.set(b, ids[n]);
+        const prep = candidati[0]?.type === "spell" ? statoPreparato(this.actor.items.get(ids[n])) : null;
+        if (prep) {
+          b.classList.add(...CLASSI_PREPARATO[prep].split(" "));
+          const detto = game.i18n.localize(prep === "no" ? "FCP.Spells.State.Unprepared" : prep === "sempre" ? "FCP.Spells.State.Always" : "FCP.Spells.State.Prepared");
+          b.setAttribute("title", detto);
+          b.setAttribute("aria-description", detto);
+        }
         if (candidati[0]?.type === "weapon") b.classList.toggle("ic--segnata", !!this.actor.items.get(ids[n])?.system.equipped);
       });
     }
@@ -219,10 +230,11 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     if (!item || !this.isEditable) return;
     // Non identificato: si puo' solo indossare o togliere; «Usa» e la sintonia direbbero cosa fa.
     const ignoto = item.system.identified === false;
-    const uso = !ignoto && usoDi({ tipo: item.type, attivita: item.system.activities?.size ?? 0 });
+    const poteri = poteriDi(item);
+    const uso = !ignoto && !poteri.length && usoDi({ tipo: item.type, attivita: item.system.activities?.size ?? 0 });
     const equip = TIPI_EQUIP.has(item.type) ? azioniOggetto(statoOggetto(item), contoSintonia(this.actor), testiFoundry()) : null;
     if (ignoto && equip) Object.assign(equip, { bottoni: equip.bottoni.filter(a => !a.azione.includes("sintonia") && a.azione !== "sintonizza"), nota: null });
-    if (!uso && !equip) return;
+    if (!uso && !equip && !poteri.length) return;
     const azioni = { bottoni: [], nota: null, ...equip };
     // Con un uso, e' lui il bottone pieno: equipaggiare passa in secondo piano.
     if (uso) azioni.bottoni = [{ azione: "usa", testo: testiTiri()[uso], spento: false, primario: true },
@@ -231,6 +243,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const box = doc.createElement("div");
     box.className = "fs-ogg";
     box.dataset.id = id;
+    for (const p of poteri) box.append(this.#bottonePotere(doc, item, p, "fs-potere"));
     for (const a of azioni.bottoni) {
       const b = doc.createElement("button");
       b.type = "button";
@@ -250,6 +263,51 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     // Subito sotto il titolo: e' la cosa da fare, la descrizione viene dopo.
     const dopo = [".info-righe", ".info-sotto", ".info-titolo"].map(q => this.#pannello.querySelector(q)).find(Boolean);
     (dopo ?? this.#pannello.querySelector(".info-corpo"))?.[dopo ? "after" : "append"](box);
+  }
+
+  /** Un bottone per una sola attivita' dell'oggetto («Campo protettivo»), senza passare dalla scelta di dnd5e. */
+  #bottonePotere(doc, item, p, classe) {
+    const b = doc.createElement("button");
+    b.type = "button";
+    b.className = classe;
+    b.dataset.fsPotere = `${item.id}.${p.id}`;
+    if (p.quando) b.title = p.quando;
+    b.textContent = p.nome;
+    const nota = [p.tempo, p.usi].filter(Boolean).join(" · ");
+    if (nota) {
+      const s = doc.createElement("small");
+      s.textContent = nota;
+      b.append(" ", s);
+    }
+    return b;
+  }
+
+  /** Nel riquadro delle cariche: il dado della riserva, e sotto la riga i poteri che la spendono. */
+  #preparaPoteri() {
+    const items = [...this.actor.items];
+    for (const riga of this.#radice.querySelectorAll(".sez--cariche .carica")) {
+      const nome = riga.querySelector(".carica-nome")?.textContent;
+      // oltre le sei cariche il disegno non porta l'id: allora si cerca per nome
+      const id = percorsoUso(riga.querySelector("[data-risorsa]")?.dataset.risorsa)?.id;
+      const item = this.actor.items.get(id) ?? items.find(i => i.type === "feat" && i.name === nome);
+      if (!item) continue;
+      const dado = dadoRiserva(item, this.actor.system.scale);
+      const sotto = riga.querySelector(".carica-testo small");
+      if (dado && sotto) sotto.textContent = [dado, sotto.textContent].filter(Boolean).join(" · ");
+      const poteri = this.isEditable ? poteriDi(item) : [];
+      if (!poteri.length) continue;
+      const box = riga.ownerDocument.createElement("div");
+      box.className = "fs-poteri";
+      box.append(...poteri.map(p => this.#bottonePotere(riga.ownerDocument, item, p, "fs-potere")));
+      riga.after(box);
+    }
+  }
+
+  #usaPotere(b, ev) {
+    const [id, attivita] = b.dataset.fsPotere.split(".");
+    const att = this.actor.items.get(id)?.system.activities?.get(attivita);
+    if (!att || !this.isEditable) return;
+    return this.#gioca(() => att.use({ event: ev }), "potere dalla scheda");
   }
 
   async #azioneOggetto(b, ev) {

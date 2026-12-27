@@ -357,3 +357,34 @@ test("trascinare: la cornice si illumina sopra la scheda e si spegne uscendo o l
   const vuoto = new window.Event("dragenter", { bubbles: true }); vuoto.dataTransfer = { types: ["Files"] }; cornice.dispatchEvent(vuoto);
   assert.ok(!cornice.classList.contains("fs-rilascio"), "un file dal desktop non illumina");
 });
+
+test("incantesimi: preparati e non preparati si distinguono sulla riga", async () => {
+  const { actor, content, ridisegna } = await apri();
+  const [uno, due] = [...actor.items].filter(i => i.type === "spell" && i.name !== "Parlare con gli animali");
+  Object.assign(uno.system, { level: 1, prepared: 1, canPrepare: true });
+  Object.assign(due.system, { level: 1, prepared: 0, canPrepare: true });
+  await ridisegna();
+  assert.equal(icona(content, "incantesimi", uno.name).className, "riga riga--inc fs-prep");
+  assert.equal(icona(content, "incantesimi", due.name).className, "riga riga--inc fs-prep fs-prep--no");
+  assert.equal(icona(content, "incantesimi", due.name).title, "Non preparato");
+});
+
+test("capacità con più poteri: un bottone per potere nelle cariche e nel riquadro, che usa quella attività", async () => {
+  const { actor, content, ridisegna } = await apri();
+  const item = [...actor.items].find(i => i.name === "Rinascita selvatica");
+  const usate = [];
+  const att = (id, name, type) => ({ id, name, canUse: true, activation: { type }, labels: { activation: "Reazione" }, uses: { max: "" }, use: async u => { usate.push([id, u.event.type]); } });
+  const acts = [att("a1", "Campo protettivo", "reaction"), att("a2", "Colpo psionico", "action")];
+  item.system.activities = Object.assign(acts, { size: 2, get: id => acts.find(a => a.id === id) });
+  await ridisegna();
+  const inCariche = [...content.querySelectorAll(".sez--cariche .fs-potere")];
+  assert.deepEqual(inCariche.map(b => b.textContent), ["Campo protettivo Reazione", "Colpo psionico"]);
+  clic(inCariche[0].querySelector("small"));
+  clic(icona(content, "capacita", "Rinascita selvatica"));
+  const nel = [...pannello(content).querySelectorAll("[data-fs-potere]")];
+  assert.equal(nel.length, 2);
+  assert.equal(pannello(content).querySelector('[data-fs-ogg="usa"]'), null, "niente «Usa» generico");
+  clic(nel[1]);
+  await attesa();
+  assert.deepEqual(usate, [["a1", "click"], ["a2", "click"]]);
+});

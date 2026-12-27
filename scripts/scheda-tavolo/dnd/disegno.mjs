@@ -10,6 +10,7 @@
 import { vistaDnd } from "../portale/schede-dnd.mjs";
 import { caselle, h, sezione, trova, tutti } from "../portale/schede-vista.mjs";
 import { abbinaOggetti } from "../equip.mjs";
+import { CLASSI_PREPARATO } from "../poteri.mjs";
 import { aggiungi, bottone, bottoni, conClasse, condizioniChiuse, pfDentro, tocca, toccaCaselle } from "../gioco.mjs";
 
 const sez = (albero, id) => trova(albero, n => n.props?.["data-sezione"] === id);
@@ -73,6 +74,8 @@ export function disegnoDnd(scheda, {
     icone.forEach((n, i) => {
       if (!ids[i]) return;
       n.props["data-fs-chiave"] = ids[i];
+      const prep = oggetti[id].find(x => x.id === ids[i])?.prep;
+      if (prep) aggiungi(n, CLASSI_PREPARATO[prep]);
       const suoi = mio ? comandi[ids[i]] ?? [] : [];
       if (n.info && suoi.length) n.info = { ...n.info, dentro: [h("div", { class: "fs-ogg" }, bottoni(suoi))] };
     });

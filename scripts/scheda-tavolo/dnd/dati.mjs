@@ -5,6 +5,7 @@
 import { vistaDi } from "../ponte/vista.mjs";
 import { lettore } from "../ponte/comune.mjs";
 import { schedaDnd } from "../ponte/scheda-dnd5e.mjs";
+import { statoPreparato } from "../poteri.mjs";
 import { classesToLevel } from "../../app/level-up.mjs";
 import { comandiDnd, disegnoDnd } from "./disegno.mjs";
 
@@ -48,7 +49,7 @@ export async function preparaDisegnoDnd(actor, adapter, { dadi = true, fissato =
   const hd = a.hd;
   const conc = actor.concentration;
   const concentrato = Array.from(conc?.effects ?? [])[0];
-  const di = tipi => actor.items.filter(i => tipi(i.type)).map(i => ({ id: i.id, name: i.name }));
+  const di = tipi => actor.items.filter(i => tipi(i.type)).map(i => ({ id: i.id, name: i.name, ...(i.type === "spell" ? { prep: statoPreparato(i) } : {}) }));
   return disegnoDnd(scheda, {
     img: url, mio: true, dadi, fissato, comandi, azioni, t,
     nomeCar: id => game.i18n.localize(CONFIG.DND5E.abilities[id]?.label ?? id),

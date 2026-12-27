@@ -1,0 +1,48 @@
+/**
+ * Quello che la Scheda del tavolo aggiunge al disegno per giocare senza cercare: quali incantesimi sono preparati, e i
+ * poteri di una capacità che ne ha più d'uno (Potere psionico: Campo protettivo, Colpo psionico, ...), ognuno col suo
+ * bottone. Le funzioni sono pure e si provano con node; lo stile sta in styles/scheda-dnd-segni.css.
+ */
+
+/**
+ * Lo stato di un incantesimo che si prepara: "sempre", "preparato", "no". Null dove preparare non vuol dire niente
+ * (trucchetti, incantesimi innati o di un oggetto).
+ */
+export function statoPreparato(incantesimo) {
+  const s = incantesimo?.system ?? {};
+  if (!(Number(s.level) > 0)) return null;
+  if (!(s.canPrepare ?? (!s.method || s.method === "spell" || s.method === "pact"))) return null;
+  const p = Number(s.prepared ?? 0);
+  // la copia che dnd5e tiene per un oggetto che lancia (pergamena, bacchetta) si usa con l'oggetto: non e' «da preparare»
+  if (!p && incantesimo.flags?.dnd5e?.cachedFor) return null;
+  return p === 2 ? "sempre" : p > 0 ? "preparato" : "no";
+}
+
+export const CLASSI_PREPARATO = { sempre: "fs-prep fs-prep--sempre", preparato: "fs-prep", no: "fs-prep fs-prep--no" };
+
+/**
+ * I poteri di un oggetto con più attività di dnd5e, o [] se ne ha una sola (basta «Usa»). Armi e incantesimi no: lì
+ * la scelta la fa la finestra di dnd5e.
+ * @returns {{id:string, nome:string, tempo:string|null, quando:string|null, usi:string|null}[]}
+ */
+export function poteriDi(item) {
+  const acts = item?.system?.activities;
+  if (!acts?.[Symbol.iterator] || item.type === "weapon" || item.type === "spell" || item.system.identified === false) return [];
+  const usabili = Array.from(acts).filter(a => a.canUse !== false);
+  if (usabili.length < 2) return [];
+  return usabili.map(a => ({
+    id: a.id,
+    nome: a.name || item.name,
+    // «Azione» e' il caso normale e non si scrive
+    tempo: ["reaction", "bonus"].includes(a.activation?.type) ? a.labels?.activation || null : null,
+    quando: a.activation?.condition || null,
+    usi: Number(a.uses?.max) > 0 ? `${a.uses.value ?? 0}/${a.uses.max}` : null
+  }));
+}
+
+/** Il dado di una riserva («d6»), se gli usi dell'oggetto sono i dadi di una scala: @scale.psi-warrior.die.number. */
+export function dadoRiserva(item, scale) {
+  const m = /^@scale\.([\w-]+)\.([\w-]+)\.number$/.exec(String(item?._source?.system?.uses?.max ?? "").trim());
+  const facce = m && Number(scale?.[m[1]]?.[m[2]]?.faces);
+  return facce ? `d${facce}` : null;
+}
