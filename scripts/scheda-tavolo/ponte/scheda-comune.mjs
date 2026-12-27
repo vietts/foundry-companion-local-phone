@@ -12,10 +12,17 @@ import { testoPiano } from "./comune.mjs";
 
 export const VERSIONE_SCHEDA = 1;
 
+/** Un oggetto magico che il PG non ha ancora identificato (dnd5e): di suo si sa solo quello che il master lascia vedere. */
+export const ignoto = (o) => o?.system?.identified === false;
+
+/** I blocchi «segreto» di Foundry non ancora rivelati: li vede solo il master, nella scheda del PG non entrano. */
+const SEGRETO = /<section\b(?![^>]*\brevealed\b)[^>]*\bclass="[^"]*\bsecret\b[^"]*"[^>]*>[\s\S]*?<\/section>/gi;
+
 /** Testo piano su più righe dalla descrizione di un oggetto (stringa o `{ value }`). */
 export function testoDi(oggetto, nome = "", arricchisci = null) {
-  const d = oggetto?.system?.description;
-  return testoPiano(typeof d === "string" ? d : d?.value, { nome, arricchisci });
+  const d = ignoto(oggetto) ? oggetto.system.unidentified?.description : oggetto?.system?.description;
+  const html = String((typeof d === "string" ? d : d?.value) ?? "").replace(SEGRETO, "");
+  return testoPiano(html, { nome, arricchisci }) || (ignoto(oggetto) ? "Da identificare." : "");
 }
 
 /** Il pezzo comune. `chi` porta i campi che ogni sistema legge a modo suo. */
@@ -60,6 +67,7 @@ export function voceInventario(o, nomePg, arricchisci = null) {
  * scrivere quando se ne spende una.
  */
 export function usiDi(o) {
+  if (ignoto(o)) return null; // le cariche direbbero cosa fa
   const attivita = Object.entries(o.system?.activities ?? {});
   for (const [chiave, u] of [[null, o.system?.uses ?? o.system?.resource], ...attivita.map(([k, a]) => [a?._id ?? k, a?.uses])]) {
     const max = Number(u?.max);
