@@ -279,6 +279,14 @@ test("cariche: toccare una casella scrive gli usi spesi sull'oggetto o sulla sua
   scheda.capacita[1].usi = primaSeconda;
 });
 
+test("ispirazione eroica: toccare il pallino la mette e la toglie sul PG", async () => {
+  scheda.dnd.ispirazione = false;
+  const { actor, content } = await apri();
+  clic(content.querySelector('.fila[data-risorsa="ispirazione"] .casella'));
+  assert.deepEqual(actor.chiamate.at(-1), ["update", { "system.attributes.inspiration": true }]);
+  delete scheda.dnd.ispirazione;
+});
+
 /* ---------------- trascinare oggetti ---------------- */
 function dnd5eFinto() {
   const visti = [];

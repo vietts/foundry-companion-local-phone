@@ -1,4 +1,4 @@
-// COPIA di tavolo-daggerheart/.deploy/portale/schede-dh.mjs (origin/main): non modificare qui,
+// COPIA di tavolo-daggerheart/.deploy/portale/schede-dh.mjs (feat/schede-competenze): non modificare qui,
 // cambia l'originale e rifai `node tools/sincronizza-scheda.mjs`.
 // La pagina Schede: la scheda di un PG Daggerheart (la forma `scheda` del modulo ponte-dashboard). Puro.
 // `opz.img(percorso)` da' l'URL di un'immagine di Foundry (o null), `opz.artCarta(nome)` l'arte di una carta.

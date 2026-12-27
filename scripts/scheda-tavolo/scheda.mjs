@@ -339,14 +339,15 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
   /** Le file di slot diventano cliccabili per chi puo' modificare l'attore. */
   #preparaSlot() {
     if (!this.isEditable) return;
-    for (const fila of this.#radice.querySelectorAll('.fila[data-risorsa^="slot-"], .fila[data-risorsa^="uso-"]')) {
+    for (const fila of this.#radice.querySelectorAll('.fila[data-risorsa^="slot-"], .fila[data-risorsa^="uso-"], .fila[data-risorsa="ispirazione"]')) {
       const uso = percorsoUso(fila.dataset.risorsa);
-      if (!uso && !percorsoSlot(fila.dataset.risorsa)) continue;
+      const ispirazione = fila.dataset.risorsa === "ispirazione";
+      if (!uso && !ispirazione && !percorsoSlot(fila.dataset.risorsa)) continue;
       fila.classList.add("fs-cliccabile");
       fila.querySelectorAll(".casella").forEach((c, i) => {
         c.setAttribute("role", "button");
         c.setAttribute("tabindex", "0");
-        c.setAttribute("aria-label", uso ? `${fila.closest(".carica")?.querySelector(".carica-nome")?.textContent} ${i + 1}` : `Slot ${i + 1}`);
+        c.setAttribute("aria-label", ispirazione ? fila.querySelector(".fila-nome").textContent : uso ? `${fila.closest(".carica")?.querySelector(".carica-nome")?.textContent} ${i + 1}` : `Slot ${i + 1}`);
       });
     }
   }
@@ -402,6 +403,10 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     if (!casella || !this.isEditable) return false;
     const fila = casella.closest(".fila");
     const n = [...fila.querySelectorAll(".casella")].indexOf(casella) + 1;
+    if (fila.dataset.risorsa === "ispirazione") {
+      this.actor.update({ "system.attributes.inspiration": !foundry.utils.getProperty(this.actor, "system.attributes.inspiration") });
+      return true;
+    }
     const uso = percorsoUso(fila.dataset.risorsa);
     if (uso) {
       // dnd5e conta gli usi spesi, le caselle piene sono quelli rimasti
