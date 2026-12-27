@@ -11,11 +11,15 @@
  * prepared). Everyone else prepares straight from the class list. Always-prepared spells (subclass, feats) are shown
  * but locked and do not count, as on the sheet.
  *
+ * Features with picks of their own (Pact of the Tome, Mystic Arcanum…) get a tab each: see spell-rules.mjs.
+ *
  * It opens by itself when a level up of a caster class ends (any client: phone or desktop), from the companion's
  * spellbook, and from the desktop character sheet's header menu.
  */
 import { MODULE_ID, log } from "../constants.mjs";
 import { vesti } from "../scheda-tavolo/tema.mjs";
+import { bookAfterLevelUp, bookTarget, cantripsInScale, hasSavant, outsideSource } from "./spell-book.mjs";
+import { asPoolSpell, newlyOver, poolOf, slotFor, spellFeatures, spellPools } from "./spell-rules.mjs";
 
 const t = key => game.i18n.localize(key);
 const f = (key, data) => game.i18n.format(key, data);
@@ -84,14 +88,11 @@ export function spellSources(actor) {
   return out;
 }
 
-/** "Cantrips known" is a scale value; its identifier is not always set, so look for it by name in both scales. */
+/** "Cantrips known" from the first of the two scales that has it. */
 function cantripsKnown(actor, cls, sub) {
   for (const id of [sub?.identifier, cls.identifier]) {
-    const scale = id && actor.system.scale?.[id];
-    if (!scale) continue;
-    const key = Object.keys(scale).find(k => /cantrip|trucchett/i.test(k));
-    const value = key && Number(scale[key]?.value ?? scale[key]);
-    if (Number.isFinite(value)) return value;
+    const value = cantripsInScale(id && actor.system.scale?.[id]);
+    if (value != null) return value;
   }
   return null;
 }
@@ -111,11 +112,18 @@ function maxSpellLevel(actor, pact) {
   return 0;
 }
 
-/** 2024 wizard: six level 1 spells in the book at level 1, two more each level. */
-const bookSize = level => 4 + 2 * level;
-
 /** Same spell, whether it came from the Italian or the English compendium: the identifier is shared. */
 const spellKey = doc => doc.system?.identifier || fold(doc.name);
+
+/**
+ * Not an always-prepared spell by its own data: Spell Mastery and Signature Spells mark a book spell as always prepared
+ * with an enchantment, and it stays in the book.
+ */
+const isBookSpell = item => (item._source?.system?.prepared ?? item.system.prepared) !== 2 && !item.flags?.[MODULE_ID]?.pool;
+
+/** Spells in the wizard's book: the class's own leveled spells, without always-prepared ones and what feats grant. */
+const inBook = (actor, tags) => actor.items.filter(i => i.type === "spell" && i.system.level > 0 && isBookSpell(i)
+  && (!i.system.sourceItem || tags.has(i.system.sourceItem)) && !outsideSource(actor, i)).length;
 
 /* ---------------- Window ---------------- */
 
@@ -169,36 +177,65 @@ class SpellStep {
     this.root = null;
     this.rows = [];
     this.query = "";
+    this.pools = spellPools(actor, source.cls.identifier, source.cls.system.levels, source.maxLevel);
+    this.features = spellFeatures(actor, source.cls.identifier);
+    /** The tab on screen: null for the class, or a pool. */
+    this.tab = null;
   }
 
   /* ----- Data ----- */
 
-  async load() {
-    const { list, maxLevel } = this.source;
-    // Level and school are not in the list's index: read them from each pack's index.
-    const byPack = new Map();
-    for (const e of list.indexes) {
-      if (!byPack.has(e.pack)) byPack.set(e.pack, []);
-      byPack.get(e.pack).push(e);
-    }
-    const entries = [];
-    for (const [packId, list] of byPack) {
-      const pack = game.packs.get(packId);
-      if (!pack) continue;
-      const index = await pack.getIndex({ fields: ["system.level", "system.school", "system.identifier"] });
-      for (const e of list) {
+  /** The spells of some class lists, each once: { uuid, name, img, system, list }. The first list wins. */
+  async #entries(ids) {
+    const registry = globalThis.dnd5e.registry.spellLists;
+    const own = this.source.list;
+    const find = id => id === null ? own : registry.forType("class", id);
+    // Right after a page load the other classes' lists may still be on their way.
+    for (let i = 0; ids.some(id => !find(id)) && i < 20; i++) await new Promise(resolve => setTimeout(resolve, 500));
+    const out = new Map();
+    const indexes = new Map();
+    for (const id of ids) {
+      const list = find(id);
+      if (!list) continue;
+      for (const e of list.indexes) {
+        // Level and school are not in the list's index: read them from each pack's index.
+        const pack = game.packs.get(e.pack);
+        if (!pack) continue;
+        if (!indexes.has(pack)) indexes.set(pack, await pack.getIndex({ fields: ["system.level", "system.school", "system.identifier", "system.properties"] }));
+        const index = indexes.get(pack);
         const full = index.get(e._id);
-        if (full) entries.push({ ...full, uuid: e.uuid });
+        const key = full && spellKey(full);
+        if (full && !out.has(key)) out.set(key, { ...full, uuid: e.uuid, list });
       }
     }
+    return [...out.values()];
+  }
+
+  async load() {
+    const { maxLevel } = this.source;
+    const extra = this.features.filter(f => f.rule.extend).flatMap(f => f.rule.lists);
+    const entries = await this.#entries([null, ...extra]);
 
     const owned = new Map();
     // Spells from before sourceItem (old or imported sheets) are matched by name/identifier or compendium source,
     // so a spell the character has is never offered again (choosing it made a second copy).
     const loose = new Map();
     const bySource = new Map();
+    // Always ready thanks to a feat or the species: not counted, but said on the row, so nobody spends a pick on it.
+    const elsewhere = new Map();
+    const pooled = new Map(this.pools.map(p => [p, new Map()]));
     for (const item of this.actor.items) {
       if (item.type !== "spell") continue;
+      const pool = poolOf(this.pools, item, MODULE_ID);
+      if (pool) {
+        pooled.get(pool).set(spellKey(item), item);
+        continue;
+      }
+      const outside = outsideSource(this.actor, item);
+      if (outside) {
+        if (item.system.prepared === 2 && !item.flags?.dnd5e?.cachedFor) elsewhere.set(spellKey(item), outside.name ?? "");
+        continue;
+      }
       if (this.source.tags.has(item.system.sourceItem)) owned.set(spellKey(item), item);
       else if (!item.system.sourceItem) {
         loose.set(spellKey(item), item);
@@ -216,46 +253,113 @@ class SpellStep {
       const item = owned.get(key) ?? bySource.get(e.uuid) ?? loose.get(key);
       // Spells above the castable level stay hidden, unless the character already has them.
       if (level > maxLevel && !item) continue;
+      // Magical Secrets opens the other lists to prepared spells, not to cantrips.
+      if (e.list !== this.source.list && level === 0 && !item) continue;
       seen.add(key);
       this.rows.push(this.#row(e.uuid, e.name, e.img, level, e.system?.school, item, e.system?.identifier));
+      const row = this.rows.at(-1);
+      if (!item && elsewhere.has(key)) row.elsewhere = elsewhere.get(key);
+      if (e.list !== this.source.list) row.list = e.list.name;
     }
     // Class spells on the sheet that are not on the list (another book, a homebrew): shown, never touched.
     for (const [key, item] of owned) {
       if (seen.has(key)) continue;
       this.rows.push({ ...this.#row(item.uuid, item.name, item.img, item.system.level ?? 0, item.system.school, item, item.system.identifier), locked: true });
     }
+    for (const [pool, had] of pooled) this.rows.push(...await this.#poolRows(pool, had, elsewhere));
     this.rows.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, game.i18n.lang));
+  }
+
+  /** Rows of a feature's own picks: chosen or not, nothing in between. */
+  async #poolRows(pool, had, elsewhere) {
+    const rows = [];
+    const add = (e, item) => {
+      const level = e.system?.level ?? 0;
+      const row = this.#row(e.uuid, e.name, e.img, level, e.system?.school, item, e.system?.identifier);
+      const slot = slotFor(pool, level, [...(e.system?.properties ?? [])].includes("ritual"));
+      const state = item ? "chosen" : "none";
+      rows.push(Object.assign(row, { pool, slot, from: state, state, locked: false, list: pool.lists.length > 1 ? e.list?.name : null }));
+      if (!item && elsewhere.has(row.key)) row.elsewhere = elsewhere.get(row.key);
+    };
+    const seen = new Set();
+    for (const e of await this.#entries(pool.lists)) {
+      const key = spellKey(e);
+      const item = had.get(key);
+      if (!item && slotFor(pool, e.system?.level ?? 0, [...(e.system?.properties ?? [])].includes("ritual")) < 0) continue;
+      seen.add(key);
+      add(e, item);
+    }
+    for (const [key, item] of had) if (!seen.has(key)) add(item, item);
+    return rows;
   }
 
   #row(uuid, name, img, level, school, item, identifier) {
     const prepared = item?.system.prepared ?? 0;
-    // Always prepared first: a cantrip granted by the subclass is locked and does not count, like a leveled spell.
-    const state = !item ? "none" : prepared === 2 ? "always" : level === 0 ? "known" : prepared ? "prepared" : "book";
-    // The search also knows the English name, from the identifier ("faerie-fire" finds Luminescenza).
-    const search = fold(`${name} ${String(identifier ?? "").replaceAll("-", " ")}`);
     // Granted by an advancement (level up): forgetting it would delete an item the advancement still points at.
     const granted = !!item?.flags?.dnd5e?.advancementOrigin;
-    return { uuid, name, img, level, school, item, search, from: state, state, locked: state === "always" || granted };
+    // Always prepared first: a cantrip granted by the subclass is locked and does not count, like a leveled spell.
+    // dnd5e grants some of them without marking them prepared (the illusionist's Minor Illusion).
+    const state = !item ? "none" : prepared === 2 || (level === 0 && granted) ? "always" : level === 0 ? "known" : prepared ? "prepared" : "book";
+    // The search also knows the English name, from the identifier ("faerie-fire" finds Luminescenza).
+    const search = fold(`${name} ${String(identifier ?? "").replaceAll("-", " ")}`);
+    const inBook = state === "always" && level > 0 && !granted && isBookSpell(item);
+    return { key: identifier || fold(name), pool: null, inBook, uuid, name, img, level, school, item, search, from: state, state, locked: state === "always" || granted };
   }
 
   /* ----- Counters ----- */
 
   counts() {
-    const rows = this.rows;
-    const cantrips = rows.filter(r => r.level === 0 && r.state === "known").length;
-    const prepared = rows.filter(r => r.level > 0 && r.state === "prepared").length;
-    const book = rows.filter(r => r.level > 0 && ["book", "prepared"].includes(r.state)).length;
+    return this.#count("state");
+  }
+
+  /** The class's numbers, now ("state") or as they were on opening ("from"). */
+  #count(when) {
+    const rows = this.rows.filter(r => !r.pool);
+    const cantrips = rows.filter(r => r.level === 0 && r[when] === "known").length;
+    const prepared = rows.filter(r => r.level > 0 && r[when] === "prepared").length;
+    const book = rows.filter(r => r.level > 0 && (r.inBook || ["book", "prepared"].includes(r[when]))).length;
     return { cantrips, prepared, book };
+  }
+
+  /** A pool's picks, slot by slot: [{ slot, n, before }]. */
+  poolCounts(pool) {
+    const n = (i, when) => this.rows.filter(r => r.pool === pool && r.slot === i && r[when] === "chosen").length;
+    return pool.slots.map((slot, i) => ({ slot, n: n(i, "state"), before: n(i, "from") }));
+  }
+
+  slotLabel(slot) {
+    if (slot.max === 0) return t("FCP.Spells.Cantrips");
+    if (slot.ritual) return f("FCP.Spells.Slot.Rituals", { n: slot.max });
+    return slot.min === slot.max ? f("FCP.Spells.Slot.Level", { n: slot.max }) : t("FCP.Spells.Slot.Any");
+  }
+
+  tooMany() {
+    const c = this.counts();
+    const b = this.#count("from");
+    const l = this.limits();
+    return newlyOver(c.cantrips, l.cantrips, b.cantrips) || newlyOver(c.prepared, l.prepared, b.prepared)
+      || this.pools.some(p => this.poolCounts(p).some(({ slot, n, before }) => newlyOver(n, slot.count, before)));
   }
 
   limits() {
     const { cantrips, prepared, book, cls } = this.source;
-    return { cantrips, prepared, book: book ? bookSize(cls.system.levels) : null };
+    return { cantrips, prepared, book: book ? bookTarget(cls.system.levels, hasSavant(this.actor), this.actor.getFlag(MODULE_ID, "spellbook")?.[cls.id]) : null };
   }
 
   /** Which way a tap moves a spell, or a reason it cannot. */
   next(row) {
     if (row.locked) return null;
+    // The same spell picked in two tabs would be a wasted pick. In the book it is only written down, not ready.
+    if (row.state === "none") {
+      const twin = this.rows.find(r => r !== row && r.pool !== row.pool && r.key === row.key && !["none", "book"].includes(r.state));
+      if (twin) return { warn: f("FCP.Spells.Twin", { name: row.name, where: twin.pool?.name ?? this.source.cls.name }) };
+    }
+    if (row.pool) {
+      if (row.state === "chosen") return { state: "none" };
+      const c = this.poolCounts(row.pool)[row.slot];
+      if (!c) return null;
+      return c.n >= c.slot.count ? { warn: f("FCP.Spells.FullPool", { max: c.slot.count, what: this.slotLabel(c.slot) }) } : { state: "chosen" };
+    }
     const c = this.counts();
     const l = this.limits();
     if (row.level === 0) {
@@ -321,8 +425,9 @@ class SpellStep {
           <span class="fcp-pk-kicker">${escape(f("FCP.Spells.Kicker", { cls: clsName, n: cls.system.levels }))}</span>
           <h2>${escape(this.actor.name)}</h2>
         </div>
+        <nav class="fcp-ss-tabs"></nav>
         <div class="fcp-ss-counters"></div>
-        <p class="fcp-ss-help">${escape(t(this.source.book ? "FCP.Spells.HelpBook" : "FCP.Spells.Help"))}</p>
+        <p class="fcp-ss-help"></p>
         <input type="search" class="fcp-pk-search" placeholder="${escape(t("FCP.Picker.Search"))}" autocomplete="off">
       </header>
       <div class="fcp-pk-list"></div>
@@ -339,24 +444,53 @@ class SpellStep {
       this.query = event.target.value;
       this.renderList();
     });
+    root.querySelector(".fcp-ss-tabs").addEventListener("click", event => {
+      const i = event.target.closest("[data-tab]")?.dataset.tab;
+      if (i === undefined) return;
+      this.tab = this.pools[i] ?? null;
+      this.renderList();
+      this.renderCounters();
+      this.root.querySelector(".fcp-pk-list").scrollTop = 0;
+    });
     root.querySelector("[data-cancel]").addEventListener("click", () => this.close());
     root.querySelector("[data-confirm]").addEventListener("click", () => this.apply());
     root.querySelector(".fcp-pk-list").addEventListener("click", event => this.#onClick(event));
   }
 
+  /** Tabs only when a feature has picks of its own, with how many are left; and the line of help of the open tab. */
+  #renderTabs() {
+    const tab = (i, pool, name, left) => `<button type="button" class="fcp-ss-tab${this.tab === pool ? " active" : ""}" data-tab="${i}"
+      aria-pressed="${this.tab === pool}">${escape(name)}${left ? ` <b>${left}</b>` : ""}</button>`;
+    const left = p => this.poolCounts(p).reduce((sum, { slot, n }) => sum + Math.max(0, slot.count - n), 0);
+    this.root.querySelector(".fcp-ss-tabs").innerHTML = !this.pools.length ? ""
+      : tab(-1, null, this.source.cls.name, 0) + this.pools.map((p, i) => tab(i, p, p.name, left(p))).join("");
+    const savant = this.features.find(x => x.rule.savant);
+    const help = this.tab ? [f(this.tab.free ? "FCP.Spells.HelpFree" : "FCP.Spells.HelpPool", { name: this.tab.name })] : [
+      t(this.source.book ? "FCP.Spells.HelpBook" : "FCP.Spells.Help"),
+      savant && f("FCP.Spells.HelpSavant", { name: savant.item.name, school: CONFIG.DND5E.spellSchools?.[savant.rule.savant]?.label ?? "" }),
+      ...this.features.filter(x => x.rule.extend).map(x => f("FCP.Spells.HelpExtend", { name: x.item.name }))
+    ];
+    this.root.querySelector(".fcp-ss-help").textContent = help.filter(Boolean).join(" ");
+  }
+
   renderCounters() {
+    this.#renderTabs();
     const c = this.counts();
     const l = this.limits();
-    const chip = (label, n, max, soft) => {
+    const chip = (label, n, max) => {
       const over = max != null && n > max;
       const left = max != null && n < max;
-      const cls = over ? (soft ? "warn" : "over") : left ? "open" : "full";
+      const cls = over ? "over" : left ? "open" : "full";
       return `<span class="fcp-ss-chip ${cls}"><b>${n}${max != null ? `/${max}` : ""}</b> ${escape(label)}</span>`;
     };
     const chips = [];
-    if (l.cantrips != null || c.cantrips) chips.push(chip(t("FCP.Spells.Cantrips"), c.cantrips, l.cantrips));
-    if (l.book != null) chips.push(chip(t("FCP.Spells.Book"), c.book, l.book, true));
-    if (l.prepared != null || c.prepared) chips.push(chip(t("FCP.Spells.Prepared"), c.prepared, l.prepared));
+    if (this.tab) for (const { slot, n } of this.poolCounts(this.tab)) chips.push(chip(this.slotLabel(slot), n, slot.count));
+    else {
+      if (l.cantrips != null || c.cantrips) chips.push(chip(t("FCP.Spells.Cantrips"), c.cantrips, l.cantrips));
+      // More than the levels give is fine (copied from a scroll or another book): just the number, no limit to exceed.
+      if (l.book != null) chips.push(chip(t("FCP.Spells.Book"), c.book, c.book > l.book ? null : l.book));
+      if (l.prepared != null || c.prepared) chips.push(chip(t("FCP.Spells.Prepared"), c.prepared, l.prepared));
+    }
     this.root.querySelector(".fcp-ss-counters").innerHTML = chips.join("");
 
     // Footer: what is still to choose, as in BG3 ("2 spells left to learn").
@@ -364,11 +498,14 @@ class SpellStep {
     if (l.cantrips != null && c.cantrips < l.cantrips) todo.push(l.cantrips - c.cantrips === 1 ? t("FCP.Spells.LeftCantrip") : f("FCP.Spells.LeftCantrips", { n: l.cantrips - c.cantrips }));
     if (l.book != null && c.book < l.book) todo.push(f("FCP.Spells.LeftBook", { n: l.book - c.book }));
     if (l.prepared != null && c.prepared < l.prepared) todo.push(f("FCP.Spells.LeftPrepared", { n: l.prepared - c.prepared }));
+    for (const p of this.pools) {
+      const left = this.poolCounts(p).reduce((sum, { slot, n }) => sum + Math.max(0, slot.count - n), 0);
+      if (left) todo.push(f("FCP.Spells.LeftPool", { n: left, name: p.name }));
+    }
     const n = this.changes().length;
     const text = todo.length ? todo.join(" · ") : t("FCP.Spells.AllChosen");
     this.root.querySelector(".fcp-pk-count").textContent = n ? `${text} — ${f("FCP.Spells.Changes", { n })}` : text;
-    this.root.querySelector("[data-confirm]").disabled = !n
-      || (l.cantrips != null && c.cantrips > l.cantrips) || (l.prepared != null && c.prepared > l.prepared);
+    this.root.querySelector("[data-confirm]").disabled = !n || this.tooMany();
   }
 
   /**
@@ -377,7 +514,7 @@ class SpellStep {
    */
   renderList() {
     const q = fold(this.query);
-    const rows = q ? this.rows.filter(r => r.search.includes(q)) : this.rows;
+    const rows = this.rows.filter(r => r.pool === this.tab && (!q || r.search.includes(q)));
     const mine = rows.filter(r => this.isMine(r));
     const rest = rows.filter(r => !this.isMine(r));
     const byLevel = list => {
@@ -407,12 +544,14 @@ class SpellStep {
   rowHtml(r) {
     const school = CONFIG.DND5E.spellSchools?.[r.school]?.label;
     const changed = r.state !== r.from;
+    const have = r.elsewhere == null ? null : r.elsewhere ? f("FCP.Spells.Elsewhere", { name: r.elsewhere }) : t("FCP.Spells.ElsewhereUnknown");
+    const sub = [school, r.list, have].filter(Boolean).join(" · ");
     return `<li class="fcp-pk-row fcp-ss-row is-${r.state}${changed ? " changed" : ""}${r.locked ? " locked" : ""}" data-uuid="${escape(r.uuid)}">
       <button type="button" class="fcp-pk-choose" data-pick ${r.locked ? "disabled" : ""}>
         <img src="${escape(r.img)}" alt="">
         <span class="fcp-pk-text">
           <span class="fcp-pk-name">${escape(r.name)}</span>
-          ${school ? `<span class="fcp-pk-sub">${escape(school)}</span>` : ""}
+          ${sub ? `<span class="fcp-pk-sub">${escape(sub)}</span>` : ""}
         </span>
         <span class="fcp-ss-state">${escape(this.stateLabel(r))}</span>
       </button>
@@ -425,6 +564,7 @@ class SpellStep {
     const isNew = r.from === "none" && r.state !== "none";
     switch (r.state) {
       case "known": return t(isNew ? "FCP.Spells.State.NewKnown" : "FCP.Spells.State.Known");
+      case "chosen": return t(isNew ? "FCP.Spells.State.NewKnown" : "FCP.Spells.State.Chosen");
       case "always": return t("FCP.Spells.State.Always");
       case "prepared": return t(isNew ? "FCP.Spells.State.NewPrepared" : "FCP.Spells.State.Prepared");
       case "book": return t(this.source.book ? (isNew ? "FCP.Spells.State.NewBook" : "FCP.Spells.State.Book") : "FCP.Spells.State.Unprepared");
@@ -435,7 +575,7 @@ class SpellStep {
   async #onClick(event) {
     const li = event.target.closest("[data-uuid]");
     if (!li) return;
-    const row = this.rows.find(r => r.uuid === li.dataset.uuid);
+    const row = this.rows.find(r => r.pool === this.tab && r.uuid === li.dataset.uuid);
     if (!row) return;
     if (event.target.closest("[data-info]")) return toggleDescription(li, row.item?.uuid ?? row.uuid);
     if (!event.target.closest("[data-pick]")) return;
@@ -489,6 +629,10 @@ class SpellStep {
       added.forEach(({ r, prepared }, i) => {
         if (!docs[i]) return;
         const item = game.items.fromCompendium(docs[i]);
+        if (r.pool) {
+          create.push(asPoolSpell(item, r.pool, { cls: this.source.cls.identifier, method, moduleId: MODULE_ID }));
+          return;
+        }
         // dnd5e 6: method and prepared drive the "prepared" counter; sourceItem ties the spell to its class.
         if (r.level > 0) {
           item.system.method = method;
@@ -552,9 +696,16 @@ export function installSpellStep() {
     const id = clsId && actor.items.get(clsId)?.type === "class" ? clsId : null;
     if (!id) return;
     // Let the sheet settle on the new level (slots, scale values) before reading the counters.
-    setTimeout(() => {
-      const sources = spellSources(actor);
-      if (sources.some(s => s.cls.id === id)) openSpellStep(actor, id);
+    const from = Math.min(...manager.steps.filter(s => s.type === "forward" && s.class?.item?.id === id).map(s => s.class.level)) - 1;
+    setTimeout(async () => {
+      const source = spellSources(actor).find(s => s.cls.id === id);
+      if (!source) return;
+      if (source.book) {
+        // Kept on the actor: closing the window and coming back later must not lose the picks of this level.
+        const saved = bookAfterLevelUp(inBook(actor, source.tags), from, source.cls.system.levels, hasSavant(actor));
+        await actor.setFlag(MODULE_ID, "spellbook", { [id]: saved });
+      }
+      openSpellStep(actor, id);
     }, 250);
   });
 
