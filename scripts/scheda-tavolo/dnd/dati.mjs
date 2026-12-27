@@ -5,6 +5,7 @@
 import { vistaDi } from "../ponte/vista.mjs";
 import { lettore } from "../ponte/comune.mjs";
 import { schedaDnd } from "../ponte/scheda-dnd5e.mjs";
+import { ordinaElenco, ordinaIncantesimi, statoPreparato } from "../poteri.mjs";
 import { classesToLevel } from "../../app/level-up.mjs";
 import { comandiDnd, disegnoDnd } from "./disegno.mjs";
 
@@ -19,6 +20,8 @@ export async function preparaDisegnoDnd(actor, adapter, { dadi = true, fissato =
   const t = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
   const vista = await vistaDi(actor);
   const scheda = schedaDnd(vista, lettore(vista, [], actor.name));
+  const spells = ordinaIncantesimi(actor.items.filter(i => i.type === "spell"));
+  scheda.dnd.incantesimi.elenco = ordinaElenco(scheda.dnd.incantesimi.elenco, spells);
   const [mosse, zaino] = [await adapter.prepareActions(actor), await adapter.prepareInventory(actor)];
   const comandi = comandiDnd([mosse, zaino], { dadi });
   const altro = (id, testo, action) => (comandi[id] ??= []).push({ testo, primario: false, dati: { "data-action": action, "data-item-id": id } });
@@ -54,7 +57,7 @@ export async function preparaDisegnoDnd(actor, adapter, { dadi = true, fissato =
     nomeCar: id => game.i18n.localize(CONFIG.DND5E.abilities[id]?.label ?? id),
     oggetti: {
       armi: di(x => x === "weapon"), inventario: di(x => INVENTARIO.has(x)),
-      incantesimi: di(x => x === "spell"), capacita: di(x => x === "feat")
+      incantesimi: spells.map(i => ({ id: i.id, name: i.name, prep: statoPreparato(i) })), capacita: di(x => x === "feat")
     },
     condizioni: adapter.conditions(actor),
     effetti: actor.effects.filter(e => e.name && !e.disabled && !e.isSuppressed && !e.statuses?.size).map(e => e.name),
