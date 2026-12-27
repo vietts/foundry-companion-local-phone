@@ -251,6 +251,16 @@ summary.inc-livello-testa:focus-visible{outline:2px solid var(--testo);outline-o
 .riga--inc:first-child{border-top:0}
 .riga--inc .ic{flex:none;width:38px}
 .riga--inc .ic-mono{font-size:18px}
+.riga-cariche{font-size:13px;color:var(--testo)}
+.riga--inc .ic.ic--sempre::before{background:#e2b75a}
+.carica{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+.carica+.carica{border-top:1px solid var(--filo)}
+.carica-testo{display:flex;flex-direction:column;min-width:0}
+.carica-testo small{color:var(--testo-3)}
+.carica .fila{flex:none;gap:8px}
+.carica .fila :is(.fila-nome,.fila-conto){display:none}
+.carica .piena{background:var(--speranza);border-color:#f3dc9f}
+.carica-conto{font-weight:400}
 .riga--inc .riga-dettagli{white-space:normal}
 /* senza icona: l'iniziale (il nome e' gia' scritto accanto); resta il pallino dei preparati */
 .riga--inc .ic.senza-img::before{content:none}

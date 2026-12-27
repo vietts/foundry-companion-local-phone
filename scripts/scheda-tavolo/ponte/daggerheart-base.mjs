@@ -1,4 +1,4 @@
-// COPIA di foundry-ponte-dashboard/scripts/daggerheart-base.mjs (HEAD): non modificare qui,
+// COPIA di foundry-ponte-dashboard/scripts/daggerheart-base.mjs (origin/main): non modificare qui,
 // cambia l'originale e rifai `node tools/sincronizza-scheda.mjs`.
 /** Daggerheart: costanti e letture condivise fra il traduttore e la scheda completa. Puro. */
 import { elenco, segno } from "./comune.mjs";

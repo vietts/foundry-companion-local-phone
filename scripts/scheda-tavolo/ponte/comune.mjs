@@ -1,4 +1,4 @@
-// COPIA di foundry-ponte-dashboard/scripts/comune.mjs (HEAD): non modificare qui,
+// COPIA di foundry-ponte-dashboard/scripts/comune.mjs (origin/main): non modificare qui,
 // cambia l'originale e rifai `node tools/sincronizza-scheda.mjs`.
 /**
  * Ponte dashboard: i pezzi comuni ai traduttori. Puro: niente Foundry, niente rete.
