@@ -124,12 +124,14 @@ function gittata(r, etichetta) {
 
 /**
  * L'oggetto da cui arriva un incantesimo che non è della classe: talento, specie, sottoclasse, oggetto magico.
- * `system.sourceItem` è «tipo:identificatore».
+ * `system.sourceItem` è «tipo:identificatore», e due oggetti possono avere lo stesso (Iniziato alla magia preso due
+ * volte): `origine` è l'id di quello che l'ha concesso.
  */
 function fonteDi(o, oggetti) {
   const [tipo, nome] = String(o.system?.sourceItem ?? "").split(":");
   if (!nome || tipo === "class") return null;
-  return oggetti.find((x) => x.type === tipo && x.system?.identifier === nome) ?? null;
+  const candidati = oggetti.filter((x) => x.type === tipo && x.system?.identifier === nome);
+  return candidati.find((x) => x._id === o.origine) ?? (candidati.length === 1 ? candidati[0] : null);
 }
 
 function incantesimo(o, nomePg, vista, oggetti) {
