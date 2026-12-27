@@ -21,6 +21,32 @@ export function statoPreparato(incantesimo) {
 export const CLASSI_PREPARATO = { sempre: "fs-prep fs-prep--sempre", preparato: "fs-prep", no: "fs-prep fs-prep--no" };
 
 /**
+ * L'ordine degli incantesimi nella scheda: per livello, prima quelli pronti (preparati, innati, da un oggetto), poi
+ * quelli da preparare; dentro ogni gruppo in ordine alfabetico.
+ */
+export function ordinaIncantesimi(items) {
+  const gruppo = i => Number(statoPreparato(i) === "no");
+  return [...items].sort((a, b) => Number(a.system?.level ?? 0) - Number(b.system?.level ?? 0)
+    || gruppo(a) - gruppo(b) || a.name.localeCompare(b.name, "it"));
+}
+
+/**
+ * Lo stesso ordine sull'elenco del ponte, che non porta l'id: ogni voce prende l'oggetto con lo stesso nome e livello.
+ * Cosi' le righe disegnate e gli oggetti restano nello stesso ordine, e i doppioni si abbinano giusti.
+ */
+export function ordinaElenco(elenco, items) {
+  const resto = [...elenco];
+  const ordinati = [];
+  for (const i of ordinaIncantesimi(items)) {
+    const n = resto.findIndex(x => x.nome === i.name && x.livello === Number(i.system?.level ?? 0)
+      && Boolean(x.preparato) === Boolean(i.system?.prepared));
+    if (n >= 0) ordinati.push(...resto.splice(n, 1));
+  }
+  // una voce senza oggetto non deve sparire: in fondo al suo livello
+  return [...ordinati, ...resto].sort((a, b) => a.livello - b.livello);
+}
+
+/**
  * I poteri di un oggetto con più attività di dnd5e, o [] se ne ha una sola (basta «Usa»). Armi e incantesimi no: lì
  * la scelta la fa la finestra di dnd5e.
  * @returns {{id:string, nome:string, tempo:string|null, quando:string|null, usi:string|null}[]}

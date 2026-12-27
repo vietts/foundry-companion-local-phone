@@ -37,6 +37,17 @@ const PREPARANO_DOPO_RIPOSO = new Set(["cleric", "druid", "wizard", "paladin", "
 export const preparaDopoRiposo = identificatore => PREPARANO_DOPO_RIPOSO.has(String(identificatore ?? "").toLowerCase());
 
 /**
+ * Umani 2024, tratto «Intraprendente» (resourceful): Ispirazione eroica a ogni riposo lungo. dnd5e la lascia scrivere a
+ * mano. Si aggiunge ai dati del riposo prima che li salvi (hook dnd5e.preRestCompleted), con qualsiasi scheda.
+ */
+export function ispirazioneDopoRiposo(actor, result) {
+  if (!(result?.longRest || result?.type === "long") || actor?.type !== "character" || !result.updateData) return false;
+  if (![...(actor.items ?? [])].some(i => i.type === "feat" && i.system?.identifier === "resourceful")) return false;
+  result.updateData["system.attributes.inspiration"] = true;
+  return true;
+}
+
+/**
  * Chi vede la finestra degli incantesimi dopo un riposo lungo. Il riposo di gruppo lo fa il master per tutti, e nel
  * suo client arriva un riposo per ogni PG: lui la vede solo per i PG che non gioca nessuna giocatrice.
  */

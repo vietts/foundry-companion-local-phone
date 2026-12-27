@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { dadoRiserva, poteriDi, statoPreparato } from "../scripts/scheda-tavolo/poteri.mjs";
+import { dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, statoPreparato } from "../scripts/scheda-tavolo/poteri.mjs";
+import { ispirazioneDopoRiposo } from "../scripts/scheda-tavolo/regole.mjs";
 import { disegnoDnd } from "../scripts/scheda-tavolo/dnd/disegno.mjs";
 import { tutti } from "../scripts/scheda-tavolo/portale/schede-vista.mjs";
 
@@ -45,4 +46,27 @@ test("telefono: l'icona dell'incantesimo dice se è preparato", () => {
   assert.equal(con("fs-prep--no"), conta("no"));
   assert.equal(con("fs-prep--sempre"), conta("sempre"));
   assert.equal(con("fs-prep"), conta("no") + conta("sempre") + conta("preparato"));
+});
+
+test("ordine: per livello, prima i preparati, poi alfabetico; i doppioni restano abbinati", () => {
+  const i = (name, level, prepared, extra = {}) => ({ type: "spell", name, system: { level, prepared, canPrepare: true }, ...extra });
+  const items = [i("Scudo", 1, 1), i("Allarme", 1, 0), i("Èlan", 1, 1), i("Zona", 0, 1), i("Fato", 1, 2), i("Allarme", 1, 1), i("Ragnatela", 2, 0),
+    i("Vento", 2, 1), i("Bacchetta", 2, 0, { flags: { dnd5e: { cachedFor: ".Item.x" } } })];
+  const attesi = ["Zona 1", "Allarme 1", "Èlan 1", "Fato 2", "Scudo 1", "Allarme 0", "Bacchetta 0", "Vento 1", "Ragnatela 0"];
+  assert.deepEqual(ordinaIncantesimi(items).map(x => `${x.name} ${x.system.prepared}`), attesi);
+  const elenco = items.map(x => ({ nome: x.name, livello: x.system.level, preparato: Boolean(x.system.prepared), p: x.system.prepared }));
+  assert.deepEqual(ordinaElenco(elenco, items).map(x => `${x.nome} ${x.p}`), attesi);
+  assert.deepEqual(ordinaElenco([...elenco, { nome: "Orfano", livello: 1 }], items).map(x => x.nome).indexOf("Orfano"), 6, "in fondo al suo livello");
+});
+
+test("umani: il riposo lungo ridà l'Ispirazione eroica, il breve no, gli altri no", () => {
+  const pg = (...ids) => ({ type: "character", items: ids.map(identifier => ({ type: "feat", system: { identifier } })) });
+  const riposo = type => ({ type, longRest: type === "long", updateData: {} });
+  const lungo = riposo("long");
+  assert.equal(ispirazioneDopoRiposo(pg("skillful", "resourceful"), lungo), true);
+  assert.deepEqual(lungo.updateData, { "system.attributes.inspiration": true });
+  for (const [a, r] of [[pg("resourceful"), riposo("short")], [pg("skillful"), riposo("long")]]) {
+    assert.equal(ispirazioneDopoRiposo(a, r), false);
+    assert.deepEqual(r.updateData, {});
+  }
 });

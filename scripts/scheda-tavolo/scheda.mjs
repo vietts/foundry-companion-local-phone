@@ -28,10 +28,10 @@ import { abbinaOggetti, applicaAzione, azioniOggetto, contoSintonia, statoOggett
 const TIPI_INVENTARIO = new Set(["equipment", "loot", "consumable", "tool", "container", "backpack"]);
 /** Chi ha i bottoni Equipaggia / Sintonizza: armi e inventario, non incantesimi ne' capacita'. */
 const TIPI_EQUIP = new Set(["weapon", ...TIPI_INVENTARIO]);
-import { apriDopoRiposo, percorsoSlot, percorsoUso, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
+import { apriDopoRiposo, ispirazioneDopoRiposo, percorsoSlot, percorsoUso, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
-import { CLASSI_PREPARATO, dadoRiserva, poteriDi, statoPreparato } from "./poteri.mjs";
+import { CLASSI_PREPARATO, dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, statoPreparato } from "./poteri.mjs";
 import { assicuraStile, installaTemaWizard, sfondoUrl, usaSchedaTavolo } from "./tema.mjs";
 import { leggiTiro, segnaTiri, testiTiri, tira, usoDi } from "./tiri.mjs";
 import { evidenziaRilascio, protoDnd5e, tipiRifiutati } from "./trascina.mjs";
@@ -92,6 +92,8 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     try {
       const vista = await vistaDi(this.actor);
       context.scheda = schedaDnd(vista, lettore(vista, [], this.actor.name));
+      const inc = context.scheda.dnd.incantesimi;
+      inc.elenco = ordinaElenco(inc.elenco, this.actor.items.filter(i => i.type === "spell"));
     } catch (e) {
       console.error(`${MODULE_ID} | scheda del tavolo: dati non leggibili`, e);
       context.scheda = null;
@@ -191,7 +193,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const gruppi = [
       [".sez--armi .ic", items.filter(i => i.type === "weapon")],
       [".sez--inventario .ic", items.filter(i => TIPI_INVENTARIO.has(i.type))],
-      [".sez--incantesimi .riga--inc", items.filter(i => i.type === "spell")],
+      [".sez--incantesimi .riga--inc", ordinaIncantesimi(items.filter(i => i.type === "spell"))],
       [".sez--capacita .ic", items.filter(i => i.type === "feat")]
     ];
     for (const [sel, candidati] of gruppi) {
@@ -493,6 +495,7 @@ export function registraSchedaTavolo() {
     label: "FCP.SchedaTavolo.Etichetta"
   });
   installaTemaWizard();
+  Hooks.on("dnd5e.preRestCompleted", (actor, result) => { ispirazioneDopoRiposo(actor, result); });
   // Dopo un riposo lungo, chi prepara ogni giorno (mago, paladino, ranger...) trova subito la finestra degli
   // incantesimi: e' il momento in cui si cambiano. Gira solo nel client che ha fatto il riposo (vedi apriDopoRiposo).
   Hooks.on("dnd5e.restCompleted", (actor, result) => {
