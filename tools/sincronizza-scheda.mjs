@@ -36,7 +36,8 @@ const TESTI = [
   ["ponte", "test/esempi/scheda-daggerheart.json", "tests/fixtures/scheda-daggerheart.json"],
   ["portale", ".deploy/portale/schede-vista.mjs", "scripts/scheda-tavolo/portale/schede-vista.mjs"],
   ["portale", ".deploy/portale/schede-dnd.mjs", "scripts/scheda-tavolo/portale/schede-dnd.mjs"],
-  ["portale", ".deploy/portale/schede-dh.mjs", "scripts/scheda-tavolo/portale/schede-dh.mjs"]
+  ["portale", ".deploy/portale/schede-dh.mjs", "scripts/scheda-tavolo/portale/schede-dh.mjs"],
+  ["portale", ".deploy/portale/schede-dnd-tavolo.mjs", "scripts/scheda-tavolo/portale/schede-dnd-tavolo.mjs"]
 ];
 const BINARI = [
   ...["im-fell-english-latin-400-normal", "im-fell-english-latin-400-italic", "im-fell-english-sc-latin-400-normal"]
@@ -44,6 +45,8 @@ const BINARI = [
   ...[1, 2, 3, 4].map(n => ["portale", `.deploy/portale/assets/sfondi-schede/${n}.webp`, `assets/sfondi-schede/${n}.webp`])
 ];
 const CSS = ["portale", ".deploy/portale/schede.css", "styles/scheda-tavolo.css"];
+/** L'impaginazione della scheda D&D, che sul portale sta in un foglio a parte: si accoda al primo. */
+const CSS_DND = ".deploy/portale/schede-dnd.css";
 
 function leggi(fonte, percorso, binario = false) {
   const { repo, ref } = FONTI[fonte];
@@ -317,7 +320,7 @@ export function sincronizza({ controlla = false } = {}) {
     scrivi(a, a.endsWith(".json") ? testo : intestazione(fonte, da) + testo, controlla, diversi);
   }
   for (const [fonte, da, a] of BINARI) scrivi(a, leggi(fonte, da, true), controlla, diversi);
-  scrivi(CSS[2], trasformaCss(leggi(CSS[0], CSS[1])), controlla, diversi);
+  scrivi(CSS[2], trasformaCss(`${leggi(CSS[0], CSS[1])}\n${leggi(CSS[0], CSS_DND)}`), controlla, diversi);
   return diversi;
 }
 
