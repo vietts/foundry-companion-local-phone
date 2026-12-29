@@ -20,8 +20,10 @@ import { lettore } from "./ponte/comune.mjs";
 import { schedaDnd } from "./ponte/scheda-dnd5e.mjs";
 import { vistaDndTavolo } from "./portale/schede-dnd-tavolo.mjs";
 import { h } from "./portale/schede-vista.mjs";
+import { requisitiDi, segnaRequisiti } from "./componenti.mjs";
+import { casellaDenaro, salvaDenaro } from "./denaro.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta, rifaiConservando } from "./monta.mjs";
-import { applicaPf, pannelloPf } from "./pf.mjs";
+import { applicaPf, casellaTemp, pannelloPf, salvaTemp } from "./pf.mjs";
 import { abbinaOggetti, applicaAzione, azioniOggetto, contoSintonia, statoOggetto, suBottone, testiFoundry } from "./equip.mjs";
 
 /** Gli oggetti che il ponte mette nell'inventario (le armi stanno a parte): stessi tipi di ponte/scheda-dnd5e.mjs. */
@@ -31,7 +33,7 @@ const TIPI_EQUIP = new Set(["weapon", ...TIPI_INVENTARIO]);
 import { apriDopoRiposo, ispirazioneDopoRiposo, percorsoSlot, percorsoUso, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
-import { CLASSI_PREPARATO, dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, statoPreparato } from "./poteri.mjs";
+import { CLASSI_PREPARATO, dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, segnaFurtivo, statoPreparato } from "./poteri.mjs";
 import { assicuraStile, installaTemaWizard, sfondoUrl, usaSchedaTavolo } from "./tema.mjs";
 import { leggiTiro, segnaTiri, testiTiri, tira, usoDi } from "./tiri.mjs";
 import { evidenziaRilascio, protoDnd5e, tipiRifiutati } from "./trascina.mjs";
@@ -107,6 +109,8 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     let albero;
     try {
       albero = context.scheda ? vistaDndTavolo(context.scheda, { img: immagine }) : null;
+      if (albero) segnaFurtivo(albero, this.actor, "Attacco furtivo");
+      if (albero) segnaRequisiti(albero, requisitiDi(this.actor.items), (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k)));
     } catch (e) {
       console.error(`${MODULE_ID} | scheda del tavolo: disegno non riuscito`, e);
     }
@@ -125,6 +129,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     this.#preparaSlot();
     this.#preparaAzioni();
     this.#preparaPf();
+    this.#preparaDenaro();
     this.#preparaTiri();
     this.#preparaOggetti();
     this.#preparaPoteri();
@@ -148,6 +153,11 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     content.replaceChildren(this.#cornice);
     this.#cornice.addEventListener("click", ev => this.#clic(ev));
     this.#cornice.addEventListener("keydown", ev => this.#tasto(ev));
+    // PF temporanei: si salvano con Invio o uscendo dalla casella.
+    this.#cornice.addEventListener("change", ev => {
+      if (ev.target.matches(".fs-temp-casella")) this.#gioca(() => salvaTemp(this.actor, ev.target), "PF temporanei dalla scheda");
+      if (ev.target.matches(".fs-moneta-casella")) this.#gioca(() => salvaDenaro(this.actor, ev.target), "monete dalla scheda");
+    });
     evidenziaRilascio(this.#cornice, () => this.isEditable);
   }
 
@@ -359,8 +369,18 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     cuore.setAttribute("role", "button");
     cuore.setAttribute("tabindex", "0");
     cuore.setAttribute("aria-label", game.i18n.localize("FCP.PF.Titolo"));
+    casellaTemp(cuore, this.actor.system.attributes.hp.temp, game.i18n.localize("FCP.PF.Temporanei"));
     // Il pannello dei PF aperto segue i PF: dopo una ferita si ridisegna, con la casella al suo posto.
     if (!this.#pannello.hidden && this.#pannello.querySelector(".fs-pf")) this.#apriPf({ ridisegna: true });
+  }
+
+  /** Le monete diventano caselle per chi puo' modificare il PG. */
+  #preparaDenaro() {
+    if (!this.isEditable) return;
+    casellaDenaro(this.#radice, this.actor.system.currency, {
+      titolo: game.i18n.localize("FCP.PF.Denaro"),
+      sigle: Object.fromEntries(["pp", "gp", "ep", "sp", "cp"].map(m => [m, game.i18n.localize(CONFIG.DND5E.currencies?.[m]?.abbreviation ?? m)]))
+    });
   }
 
   #apriPf({ ridisegna = false } = {}) {
@@ -375,6 +395,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
   }
 
   #tasto(ev) {
+    if (ev.key === "Enter" && ev.target.matches?.(".fs-temp-casella, .fs-moneta-casella")) return ev.target.blur();
     if (ev.key === "Escape" && !this.#pannello.hidden) {
       ev.stopPropagation();
       return chiudiInfo(this.#pannello);

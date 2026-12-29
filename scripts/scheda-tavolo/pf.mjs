@@ -17,6 +17,45 @@ export const tempNuovi = (attuali, dati) => Math.max(Number(attuali) || 0, dati)
 /** I PF in grande e i temporanei (null se non ce ne sono). */
 export const righePf = hp => ({ grande: `${hp.value ?? 0} / ${hp.max ?? 0}`, temp: hp.temp > 0 ? hp.temp : null });
 
+/** PF temporanei scritti nella casella della scheda: vuoto = 0; null se non e' un numero da 0 a 999. */
+export function tempScritti(testo) {
+  const s = String(testo ?? "").trim();
+  return /^\d{0,3}$/.test(s) ? Number(s) : null;
+}
+
+/** La casella dei PF temporanei sotto il cuore (fuori dal cuore, che al clic apre il pannello). */
+export function casellaTemp(cuore, valore, etichetta) {
+  const doc = cuore.ownerDocument;
+  const colonna = doc.createElement("div");
+  colonna.className = "fs-pf-col";
+  const riga = doc.createElement("label");
+  riga.className = "fs-temp";
+  const input = doc.createElement("input");
+  input.type = "text";
+  input.inputMode = "numeric";
+  input.className = "fs-temp-casella";
+  input.name = "fs-pf-temp";
+  input.autocomplete = "off";
+  input.value = String(Number(valore) || 0);
+  input.setAttribute("aria-label", etichetta);
+  const nome = doc.createElement("span");
+  nome.textContent = etichetta;
+  riga.append(nome, input);
+  cuore.replaceWith(colonna);
+  colonna.append(cuore, riga);
+}
+
+/** Scrive il valore esatto (a differenza di «Dai come temporanei», qui si puo' anche abbassare o azzerare). */
+export async function salvaTemp(actor, casella) {
+  if (!actor?.isOwner) return;
+  const nuovo = tempScritti(casella.value);
+  if (nuovo === null) {
+    casella.value = String(Number(actor.system.attributes.hp.temp) || 0);
+    return;
+  }
+  await actor.update({ "system.attributes.hp.temp": nuovo });
+}
+
 /* ---------------- pannello (Foundry) ---------------- */
 
 const t = k => game.i18n.localize(k);

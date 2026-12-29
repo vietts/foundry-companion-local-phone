@@ -20,3 +20,19 @@
 .fs-potere:hover,.fs-potere:focus-visible{background:var(--testo);color:var(--notte);outline:none}
 :is(.fs-potere:hover,.fs-potere:focus-visible) small{color:var(--notte)}
 }
+
+/* PF temporanei: casella sotto il cuore, per chi può modificare il PG. */
+.fs-cornice:not(#fs-mai){
+.fs-pf-col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.fs-pf-col .stemma-sotto{display:none}
+.fs-temp{display:flex;align-items:center;gap:6px;font:400 12px var(--etichette);color:var(--testo-2);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.fs-temp-casella{all:unset;box-sizing:border-box;width:46px;height:28px;border:1px solid var(--filo-forte);border-radius:8px;background:var(--vetro-2);text-align:center;font:400 18px var(--titoli);color:var(--testo);cursor:text}
+.fs-temp-casella:focus{border-color:var(--testo)}
+/* Attacco furtivo: una riga intera sotto i quattro numeri. */
+.dato--furtivo{grid-column:1/-1;flex-direction:row;gap:10px}
+/* Monete: una casella per tipo. */
+.fs-monete{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fs-moneta{display:flex;flex-direction:column;align-items:center;gap:2px;font:400 12px var(--etichette);color:var(--testo-3)}
+.fs-moneta-casella{all:unset;box-sizing:border-box;width:100%;height:32px;border:1px solid var(--filo-forte);border-radius:8px;background:var(--vetro-2);text-align:center;font:400 18px var(--titoli);color:var(--testo);cursor:text}
+.fs-moneta-casella:focus{border-color:var(--testo)}
+}
