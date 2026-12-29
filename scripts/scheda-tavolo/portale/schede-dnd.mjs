@@ -27,8 +27,35 @@ function riga({ nome, immagine, info, dettagli }) {
     h('div', { class: 'riga-testo' }, h('span', { class: 'riga-nome' }, nome), h('span', { class: 'riga-dettagli' }, dettagli.filter(Boolean).join(' · '))))
 }
 
+/**
+ * Si puo' lanciare adesso? Trucchetti, preparati e sempre preparati si', e anche quelli che non si preparano (innati, a
+ * volonta', rituali: `modo`). Restano fuori quelli da slot o da patto non preparati.
+ */
+export const pronto = (x) => !x.livello || !!(x.preparato || x.sempre || (x.modo && x.modo !== 'pact'))
+
+/** Per livello, prima quelli pronti, poi gli altri; dentro ogni gruppo in ordine alfabetico (come nel modulo Foundry). */
+export const ordinaIncantesimi = (elenco) => [...elenco].sort((a, b) =>
+  a.livello - b.livello || pronto(b) - pronto(a) || String(a.nome).localeCompare(String(b.nome), 'it'))
+
+/** Il quadratino di un incantesimo non preparato e' in grigio, e il riquadro lo dice. */
+function quadratino(x, o) {
+  const ic = icona({
+    nome: x.nome,
+    immagine: o.img(x.icona),
+    info: {
+      titolo: x.nome,
+      sotto: [x.scuola, x.livello === 0 ? tr('trucchetto') : tr('livello {n}', { n: x.livello })].filter(Boolean).join(' · '),
+      righe: [[tr('Tempo'), val(x.tempo)], [tr('Gittata'), val(x.gittata)], [tr('Componenti'), val(x.componenti)],
+        ...(x.concentrazione ? [[tr('Concentrazione'), tr('sì')]] : []), ...(x.rituale ? [[tr('Rituale'), tr('sì')]] : [])],
+      testo: x.testo ?? '',
+    },
+  })
+  if (!pronto(x)) ic.props.class += ' ic--spenta'
+  return ic
+}
+
 function incantesimi(inc, o) {
-  const elenco = inc?.elenco ?? []
+  const elenco = ordinaIncantesimi(inc?.elenco ?? [])
   if (!elenco.length) return null
   const livelli = [...new Set(elenco.map((x) => x.livello))].sort((a, b) => a - b)
   const slotDi = new Map((inc.slot ?? []).map((s) => [s.livello, s]))
@@ -46,18 +73,7 @@ function incantesimi(inc, o) {
         h('div', { class: 'inc-livello-testa' },
           h('span', { class: 'inc-livello-nome' }, lv === 0 ? tr('Trucchetti') : tr('Livello {n}', { n: lv })),
           sl ? caselle(`slot-${lv}`, { valore: sl.valore, max: sl.max }, { forma: 'casella--tonda' }) : null),
-        h('div', { class: 'griglia' }, elenco.filter((x) => x.livello === lv).map((x) => icona({
-          nome: x.nome,
-          immagine: o.img(x.icona),
-          segnata: x.preparato,
-          info: {
-            titolo: x.nome,
-            sotto: [x.scuola, lv === 0 ? tr('trucchetto') : tr('livello {n}', { n: lv })].filter(Boolean).join(' · '),
-            righe: [[tr('Tempo'), val(x.tempo)], [tr('Gittata'), val(x.gittata)], [tr('Componenti'), val(x.componenti)],
-              ...(x.concentrazione ? [[tr('Concentrazione'), tr('sì')]] : []), ...(x.rituale ? [[tr('Rituale'), tr('sì')]] : [])],
-            testo: x.testo ?? '',
-          },
-        }))))
+        h('div', { class: 'griglia' }, elenco.filter((x) => x.livello === lv).map((x) => quadratino(x, o))))
     }))
 }
 
