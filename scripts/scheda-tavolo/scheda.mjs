@@ -22,6 +22,7 @@ import { vistaDndTavolo } from "./portale/schede-dnd-tavolo.mjs";
 import { h } from "./portale/schede-vista.mjs";
 import { requisitiDi, segnaRequisiti } from "./componenti.mjs";
 import { casellaDenaro, salvaDenaro } from "./denaro.mjs";
+import { AZIONI_ELIMINA, applicaElimina, azioniElimina } from "./elimina.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta, rifaiConservando } from "./monta.mjs";
 import { applicaPf, casellaTemp, pannelloPf, salvaTemp } from "./pf.mjs";
 import { abbinaOggetti, applicaAzione, azioniOggetto, contoSintonia, statoOggetto, suBottone, testiFoundry } from "./equip.mjs";
@@ -251,6 +252,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     // Con un uso, e' lui il bottone pieno: equipaggiare passa in secondo piano.
     if (uso) azioni.bottoni = [{ azione: "usa", testo: testiTiri()[uso], spento: false, primario: true },
       ...azioni.bottoni.map(a => ({ ...a, primario: false }))];
+    if (TIPI_EQUIP.has(item.type)) azioni.bottoni = [...azioni.bottoni, ...azioniElimina(item.system.quantity, this.#testiElimina())];
     const doc = this.#pannello.ownerDocument;
     const box = doc.createElement("div");
     box.className = "fs-ogg";
@@ -275,6 +277,11 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     // Subito sotto il titolo: e' la cosa da fare, la descrizione viene dopo.
     const dopo = [".info-righe", ".info-sotto", ".info-titolo"].map(q => this.#pannello.querySelector(q)).find(Boolean);
     (dopo ?? this.#pannello.querySelector(".info-corpo"))?.[dopo ? "after" : "append"](box);
+  }
+
+  #testiElimina() {
+    const t = k => game.i18n.localize(`FCP.Ogg.${k}`);
+    return { uno: t("TogliUno"), elimina: t("Elimina"), conferma: t("EliminaConferma") };
   }
 
   /** Un bottone per una sola attivita' dell'oggetto («Campo protettivo»), senza passare dalla scelta di dnd5e. */
@@ -325,6 +332,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
   async #azioneOggetto(b, ev) {
     const item = this.actor.items.get(b.closest(".fs-ogg")?.dataset.id);
     if (!item || b.disabled || !this.isEditable) return;
+    if (AZIONI_ELIMINA.has(b.dataset.fsOgg)) return this.#gioca(() => applicaElimina(item, b.dataset.fsOgg, b, this.#testiElimina()), "oggetto tolto dalla scheda");
     // Come la scheda di dnd5e: la sua finestra (livello dello slot, area, consumi), poi il messaggio in chat coi tiri.
     if (b.dataset.fsOgg === "usa") return this.#gioca(() => item.use({ event: ev }), "uso dalla scheda");
     try {

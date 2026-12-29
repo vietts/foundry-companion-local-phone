@@ -182,8 +182,8 @@ test("arma: «Attacca» pieno, poi Equipaggia", async () => {
   const { actor, content } = await apri();
   clic(icona(content, "armi", "Falcetto"));
   const bottoni = [...pannello(content).querySelectorAll("[data-fs-ogg]")];
-  assert.deepEqual(bottoni.map(b => b.textContent), ["Attacca", "Equipaggia"]);
-  assert.deepEqual(bottoni.map(b => b.classList.contains("fs-ogg-primario")), [true, false]);
+  assert.deepEqual(bottoni.map(b => b.textContent), ["Attacca", "Equipaggia", "Elimina"]);
+  assert.deepEqual(bottoni.map(b => b.classList.contains("fs-ogg-primario")), [true, false, false]);
   clic(bottoni[0]);
   await attesa();
   assert.equal(actor.items.get(actor.chiamate.find(c => c[0] === "use")[1]).name, "Falcetto");
@@ -200,10 +200,10 @@ test("capacità con attività: «Usa»; senza: niente", async () => {
 test("inventario: l'Olio si usa, lo Scudo si equipaggia soltanto (e resta il bottone pieno)", async () => {
   const { content } = await apri();
   clic(icona(content, "inventario", "Olio"));
-  assert.deepEqual([...pannello(content).querySelectorAll("[data-fs-ogg]")].map(b => b.textContent), ["Usa"]);
+  assert.deepEqual([...pannello(content).querySelectorAll("[data-fs-ogg]")].map(b => b.textContent), ["Usa", "Elimina"]);
   clic(icona(content, "inventario", "Scudo"));
   const b = [...pannello(content).querySelectorAll("[data-fs-ogg]")];
-  assert.deepEqual(b.map(x => x.textContent), ["Equipaggia"]);
+  assert.deepEqual(b.map(x => x.textContent), ["Equipaggia", "Elimina"]);
   assert.ok(b[0].classList.contains("fs-ogg-primario"));
 });
 
