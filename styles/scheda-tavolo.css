@@ -264,7 +264,6 @@ summary.inc-livello-testa:focus-visible{outline:2px solid var(--testo);outline-o
 .riga--inc .ic{flex:none;width:38px}
 .riga--inc .ic-mono{font-size:18px}
 .riga-cariche{font-size:13px;color:var(--testo)}
-.riga--inc .ic.ic--sempre::before{background:#e2b75a}
 .carica{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
 .carica+.carica{border-top:1px solid var(--filo)}
 .carica-testo{display:flex;flex-direction:column;min-width:0}
@@ -274,9 +273,12 @@ summary.inc-livello-testa:focus-visible{outline:2px solid var(--testo);outline-o
 .carica .piena{background:var(--speranza);border-color:#f3dc9f}
 .carica-conto{font-weight:400}
 .riga--inc .riga-dettagli{white-space:normal}
-/* senza icona: l'iniziale (il nome e' gia' scritto accanto); resta il pallino dei preparati */
+/* senza icona: l'iniziale (il nome e' gia' scritto accanto) */
 .riga--inc .ic.senza-img::before{content:none}
-.riga--inc .ic.ic--segnata.senza-img::before{content:"";inset:auto;top:4px;left:4px;padding:0}
+/* quelli pronti a colori, quelli non preparati in grigio, senza altri segni */
+.ic--spenta img{filter:grayscale(1) brightness(.6)}
+.riga--spenta .riga-nome{color:var(--testo-3)}
+.riga--spenta .riga-dettagli{opacity:.75}
 .riga--inc .ic.senza-img::after{content:attr(data-iniziale);position:absolute;inset:0;display:grid;place-items:center;font:400 18px var(--titoli);color:var(--testo-3)}
 .riga--inc:hover .riga-nome,.riga--inc[data-attivo] .riga-nome{text-decoration:underline;text-underline-offset:3px}
 

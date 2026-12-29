@@ -3,7 +3,7 @@
 // La scheda D&D con l'impaginazione di quella Daggerheart: incantesimi a righe col nome in vista, abilita' a tutta
 // larghezza sotto il ritratto, lingue e strumenti sotto l'inventario (le fasce le fa schede-dnd.css). Puro. Sta a parte da `vistaDnd` perche' il modulo Foundry la copia.
 import { tr, segna } from './lingua.js'
-import { vistaDnd } from './schede-dnd.mjs'
+import { ordinaIncantesimi, vistaDnd } from './schede-dnd.mjs'
 import { caselle, h, sezione, trova, tutti } from './schede-vista.mjs'
 
 /** I codici di recupero di Foundry. */
@@ -20,9 +20,10 @@ function rigaIncantesimo(ic, x = {}) {
   const da = x.fonte ? tr('da {nome}', { nome: x.fonte }) : null
   const dettagli = [tempo[1], gittata[1]].filter((v) => v !== '—').concat(segni.map(([etichetta]) => etichetta), sempre ?? [], da ?? [])
   const usi = x.usi ? conto(x.usi) : null
+  const spento = ic.props.class.split(' ').includes('ic--spenta')
   const info = { ...ic.info, righe: [...ic.info.righe,
-    ...(sempre ? [[tr('Preparazione'), sempre]] : []), ...(x.fonte ? [[tr('Fonte'), x.fonte]] : []), ...(usi ? [[tr('Usi'), usi]] : [])] }
-  return h('button', { type: 'button', class: 'riga riga--inc', 'aria-label': info.titolo, info },
+    ...(sempre || spento ? [[tr('Preparazione'), sempre ?? tr('Non preparato')]] : []), ...(x.fonte ? [[tr('Fonte'), x.fonte]] : []), ...(usi ? [[tr('Usi'), usi]] : [])] }
+  return h('button', { type: 'button', class: spento ? 'riga riga--inc riga--spenta' : 'riga riga--inc', 'aria-label': info.titolo, info },
     h('span', { class: x.sempre ? `${ic.props.class} ic--sempre` : ic.props.class, 'data-iniziale': info.titolo[0] }, ic.figli),
     h('span', { class: 'riga-testo' }, h('span', { class: 'riga-nome' }, info.titolo), h('span', { class: 'riga-dettagli' }, dettagli.join(' · ')),
       usi ? h('span', { class: 'riga-cariche' }, usi) : null))
@@ -110,7 +111,8 @@ function abilitaInFascia(albero) {
 
 export function vistaDndTavolo(s, opz = {}) {
   const albero = vistaDnd(s, opz)
-  const elenco = s.dnd?.incantesimi?.elenco ?? []
+  // lo stesso ordine di vistaDnd: ogni quadratino si abbina alla sua voce per posizione
+  const elenco = ordinaIncantesimi(s.dnd?.incantesimi?.elenco ?? [])
   for (const livello of tutti(albero, conClasse('inc-livello'))) {
     const griglia = trova(livello, conClasse('griglia'))
     griglia.props.class = 'inc-righe'

@@ -99,3 +99,9 @@ test("il testo di un potere: il suo paragrafo, quello di cui è variante, o tutt
   assert.equal(testoPotere("Movimento telecinetico con Energia Psionica", t), "**Movimento telecinetico.** Due.\nSeguito.");
   assert.equal(testoPotere("Altro", t), t);
 });
+
+test("la copia che lancia da un oggetto non diventa grigia nel disegno del portale", () => {
+  const items = [{ name: "Palla di fuoco", system: { level: 3, method: "spell", prepared: 0 }, flags: { dnd5e: { cachedFor: "x" } } }];
+  const [voce] = ordinaElenco([{ nome: "Palla di fuoco", livello: 3, preparato: false, modo: null }], items);
+  assert.equal(voce.modo, "oggetto");
+});

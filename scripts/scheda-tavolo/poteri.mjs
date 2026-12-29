@@ -40,7 +40,12 @@ export function ordinaElenco(elenco, items) {
   for (const i of ordinaIncantesimi(items)) {
     const n = resto.findIndex(x => x.nome === i.name && x.livello === Number(i.system?.level ?? 0)
       && Boolean(x.preparato) === Boolean(i.system?.prepared));
-    if (n >= 0) ordinati.push(...resto.splice(n, 1));
+    if (n < 0) continue;
+    const [voce] = resto.splice(n, 1);
+    // Il disegno del portale mette in grigio quello che si prepara e non lo e', ma dal ponte non sa se e' la copia di
+    // un oggetto: dove qui preparare non vuol dire niente, glielo dice il modo.
+    const nonSiPrepara = voce.livello > 0 && statoPreparato(i) === null;
+    ordinati.push(nonSiPrepara && (!voce.modo || voce.modo === "pact") ? { ...voce, modo: "oggetto" } : voce);
   }
   // una voce senza oggetto non deve sparire: in fondo al suo livello
   return [...ordinati, ...resto].sort((a, b) => a.livello - b.livello);
