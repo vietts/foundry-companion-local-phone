@@ -1,3 +1,5 @@
+import { nelLoadout } from "./loadout.mjs";
+
 /**
  * Il ponte col sistema: chi prepara i dati del livello e chi li salva resta Daggerheart (DhLevelup, Actor#levelUp).
  *
@@ -78,4 +80,6 @@ export async function salva(actor, dati, Modello) {
     await ripulisci(actor, prima);
     throw err;
   }
+  // Il livello e' salvato: se questo non riesce le carte restano nel Vault, da spostare a mano.
+  await nelLoadout(actor, prima.oggetti).catch(err => console.error("foundry-companion-local-phone | carte nel loadout", err));
 }

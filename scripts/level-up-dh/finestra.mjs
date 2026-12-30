@@ -6,6 +6,10 @@
 import { MODULE_ID } from "../constants.mjs";
 import { logEvent } from "../error-log.mjs";
 import { assicuraStile, sfondoUrl } from "../scheda-tavolo/tema.mjs";
+import { carteVive } from "../scheda-tavolo/dh/carte-vive.mjs";
+import { arte } from "../scheda-tavolo/dh/dati.mjs";
+import { fileDellaCarta } from "./figure.mjs";
+import { dalMazzo } from "./mazzo.mjs";
 import * as R from "./scelte.mjs";
 import { impedimento, prepara, salva } from "./salva.mjs";
 
@@ -59,6 +63,8 @@ export class LivelloDh extends foundry.applications.api.ApplicationV2 {
   #dominio = null;
   #carte = null;
   #testi = new Map();
+  #figure = new Map();
+  #mazziUsciti = new Set();
   #salvando = false;
   #paginaVista = null;
 
@@ -155,6 +161,15 @@ export class LivelloDh extends foundry.applications.api.ApplicationV2 {
     pagina.scrollTop = scorri;
     if (fuoco) content.querySelector(`[data-fuoco="${CSS.escape(fuoco)}"]`)?.focus({ preventScroll: true });
     content.querySelector(".fs-lu-tappa.ora")?.scrollIntoView({ block: "nearest", inline: "center" });
+    const mazzo = content.querySelector(".fs-lu-mazzo");
+    if (mazzo) {
+      carteVive(pagina)();
+      // Un'illustrazione che manca: la carta torna a essere il suo testo.
+      for (const img of mazzo.querySelectorAll("img")) img.addEventListener("error", () => {
+        for (const [uuid, src] of this.#figure) if (src === img.getAttribute("src")) this.#figure.set(uuid, null);
+        this.render();
+      }, { once: true });
+    }
     // Mentre si scrive non si ridisegna: la tastiera del telefono si chiuderebbe a ogni lettera.
     for (const campo of content.querySelectorAll("input[data-esperienza]")) campo.addEventListener("input", () => {
       this.dati = R.nominaEsperienza(this.dati, campo.dataset.esperienza, campo.value);
@@ -173,6 +188,29 @@ export class LivelloDh extends foundry.applications.api.ApplicationV2 {
       const height = Math.min(window.innerHeight - 60, 820);
       this.setPosition({ height, top: Math.max(20, (window.innerHeight - height) / 2) });
     }
+    this.#misura(el);
+    this.#esci(el);
+  }
+
+  /** La pagina delle carte e' larga: il testo si legge sull'illustrazione. */
+  #largo = false;
+
+  #misura(el) {
+    const carte = this.#pagina.startsWith("carta:");
+    if (el.classList.contains("fs-lu-telefono") || carte === this.#largo) return;
+    this.#largo = carte;
+    const view = el.ownerDocument.defaultView;
+    const width = carte ? Math.min(view.innerWidth - 60, 1060) : 640;
+    const height = Math.min(view.innerHeight - 40, carte ? 900 : 820);
+    this.setPosition({ width, height, left: (view.innerWidth - width) / 2, top: Math.max(10, (view.innerHeight - height) / 2) });
+  }
+
+  /** La prima volta che si apre una pagina di carte, le carte escono dal mazzo. */
+  #esci(el) {
+    const mazzo = el.querySelector(".fs-lu-mazzo");
+    if (!mazzo || this.#mazziUsciti.has(this.#pagina)) return;
+    this.#mazziUsciti.add(this.#pagina);
+    dalMazzo(mazzo, el.querySelector(".fs-lu-pagina"));
   }
 
   #nomePagina(id) {
@@ -295,13 +333,25 @@ export class LivelloDh extends foundry.applications.api.ApplicationV2 {
     await Promise.all(viste.filter(c => !this.#testi.has(c.uuid)).map(async c => {
       const doc = await fromUuid(c.uuid);
       this.#testi.set(c.uuid, await arricchisci(doc?.system.description, doc));
+      const file = fileDellaCarta({ uuid: c.uuid, origine: doc?._stats?.compendiumSource, name: c.name, system: c.system });
+      if (!this.#figure.has(c.uuid)) this.#figure.set(c.uuid, file ? arte(file) : null);
     }));
     const filtro = (id, testo) => `<button type="button" class="${this.#dominio === id ? "ora" : ""}" data-action="dominio" data-dominio="${esc(id ?? "")}">${esc(testo)}</button>`;
     return this.#testa(this.#nomePagina(this.#pagina), f(posto.dove === "sempre" ? "Guida.Carta" : "Guida.CartaInPiu", { n: posto.limite }))
       + `<div class="fs-lu-filtri">${filtro(null, t("Tutti"))}${domini.map(d => filtro(d.id, nomeDominio(d.id))).join("")}</div>`
-      + (viste.length ? viste.map(c => this.#carta({
+      + (viste.length ? this.#mazzo(viste.map(c => ({
         uuid: c.uuid, azione: "carta", nome: c.name, sotto: [nomeDominio(c.system.domain), f("LivelloCarta", { n: c.system.level })].join(" · "), html: this.#testi.get(c.uuid), presa: c.uuid === posto.uuid
-      })).join("") : `<p>${esc(t("NessunaCarta"))}</p>`);
+      }))) : `<p>${esc(t("NessunaCarta"))}</p>`);
+  }
+
+  /** Le carte con l'illustrazione si toccano e basta: il testo e' scritto sopra. Le altre restano a parole. */
+  #mazzo(carte) {
+    const figure = carte.filter(c => this.#figure.get(c.uuid));
+    const parole = carte.filter(c => !this.#figure.get(c.uuid));
+    return `<div class="fs-lu-mazzo">${figure.map(c => `<div class="carta-posto ${c.presa ? "presa" : ""}">
+      <button type="button" class="carta" data-action="carta" data-uuid="${esc(c.uuid)}" data-fuoco="${esc(c.uuid)}" aria-pressed="${c.presa}" aria-label="${esc(`${c.nome}, ${c.sotto}`)}">
+        <img src="${esc(this.#figure.get(c.uuid))}" alt=""></button>
+      <span class="fs-lu-presa">${esc(t(c.presa ? "Scelta" : "Scegli"))}</span></div>`).join("")}</div>${parole.map(c => this.#carta(c)).join("")}`;
   }
 
   async _fine() {

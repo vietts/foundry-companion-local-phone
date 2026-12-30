@@ -22,6 +22,7 @@ import { vistaDndTavolo } from "./portale/schede-dnd-tavolo.mjs";
 import { h } from "./portale/schede-vista.mjs";
 import { requisitiDi, segnaRequisiti } from "./componenti.mjs";
 import { casellaDenaro, salvaDenaro } from "./denaro.mjs";
+import { dadiAccesi, daSpendere, usaZitto } from "./dal-vivo.mjs";
 import { AZIONI_ELIMINA, applicaElimina, azioniElimina } from "./elimina.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta, rifaiConservando } from "./monta.mjs";
 import { applicaPf, casellaTemp, pannelloPf, salvaTemp } from "./pf.mjs";
@@ -243,15 +244,16 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     if (!item || !this.isEditable) return;
     // Non identificato: si puo' solo indossare o togliere; «Usa» e la sintonia direbbero cosa fa.
     const ignoto = item.system.identified === false;
-    const poteri = poteriDi(item);
-    const uso = !ignoto && !poteri.length && usoDi({ tipo: item.type, attivita: item.system.activities?.size ?? 0 });
+    const dadi = dadiAccesi();
+    const poteri = this.#poteri(item);
+    const uso = !ignoto && !poteri.length && (dadi || daSpendere(item)) && usoDi({ tipo: item.type, attivita: item.system.activities?.size ?? 0 });
     const equip = TIPI_EQUIP.has(item.type) ? azioniOggetto(statoOggetto(item), contoSintonia(this.actor), testiFoundry()) : null;
     if (ignoto && equip) Object.assign(equip, { bottoni: equip.bottoni.filter(a => !a.azione.includes("sintonia") && a.azione !== "sintonizza"), nota: null });
     // Armi e inventario hanno sempre almeno «Elimina», anche se non si usano ne' si equipaggiano (un piede di porco).
     if (!uso && !equip && !poteri.length && !TIPI_EQUIP.has(item.type)) return;
     const azioni = { bottoni: [], nota: null, ...equip };
     // Con un uso, e' lui il bottone pieno: equipaggiare passa in secondo piano.
-    if (uso) azioni.bottoni = [{ azione: "usa", testo: testiTiri()[uso], spento: false, primario: true },
+    if (uso) azioni.bottoni = [{ azione: "usa", testo: testiTiri()[!dadi && uso === "attacca" ? "usa" : uso], spento: false, primario: true },
       ...azioni.bottoni.map(a => ({ ...a, primario: false }))];
     if (TIPI_EQUIP.has(item.type)) azioni.bottoni = [...azioni.bottoni, ...azioniElimina(item.system.quantity, this.#testiElimina())];
     const doc = this.#pannello.ownerDocument;
@@ -285,6 +287,16 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     return { uno: t("TogliUno"), elimina: t("Elimina"), conferma: t("EliminaConferma") };
   }
 
+  /** I poteri di un oggetto; dal vivo solo quelli che consumano qualcosa. */
+  #poteri(item) {
+    const tutti = poteriDi(item);
+    if (dadiAccesi()) return tutti;
+    return tutti.filter(p => {
+      const a = item.system.activities.get(p.id);
+      return a?.consumption?.targets?.length || a?.uses?.max || a?.duration?.concentration;
+    });
+  }
+
   /** Un bottone per una sola attivita' dell'oggetto («Campo protettivo»), senza passare dalla scelta di dnd5e. */
   #bottonePotere(doc, item, p, classe) {
     const b = doc.createElement("button");
@@ -314,7 +326,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
       const dado = dadoRiserva(item, this.actor.system.scale);
       const sotto = riga.querySelector(".carica-testo small");
       if (dado && sotto) sotto.textContent = [dado, sotto.textContent].filter(Boolean).join(" · ");
-      const poteri = this.isEditable ? poteriDi(item) : [];
+      const poteri = this.isEditable ? this.#poteri(item) : [];
       if (!poteri.length) continue;
       const box = riga.ownerDocument.createElement("div");
       box.className = "fs-poteri";
@@ -327,7 +339,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const [id, attivita] = b.dataset.fsPotere.split(".");
     const att = this.actor.items.get(id)?.system.activities?.get(attivita);
     if (!att || !this.isEditable) return;
-    return this.#gioca(() => att.use({ event: ev }), "potere dalla scheda");
+    return this.#gioca(() => (dadiAccesi() ? att.use({ event: ev }) : usaZitto(att, ev)), "potere dalla scheda");
   }
 
   async #azioneOggetto(b, ev) {
@@ -335,7 +347,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     if (!item || b.disabled || !this.isEditable) return;
     if (AZIONI_ELIMINA.has(b.dataset.fsOgg)) return this.#gioca(() => applicaElimina(item, b.dataset.fsOgg, b, this.#testiElimina()), "oggetto tolto dalla scheda");
     // Come la scheda di dnd5e: la sua finestra (livello dello slot, area, consumi), poi il messaggio in chat coi tiri.
-    if (b.dataset.fsOgg === "usa") return this.#gioca(() => item.use({ event: ev }), "uso dalla scheda");
+    if (b.dataset.fsOgg === "usa") return this.#gioca(() => (dadiAccesi() ? item.use({ event: ev }) : usaZitto(item, ev)), "uso dalla scheda");
     try {
       await suBottone(b, () => applicaAzione(item, b.dataset.fsOgg));
     } catch (err) {
@@ -346,7 +358,8 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
 
   /** Prove, tiri salvezza, abilita' e iniziativa: per chi possiede il PG. */
   #preparaTiri() {
-    if (!this.isEditable) return;
+    // Dal vivo si tira coi dadi veri: i numeri si leggono e basta.
+    if (!this.isEditable || !dadiAccesi()) return;
     segnaTiri(this.#radice, {
       abilita: this.#scheda?.dnd?.abilita ?? [],
       nomeCar: id => game.i18n.localize(CONFIG.DND5E.abilities[id]?.label ?? id),
@@ -486,8 +499,9 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     if (b.dataset.fsAzione === "livello") return levelUpClass(this.actor, b.dataset.classe);
     if (b.dataset.fsAzione === "incantesimi") return openSpellStep(this.actor, b.dataset.classe);
     // I riposi di dnd5e, con la loro finestra (dadi vita, recupero): la scheda si aggiorna da sola dopo.
-    if (b.dataset.fsAzione === "riposo-breve") return this.actor.shortRest();
-    if (b.dataset.fsAzione === "riposo-lungo") return this.actor.longRest();
+    const chat = dadiAccesi();
+    if (b.dataset.fsAzione === "riposo-breve") return this.actor.shortRest({ chat });
+    if (b.dataset.fsAzione === "riposo-lungo") return this.actor.longRest({ chat });
   }
 
   /** Una casella di slot toccata: scrive sull'attore. True se il tocco era su una casella. */

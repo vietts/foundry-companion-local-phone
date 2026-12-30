@@ -9,6 +9,7 @@ import { assicuraStile, installaTemaWizard, sfondoUrl } from "../tema.mjs";
 import { CorniceDh } from "./cornice.mjs";
 import { preparaDisegno } from "./dati.mjs";
 import { casellaDenaro, salvaDenaro } from "../denaro.mjs";
+import { dadiAccesi } from "../dal-vivo.mjs";
 import { applicaElimina } from "../elimina.mjs";
 
 /** Le monete di Daggerheart, nell'ordine della sua scheda. */
@@ -67,7 +68,9 @@ export class SchedaTavoloDh extends foundry.applications.sheets.ActorSheetV2 {
 
   async _renderHTML() {
     try {
-      return await preparaDisegno(this.actor, this.adapter, { mio: this.isEditable, testiElimina: testiElimina() });
+      const dadi = dadiAccesi();
+      this.adapter.zitto = !dadi;
+      return await preparaDisegno(this.actor, this.adapter, { mio: this.isEditable, dadi, testiElimina: testiElimina() });
     } catch (err) {
       console.error(`${MODULE_ID} | scheda del tavolo Daggerheart`, err);
       return null;
@@ -88,6 +91,8 @@ export class SchedaTavoloDh extends foundry.applications.sheets.ActorSheetV2 {
       });
     }
     this.#cornice.aggiorna(albero, { attore: this.actor.id, sfondo: sfondoUrl(this.actor) });
+    // Dal vivo i tratti si leggono e basta: niente «fissa il tiro», che e' una cosa del telefono.
+    for (const n of this.#cornice.el.querySelectorAll('[data-action="pin"]')) n.removeAttribute("data-action");
     if (albero && this.isEditable) {
       const monete = moneteAccese();
       // Il nome al plurale («manciate») fa da intestazione della casella.

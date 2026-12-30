@@ -28,8 +28,11 @@ if (JSDOM) {
       format: (k, d) => (it[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => d[x])
     },
     user: { id: "u1", isGM: false },
+    // Le prove qui sotto sono di un tavolo online (si tira dalla scheda); il dal vivo le spegne.
+    settings: { get: (m, k) => (k === "diceAll" ? globalThis.__online : k === "diceChoice" ? "" : false) },
     users: []
   };
+  globalThis.__online = true;
   globalThis.ui = { notifications: { error: m => notifiche.push(m), warn: m => notifiche.push(m) } };
   globalThis.Hooks = { on: () => 1, off: () => {} };
   globalThis.CONFIG = { DND5E: { maxLevel: 20, abilities: Object.fromEntries(
@@ -395,4 +398,25 @@ test("capacità con più poteri: un bottone per potere nelle cariche e nel riqua
   clic(nel[1]);
   await attesa();
   assert.deepEqual(usate, [["a1", "click"], ["a2", "click"]]);
+});
+
+test("tavolo dal vivo: i medaglioni non tirano, l'arma non ha «Attacca», «Lancia» spende senza chat né tiri", async () => {
+  globalThis.__online = false;
+  try {
+    const { actor, content } = await apri();
+    assert.equal(content.querySelector("[data-fs-tiro]"), null);
+    clic(icona(content, "armi", "Falcetto"));
+    assert.deepEqual([...pannello(content).querySelectorAll("[data-fs-ogg]")].map(b => b.textContent), ["Equipaggia", "Elimina"]);
+    const item = [...actor.items].find(i => i.name === "Parola guaritrice");
+    Object.assign(item.system, { level: 1, activities: new Map([["a", { consumption: { targets: [] } }]]) });
+    let argomenti;
+    item.use = async (...a) => { argomenti = a; };
+    clic(icona(content, "incantesimi", "Parola guaritrice"));
+    clic(pannello(content).querySelector('[data-fs-ogg="usa"]'));
+    await attesa();
+    assert.equal(argomenti[0].subsequentActions, false);
+    assert.equal(argomenti[2].create, false);
+  } finally {
+    globalThis.__online = true;
+  }
 });

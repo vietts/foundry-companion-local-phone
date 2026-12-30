@@ -64,7 +64,7 @@ export function comandiDaRighe(elenchi, { dadi = true } = {}) {
     const suoi = out[id] ??= [];
     const dati = extra => ({ "data-item-id": r.id, ...Object.fromEntries(Object.entries(extra ?? {}).map(([k, v]) => [`data-${k}`, v])) });
     if (r.damage && dadi) suoi.push({ testo: r.damage.label, primario: true, dati: { "data-action": "rollDamage", "data-message-id": r.damage.messageId } });
-    if (r.action && (dadi || r.action !== "useItem")) {
+    if (r.action && (dadi || r.action !== "useItem" || r.spende)) {
       const nome = quante[id] > 1 && r.name.includes(": ") ? r.name.slice(r.name.indexOf(": ") + 2) : r.actionLabel;
       const usi = r.uses ? `${r.uses.value}/${r.uses.max}` : null;
       suoi.push({ testo: [nome, r.cost, usi].filter(Boolean).join(" · "), primario: !r.damage, dati: { "data-action": r.action, ...dati(r.data) } });

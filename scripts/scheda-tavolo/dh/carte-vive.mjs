@@ -4,7 +4,7 @@
  */
 const GRADI_MOUSE = 9;
 const GRADI_SCORRI = 5;
-const VIVA = ".pg-carte .carta:not(.carta--testo, .senza-img)";
+const VIVA = ":is(.pg-carte, .fs-lu-mazzo) .carta:not(.carta--testo, .senza-img)";
 const stretto = (v, m) => Math.min(Math.max(v, -m), m);
 
 /** Puntatore dentro la carta (0…1 sui due lati) → inclinazione verso chi guarda e posto del riflesso. */

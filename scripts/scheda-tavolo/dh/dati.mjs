@@ -2,6 +2,7 @@
  * Dall'attore Daggerheart al disegno giocabile: i dati li legge il codice del modulo ponte, i comandi li da'
  * l'adattatore del companion (le stesse righe delle tab Azioni e Oggetti). Uguale per la finestra e per il telefono.
  */
+import { soloCosto, spendeSenzaTiri } from "../dal-vivo.mjs";
 import { SETTINGS } from "../../constants.mjs";
 import { getSetting } from "../../settings.mjs";
 import { vistaDi } from "../ponte/vista.mjs";
@@ -13,7 +14,7 @@ import { comandiDaRighe, conArmatura, conElimina, disegnoDh, idsDi } from "./dis
 const url = p => (!p ? null : /^(https?:|data:|blob:|\/)/.test(p) ? p : foundry.utils.getRoute(p));
 
 /** L'illustrazione di una carta, nella cartella scelta dal master (vuota: le carte sono il loro testo). */
-function arte(file) {
+export function arte(file) {
   const cartella = String(getSetting(SETTINGS.CARD_ART) || "").replace(/\/+$/, "");
   return cartella ? url(`${cartella}/${file}`) : null;
 }
@@ -25,6 +26,13 @@ export async function preparaDisegno(actor, adapter, { mio = actor.isOwner, dadi
   vista.items = vista.items.filter(i => i.type !== "feature" || adapter.isAvailable(actor, actor.items.get(i._id)));
   const s = actor.system;
   const elenchi = mio ? [await adapter.prepareActions(actor), await adapter.prepareInventory(actor)] : [];
+  if (!dadi) for (const r of elenchi.flatMap(e => e.groups.flatMap(g => g.items))) if (r.action === "useItem") {
+    r.spende = spendeSenzaTiri(actor, r);
+    const item = actor.items.get(String(r.id).split(".")[0]);
+    const id = r.data?.["action-id"];
+    const azione = id === "attack" ? item?.system.attack : id ? item?.system.actions?.get(id) : Array.from(item?.system.actionsList ?? [])[0];
+    if (r.spende && soloCosto(azione)) r.actionLabel = t("FCP.DH.Segna");
+  }
   const azioni = [];
   if (mio) {
     if (s.needsCharacterSetup) azioni.push({ sopra: true, testo: t("FCP.DH.Setup"), dati: { "data-action": "charSetup" } });

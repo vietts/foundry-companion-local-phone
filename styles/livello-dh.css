@@ -306,3 +306,67 @@
 .application.fs-tema.fs-lu-dh.fs-lu-telefono .fs-lu-bottoni button.fs-lu-primario {
   flex: 1;
 }
+
+/* La scelta delle carte: le illustrazioni, inclinate come sulla scheda (le variabili le scrive carte-vive.mjs). */
+.application.fs-tema.fs-lu-dh .fs-lu-mazzo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 20px 18px;
+  padding: 8px 4px;
+}
+.application.fs-tema.fs-lu-dh .fs-lu-mazzo .carta-posto {
+  position: relative;
+  perspective: 900px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+}
+.application.fs-tema.fs-lu-dh .fs-lu-mazzo button.carta {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .18s ease-out, box-shadow .18s ease-out;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, .5), calc(var(--ry, 0deg) / 1deg * -1.4px) calc(14px + var(--rx, 0deg) / 1deg * 1.4px) 28px rgba(0, 0, 0, .55);
+}
+.application.fs-tema.fs-lu-dh .fs-lu-mazzo button.carta img {
+  width: 100%;
+  height: auto;
+  border: 0;
+  border-radius: inherit;
+}
+.application.fs-tema.fs-lu-dh .fs-lu-mazzo button.carta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, -10%), rgba(255, 255, 255, .3), rgba(255, 255, 255, .07) 35%, transparent 60%);
+  mix-blend-mode: soft-light;
+}
+.application.fs-tema.fs-lu-dh .fs-lu-mazzo .presa button.carta {
+  box-shadow: 0 0 0 3px var(--ft-speranza), 0 0 34px var(--ft-speranza);
+}
+.application.fs-tema.fs-lu-dh .fs-lu-presa {
+  padding: 4px 18px;
+  border: 1px solid var(--ft-filo-forte);
+  border-radius: 999px;
+  font: 400 16px/1.2 var(--ft-etichette);
+  color: var(--ft-testo-2);
+  pointer-events: none;
+}
+.application.fs-tema.fs-lu-dh .presa > .fs-lu-presa {
+  border-color: var(--ft-speranza);
+  background: var(--ft-speranza);
+  color: var(--ft-notte);
+}
