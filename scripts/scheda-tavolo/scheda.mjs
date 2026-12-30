@@ -247,7 +247,8 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const uso = !ignoto && !poteri.length && usoDi({ tipo: item.type, attivita: item.system.activities?.size ?? 0 });
     const equip = TIPI_EQUIP.has(item.type) ? azioniOggetto(statoOggetto(item), contoSintonia(this.actor), testiFoundry()) : null;
     if (ignoto && equip) Object.assign(equip, { bottoni: equip.bottoni.filter(a => !a.azione.includes("sintonia") && a.azione !== "sintonizza"), nota: null });
-    if (!uso && !equip && !poteri.length) return;
+    // Armi e inventario hanno sempre almeno «Elimina», anche se non si usano ne' si equipaggiano (un piede di porco).
+    if (!uso && !equip && !poteri.length && !TIPI_EQUIP.has(item.type)) return;
     const azioni = { bottoni: [], nota: null, ...equip };
     // Con un uso, e' lui il bottone pieno: equipaggiare passa in secondo piano.
     if (uso) azioni.bottoni = [{ azione: "usa", testo: testiTiri()[uso], spento: false, primario: true },

@@ -207,6 +207,14 @@ test("inventario: l'Olio si usa, lo Scudo si equipaggia soltanto (e resta il bot
   assert.ok(b[0].classList.contains("fs-ogg-primario"));
 });
 
+test("un oggetto che non si equipaggia (piede di porco) si può comunque eliminare", async () => {
+  const { actor, content } = await apri();
+  const loot = actor.items.find(i => i.type === "equipment" && i.system.activities.size === 0 && !("equipped" in i.system));
+  loot.type = "loot";
+  clic(content.querySelector(`.sez--inventario .ic[aria-label="${loot.name}"]`));
+  assert.deepEqual([...pannello(content).querySelectorAll("[data-fs-ogg]")].map(b => b.textContent), ["Elimina"]);
+});
+
 test("dopo l'uso il PG cambia e la scheda si ridisegna: il riquadro resta aperto col bottone", async () => {
   const { content, ridisegna } = await apri();
   clic(icona(content, "incantesimi", "Cura ferite"));
