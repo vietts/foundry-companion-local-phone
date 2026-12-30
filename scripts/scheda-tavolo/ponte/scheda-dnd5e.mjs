@@ -77,7 +77,11 @@ export function arricchimentiDnd(vista, oggetto) {
         if (tipo === "save") return `tiro salvezza su ${car ?? "?"}${cd(o.dc)}`;
         return `${[car, ab && (car ? `(${ab})` : ab)].filter(Boolean).join(" ") || "prova"}${cd(o.dc)}`;
       })
-      .replace(/\[\[\/damage\s+([^\]]*)\]\](\{([^}]*)\})?/g, (_, dentro, __, etichetta) => etichetta ?? (dentro.split(/\s+/).find((x) => x && !x.includes("=")) ?? ""))
+      // [[/damage]] da solo è il danno dell'oggetto stesso (Marchio del cacciatore)
+      .replace(/\[\[\/damage(?:\s+([^\]]*))?\]\](\{([^}]*)\})?/g, (_, dentro, __, etichetta) =>
+        etichetta ?? dentro?.split(/\s+/).find((x) => x && !x.includes("=")) ?? elenco(oggetto?.labels?.damages).map((d) => d.formula).filter(Boolean).join(" + "))
+      // un tiro che chiede un dato del PG (@…) non si sa scrivere: la frase attorno dice già che dado si tira
+      .replace(/\[\[\/r(?:oll)?\s+[^\]]*@[^\]]*\]\](\{([^}]*)\})?/g, (_, __, etichetta) => etichetta ?? "")
       .replace(/\[\[\/award\s+([^\]]*)\]\](\{([^}]*)\})?/g, (_, dentro, __, etichetta) =>
         etichetta ?? dentro.replace(/(\d+)\s*(pp|gp|ep|sp|cp)\b/gi, (_, n, m) => `${n} ${MONETE_IT[m.toLowerCase()]}`).trim())
       .replace(/\[\[lookup\s+@([\w.-]+)[^\]]*\]\](\{([^}]*)\})?/gi, (tutto, p, __, etichetta) => {

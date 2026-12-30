@@ -554,3 +554,80 @@
   font: 400 16px/1.4 var(--ft-corpo);
   color: var(--ft-testo);
 }
+
+/* ───────────── finestre di Daggerheart (tiro, armatura, riposo, mossa mortale) ───────────── */
+
+/* Daggerheart (e i temi sopra di lui) colorano tutto con poche variabili: rimappate, il disegno resta il suo.
+   Classi ripetute: devono vincere sui temi del mondo (Carolingian UI, SleekUI). */
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) {
+  --golden: var(--ft-testo);
+  --color-warm-2: var(--ft-testo);
+  --beige: var(--ft-testo);
+  --dark-blue: var(--ft-notte);
+  --dark: var(--ft-notte);
+  --golden-10: rgba(243, 237, 225, 0.08);
+  --golden-40: rgba(243, 237, 225, 0.22);
+  --color-highlights-15: rgba(243, 237, 225, 0.12);
+  --color-highlights-50: rgba(243, 237, 225, 0.4);
+  --dark-blue-10: rgba(255, 250, 240, 0.06);
+  --dark-blue-40: rgba(0, 0, 0, 0.3);
+  --dark-blue-50: rgba(0, 0, 0, 0.4);
+  --color-text-emphatic: var(--ft-testo);
+  --color-text-primary: var(--ft-testo);
+  --sleekUI-color-primary: var(--ft-testo);
+  --sleekUI-color-secondary: var(--ft-testo-2);
+  --sleekUI-color-border: var(--ft-filo-forte);
+  --sleekUI-font-primary: var(--ft-corpo);
+  --crlngn-font-family: var(--ft-corpo);
+}
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-content :is(h1, h2, h3, h4) {
+  /* i temi del mondo mettono il loro carattere con !important */
+  font-family: var(--ft-titoli) !important;
+  font-weight: 400;
+  text-transform: none;
+  color: var(--ft-testo);
+}
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-content :is(legend, label, button, .label, span, p, div, select, input) {
+  font-family: var(--ft-corpo);
+}
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-content legend {
+  font: 400 16px/1.2 var(--ft-etichette);
+  color: var(--ft-testo-2);
+}
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-content button {
+  border: 1px solid var(--ft-filo-forte);
+  border-radius: 999px;
+  background: var(--ft-vetro-2);
+  font: 400 17px/1.1 var(--ft-etichette);
+  color: var(--ft-testo);
+}
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-content button:is(:hover, :focus-visible) {
+  background: rgba(243, 237, 225, 0.16);
+}
+/* Il bottone che manda avanti (Roll, Take Damage, Take Downtime): pieno. */
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-content :is(footer, .roll-dialog-controls, .downtime-footer) button:is([type="submit"], [data-action="submitRoll"], [data-action="takeDowntime"], [data-action="takeDamage"]) {
+  border-color: var(--ft-testo);
+  background: var(--ft-testo);
+  color: var(--ft-notte);
+}
+/* Il testo dentro un bottone prende il colore del bottone, anche su quello pieno. Il carattere delle icone resta. */
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-content button :is(span, .label) {
+  font-family: inherit;
+  color: inherit;
+}
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-content button i {
+  color: inherit;
+}
+/* Scelto (vantaggio, svantaggio, esperienze): pieno, si deve vedere. */
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-content :is(button.selected, button[aria-pressed="true"], .experience-chip.selected) {
+  border-color: var(--ft-testo);
+  background: var(--ft-testo);
+  color: var(--ft-notte);
+}
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-content .experience-chip.selected :is(span, .label, i) {
+  color: var(--ft-notte);
+}
+/* Le finestre di Daggerheart sono strette: il titolo grande del level up qui si tronca. */
+.application.fs-tema.daggerheart.daggerheart:not(#fs-mai) .window-header .window-title {
+  font-size: 21px;
+}

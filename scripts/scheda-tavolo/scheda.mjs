@@ -20,8 +20,12 @@ import { lettore } from "./ponte/comune.mjs";
 import { schedaDnd } from "./ponte/scheda-dnd5e.mjs";
 import { vistaDndTavolo } from "./portale/schede-dnd-tavolo.mjs";
 import { h } from "./portale/schede-vista.mjs";
+import { requisitiDi, segnaRequisiti } from "./componenti.mjs";
+import { casellaDenaro, salvaDenaro } from "./denaro.mjs";
+import { dadiAccesi, daSpendere, usaZitto } from "./dal-vivo.mjs";
+import { AZIONI_ELIMINA, applicaElimina, azioniElimina } from "./elimina.mjs";
 import { apriInfo, chiudiInfo, infoDi, monta, rifaiConservando } from "./monta.mjs";
-import { applicaPf, pannelloPf } from "./pf.mjs";
+import { applicaPf, casellaTemp, pannelloPf, salvaTemp } from "./pf.mjs";
 import { abbinaOggetti, applicaAzione, azioniOggetto, contoSintonia, statoOggetto, suBottone, testiFoundry } from "./equip.mjs";
 
 /** Gli oggetti che il ponte mette nell'inventario (le armi stanno a parte): stessi tipi di ponte/scheda-dnd5e.mjs. */
@@ -31,7 +35,7 @@ const TIPI_EQUIP = new Set(["weapon", ...TIPI_INVENTARIO]);
 import { apriDopoRiposo, ispirazioneDopoRiposo, percorsoSlot, percorsoUso, preparaDopoRiposo, prossimoValoreSlot } from "./regole.mjs";
 import { classesToLevel, levelUpClass } from "../app/level-up.mjs";
 import { isCaster, openSpellStep } from "../app/spell-step.mjs";
-import { CLASSI_PREPARATO, dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, statoPreparato } from "./poteri.mjs";
+import { CLASSI_PREPARATO, dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, segnaFurtivo, statoPreparato } from "./poteri.mjs";
 import { assicuraStile, installaTemaWizard, sfondoUrl, usaSchedaTavolo } from "./tema.mjs";
 import { leggiTiro, segnaTiri, testiTiri, tira, usoDi } from "./tiri.mjs";
 import { evidenziaRilascio, protoDnd5e, tipiRifiutati } from "./trascina.mjs";
@@ -107,6 +111,8 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     let albero;
     try {
       albero = context.scheda ? vistaDndTavolo(context.scheda, { img: immagine }) : null;
+      if (albero) segnaFurtivo(albero, this.actor, "Attacco furtivo");
+      if (albero) segnaRequisiti(albero, requisitiDi(this.actor.items), (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k)));
     } catch (e) {
       console.error(`${MODULE_ID} | scheda del tavolo: disegno non riuscito`, e);
     }
@@ -125,6 +131,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     this.#preparaSlot();
     this.#preparaAzioni();
     this.#preparaPf();
+    this.#preparaDenaro();
     this.#preparaTiri();
     this.#preparaOggetti();
     this.#preparaPoteri();
@@ -148,6 +155,11 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     content.replaceChildren(this.#cornice);
     this.#cornice.addEventListener("click", ev => this.#clic(ev));
     this.#cornice.addEventListener("keydown", ev => this.#tasto(ev));
+    // PF temporanei: si salvano con Invio o uscendo dalla casella.
+    this.#cornice.addEventListener("change", ev => {
+      if (ev.target.matches(".fs-temp-casella")) this.#gioca(() => salvaTemp(this.actor, ev.target), "PF temporanei dalla scheda");
+      if (ev.target.matches(".fs-moneta-casella")) this.#gioca(() => salvaDenaro(this.actor, ev.target), "monete dalla scheda");
+    });
     evidenziaRilascio(this.#cornice, () => this.isEditable);
   }
 
@@ -232,15 +244,18 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     if (!item || !this.isEditable) return;
     // Non identificato: si puo' solo indossare o togliere; «Usa» e la sintonia direbbero cosa fa.
     const ignoto = item.system.identified === false;
-    const poteri = poteriDi(item);
-    const uso = !ignoto && !poteri.length && usoDi({ tipo: item.type, attivita: item.system.activities?.size ?? 0 });
+    const dadi = dadiAccesi();
+    const poteri = this.#poteri(item);
+    const uso = !ignoto && !poteri.length && (dadi || daSpendere(item)) && usoDi({ tipo: item.type, attivita: item.system.activities?.size ?? 0 });
     const equip = TIPI_EQUIP.has(item.type) ? azioniOggetto(statoOggetto(item), contoSintonia(this.actor), testiFoundry()) : null;
     if (ignoto && equip) Object.assign(equip, { bottoni: equip.bottoni.filter(a => !a.azione.includes("sintonia") && a.azione !== "sintonizza"), nota: null });
-    if (!uso && !equip && !poteri.length) return;
+    // Armi e inventario hanno sempre almeno «Elimina», anche se non si usano ne' si equipaggiano (un piede di porco).
+    if (!uso && !equip && !poteri.length && !TIPI_EQUIP.has(item.type)) return;
     const azioni = { bottoni: [], nota: null, ...equip };
     // Con un uso, e' lui il bottone pieno: equipaggiare passa in secondo piano.
-    if (uso) azioni.bottoni = [{ azione: "usa", testo: testiTiri()[uso], spento: false, primario: true },
+    if (uso) azioni.bottoni = [{ azione: "usa", testo: testiTiri()[!dadi && uso === "attacca" ? "usa" : uso], spento: false, primario: true },
       ...azioni.bottoni.map(a => ({ ...a, primario: false }))];
+    if (TIPI_EQUIP.has(item.type)) azioni.bottoni = [...azioni.bottoni, ...azioniElimina(item.system.quantity, this.#testiElimina())];
     const doc = this.#pannello.ownerDocument;
     const box = doc.createElement("div");
     box.className = "fs-ogg";
@@ -265,6 +280,21 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     // Subito sotto il titolo: e' la cosa da fare, la descrizione viene dopo.
     const dopo = [".info-righe", ".info-sotto", ".info-titolo"].map(q => this.#pannello.querySelector(q)).find(Boolean);
     (dopo ?? this.#pannello.querySelector(".info-corpo"))?.[dopo ? "after" : "append"](box);
+  }
+
+  #testiElimina() {
+    const t = k => game.i18n.localize(`FCP.Ogg.${k}`);
+    return { uno: t("TogliUno"), elimina: t("Elimina"), conferma: t("EliminaConferma") };
+  }
+
+  /** I poteri di un oggetto; dal vivo solo quelli che consumano qualcosa. */
+  #poteri(item) {
+    const tutti = poteriDi(item);
+    if (dadiAccesi()) return tutti;
+    return tutti.filter(p => {
+      const a = item.system.activities.get(p.id);
+      return a?.consumption?.targets?.length || a?.uses?.max || a?.duration?.concentration;
+    });
   }
 
   /** Un bottone per una sola attivita' dell'oggetto («Campo protettivo»), senza passare dalla scelta di dnd5e. */
@@ -296,7 +326,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
       const dado = dadoRiserva(item, this.actor.system.scale);
       const sotto = riga.querySelector(".carica-testo small");
       if (dado && sotto) sotto.textContent = [dado, sotto.textContent].filter(Boolean).join(" · ");
-      const poteri = this.isEditable ? poteriDi(item) : [];
+      const poteri = this.isEditable ? this.#poteri(item) : [];
       if (!poteri.length) continue;
       const box = riga.ownerDocument.createElement("div");
       box.className = "fs-poteri";
@@ -309,14 +339,15 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     const [id, attivita] = b.dataset.fsPotere.split(".");
     const att = this.actor.items.get(id)?.system.activities?.get(attivita);
     if (!att || !this.isEditable) return;
-    return this.#gioca(() => att.use({ event: ev }), "potere dalla scheda");
+    return this.#gioca(() => (dadiAccesi() ? att.use({ event: ev }) : usaZitto(att, ev)), "potere dalla scheda");
   }
 
   async #azioneOggetto(b, ev) {
     const item = this.actor.items.get(b.closest(".fs-ogg")?.dataset.id);
     if (!item || b.disabled || !this.isEditable) return;
+    if (AZIONI_ELIMINA.has(b.dataset.fsOgg)) return this.#gioca(() => applicaElimina(item, b.dataset.fsOgg, b, this.#testiElimina()), "oggetto tolto dalla scheda");
     // Come la scheda di dnd5e: la sua finestra (livello dello slot, area, consumi), poi il messaggio in chat coi tiri.
-    if (b.dataset.fsOgg === "usa") return this.#gioca(() => item.use({ event: ev }), "uso dalla scheda");
+    if (b.dataset.fsOgg === "usa") return this.#gioca(() => (dadiAccesi() ? item.use({ event: ev }) : usaZitto(item, ev)), "uso dalla scheda");
     try {
       await suBottone(b, () => applicaAzione(item, b.dataset.fsOgg));
     } catch (err) {
@@ -327,7 +358,8 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
 
   /** Prove, tiri salvezza, abilita' e iniziativa: per chi possiede il PG. */
   #preparaTiri() {
-    if (!this.isEditable) return;
+    // Dal vivo si tira coi dadi veri: i numeri si leggono e basta.
+    if (!this.isEditable || !dadiAccesi()) return;
     segnaTiri(this.#radice, {
       abilita: this.#scheda?.dnd?.abilita ?? [],
       nomeCar: id => game.i18n.localize(CONFIG.DND5E.abilities[id]?.label ?? id),
@@ -359,8 +391,18 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     cuore.setAttribute("role", "button");
     cuore.setAttribute("tabindex", "0");
     cuore.setAttribute("aria-label", game.i18n.localize("FCP.PF.Titolo"));
+    casellaTemp(cuore, this.actor.system.attributes.hp.temp, game.i18n.localize("FCP.PF.Temporanei"));
     // Il pannello dei PF aperto segue i PF: dopo una ferita si ridisegna, con la casella al suo posto.
     if (!this.#pannello.hidden && this.#pannello.querySelector(".fs-pf")) this.#apriPf({ ridisegna: true });
+  }
+
+  /** Le monete diventano caselle per chi puo' modificare il PG. */
+  #preparaDenaro() {
+    if (!this.isEditable) return;
+    casellaDenaro(this.#radice, this.actor.system.currency, {
+      titolo: game.i18n.localize("FCP.PF.Denaro"),
+      sigle: Object.fromEntries(["pp", "gp", "ep", "sp", "cp"].map(m => [m, game.i18n.localize(CONFIG.DND5E.currencies?.[m]?.abbreviation ?? m)]))
+    });
   }
 
   #apriPf({ ridisegna = false } = {}) {
@@ -375,6 +417,7 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
   }
 
   #tasto(ev) {
+    if (ev.key === "Enter" && ev.target.matches?.(".fs-temp-casella, .fs-moneta-casella")) return ev.target.blur();
     if (ev.key === "Escape" && !this.#pannello.hidden) {
       ev.stopPropagation();
       return chiudiInfo(this.#pannello);
@@ -456,8 +499,9 @@ export class SchedaTavoloDnd extends foundry.applications.sheets.ActorSheetV2 {
     if (b.dataset.fsAzione === "livello") return levelUpClass(this.actor, b.dataset.classe);
     if (b.dataset.fsAzione === "incantesimi") return openSpellStep(this.actor, b.dataset.classe);
     // I riposi di dnd5e, con la loro finestra (dadi vita, recupero): la scheda si aggiorna da sola dopo.
-    if (b.dataset.fsAzione === "riposo-breve") return this.actor.shortRest();
-    if (b.dataset.fsAzione === "riposo-lungo") return this.actor.longRest();
+    const chat = dadiAccesi();
+    if (b.dataset.fsAzione === "riposo-breve") return this.actor.shortRest({ chat });
+    if (b.dataset.fsAzione === "riposo-lungo") return this.actor.longRest({ chat });
   }
 
   /** Una casella di slot toccata: scrive sull'attore. True se il tocco era su una casella. */

@@ -5,8 +5,9 @@
 import { vistaDi } from "../ponte/vista.mjs";
 import { lettore } from "../ponte/comune.mjs";
 import { schedaDnd } from "../ponte/scheda-dnd5e.mjs";
-import { dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, statoPreparato } from "../poteri.mjs";
+import { dadoRiserva, ordinaElenco, ordinaIncantesimi, poteriDi, segnaFurtivo, statoPreparato } from "../poteri.mjs";
 import { classesToLevel } from "../../app/level-up.mjs";
+import { requisitiDi, segnaRequisiti } from "../componenti.mjs";
 import { comandiDnd, disegnoDnd } from "./disegno.mjs";
 
 /** Un percorso di Foundry → URL; i percorsi relativi del mondo passano dal prefisso di Foundry. */
@@ -52,7 +53,7 @@ export async function preparaDisegnoDnd(actor, adapter, { dadi = true, fissato =
   const conc = actor.concentration;
   const concentrato = Array.from(conc?.effects ?? [])[0];
   const di = tipi => actor.items.filter(i => tipi(i.type)).map(i => ({ id: i.id, name: i.name }));
-  return disegnoDnd(scheda, {
+  const albero = disegnoDnd(scheda, {
     img: url, mio: true, dadi, fissato, comandi, azioni, t,
     nomeCar: id => game.i18n.localize(CONFIG.DND5E.abilities[id]?.label ?? id),
     oggetti: {
@@ -67,4 +68,6 @@ export async function preparaDisegnoDnd(actor, adapter, { dadi = true, fissato =
     dadiVita: hd?.max ? { valore: hd.value ?? 0, max: hd.max, dadi: Array.from(hd.sizes ?? []).sort((x, y) => y - x).map(n => `d${n}`).join(" / ") } : null,
     concentrazione: concentrato ? Array.from(conc.items ?? [])[0]?.name ?? concentrato.name : null
   });
+  segnaFurtivo(albero, actor, "Attacco furtivo");
+  return segnaRequisiti(albero, requisitiDi(actor.items), t);
 }

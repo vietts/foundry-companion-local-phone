@@ -3,6 +3,17 @@
  * poteri di una capacità che ne ha più d'uno (Potere psionico: Campo protettivo, Colpo psionico, ...), ognuno col suo
  * bottone. Le funzioni sono pure e si provano con node; lo stile sta in styles/scheda-dnd-segni.css.
  */
+import { h, trova } from "./portale/schede-vista.mjs";
+
+/** Il dado di attacco furtivo («3d6») fra i numeri in alto: non ha cariche, altrimenti sulla scheda non si vedrebbe. */
+export function segnaFurtivo(albero, actor, etichetta) {
+  const scala = actor?.system?.scale?.rogue?.["sneak-attack"];
+  const dati = scala && trova(albero, n => n.props?.class === "dati");
+  if (!dati) return albero;
+  const nome = Array.from(actor.items ?? []).find(i => i.system?.identifier === "sneak-attack")?.name ?? etichetta;
+  dati.figli.push(h("div", { class: "dato dato--furtivo" }, h("small", {}, nome), " ", h("b", {}, String(scala.formula ?? scala))));
+  return albero;
+}
 
 /**
  * Lo stato di un incantesimo che si prepara: "sempre", "preparato", "no". Null dove preparare non vuol dire niente

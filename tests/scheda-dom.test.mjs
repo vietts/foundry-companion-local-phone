@@ -28,8 +28,11 @@ if (JSDOM) {
       format: (k, d) => (it[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => d[x])
     },
     user: { id: "u1", isGM: false },
+    // Le prove qui sotto sono di un tavolo online (si tira dalla scheda); il dal vivo le spegne.
+    settings: { get: (m, k) => (k === "diceAll" ? globalThis.__online : k === "diceChoice" ? "" : false) },
     users: []
   };
+  globalThis.__online = true;
   globalThis.ui = { notifications: { error: m => notifiche.push(m), warn: m => notifiche.push(m) } };
   globalThis.Hooks = { on: () => 1, off: () => {} };
   globalThis.CONFIG = { DND5E: { maxLevel: 20, abilities: Object.fromEntries(
@@ -182,8 +185,8 @@ test("arma: «Attacca» pieno, poi Equipaggia", async () => {
   const { actor, content } = await apri();
   clic(icona(content, "armi", "Falcetto"));
   const bottoni = [...pannello(content).querySelectorAll("[data-fs-ogg]")];
-  assert.deepEqual(bottoni.map(b => b.textContent), ["Attacca", "Equipaggia"]);
-  assert.deepEqual(bottoni.map(b => b.classList.contains("fs-ogg-primario")), [true, false]);
+  assert.deepEqual(bottoni.map(b => b.textContent), ["Attacca", "Equipaggia", "Elimina"]);
+  assert.deepEqual(bottoni.map(b => b.classList.contains("fs-ogg-primario")), [true, false, false]);
   clic(bottoni[0]);
   await attesa();
   assert.equal(actor.items.get(actor.chiamate.find(c => c[0] === "use")[1]).name, "Falcetto");
@@ -200,11 +203,19 @@ test("capacità con attività: «Usa»; senza: niente", async () => {
 test("inventario: l'Olio si usa, lo Scudo si equipaggia soltanto (e resta il bottone pieno)", async () => {
   const { content } = await apri();
   clic(icona(content, "inventario", "Olio"));
-  assert.deepEqual([...pannello(content).querySelectorAll("[data-fs-ogg]")].map(b => b.textContent), ["Usa"]);
+  assert.deepEqual([...pannello(content).querySelectorAll("[data-fs-ogg]")].map(b => b.textContent), ["Usa", "Elimina"]);
   clic(icona(content, "inventario", "Scudo"));
   const b = [...pannello(content).querySelectorAll("[data-fs-ogg]")];
-  assert.deepEqual(b.map(x => x.textContent), ["Equipaggia"]);
+  assert.deepEqual(b.map(x => x.textContent), ["Equipaggia", "Elimina"]);
   assert.ok(b[0].classList.contains("fs-ogg-primario"));
+});
+
+test("un oggetto che non si equipaggia (piede di porco) si può comunque eliminare", async () => {
+  const { actor, content } = await apri();
+  const loot = actor.items.find(i => i.type === "equipment" && i.system.activities.size === 0 && !("equipped" in i.system));
+  loot.type = "loot";
+  clic(content.querySelector(`.sez--inventario .ic[aria-label="${loot.name}"]`));
+  assert.deepEqual([...pannello(content).querySelectorAll("[data-fs-ogg]")].map(b => b.textContent), ["Elimina"]);
 });
 
 test("dopo l'uso il PG cambia e la scheda si ridisegna: il riquadro resta aperto col bottone", async () => {
@@ -387,4 +398,25 @@ test("capacità con più poteri: un bottone per potere nelle cariche e nel riqua
   clic(nel[1]);
   await attesa();
   assert.deepEqual(usate, [["a1", "click"], ["a2", "click"]]);
+});
+
+test("tavolo dal vivo: i medaglioni non tirano, l'arma non ha «Attacca», «Lancia» spende senza chat né tiri", async () => {
+  globalThis.__online = false;
+  try {
+    const { actor, content } = await apri();
+    assert.equal(content.querySelector("[data-fs-tiro]"), null);
+    clic(icona(content, "armi", "Falcetto"));
+    assert.deepEqual([...pannello(content).querySelectorAll("[data-fs-ogg]")].map(b => b.textContent), ["Equipaggia", "Elimina"]);
+    const item = [...actor.items].find(i => i.name === "Parola guaritrice");
+    Object.assign(item.system, { level: 1, activities: new Map([["a", { consumption: { targets: [] } }]]) });
+    let argomenti;
+    item.use = async (...a) => { argomenti = a; };
+    clic(icona(content, "incantesimi", "Parola guaritrice"));
+    clic(pannello(content).querySelector('[data-fs-ogg="usa"]'));
+    await attesa();
+    assert.equal(argomenti[0].subsequentActions, false);
+    assert.equal(argomenti[2].create, false);
+  } finally {
+    globalThis.__online = true;
+  }
 });

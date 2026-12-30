@@ -1,3 +1,4 @@
+import { segnaCosto, soloCosto } from "../scheda-tavolo/dal-vivo.mjs";
 import { SystemAdapter, loc, signed, equipToggle, plainText } from "./base.mjs";
 import { SETTINGS } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
@@ -528,10 +529,19 @@ export class DaggerheartAdapter extends SystemAdapter {
    * action itself, so options cannot carry it: it is set in preUseAction, only for this action.
    */
   async #useAction(action, useOpts, advantage) {
+    // Dal vivo un'azione coi dadi segna solo il costo: tiro e danni si fanno al tavolo.
+    if (this.zitto && soloCosto(action)) {
+      const fatto = await segnaCosto(action);
+      if (!fatto) ui.notifications.warn(game.i18n.localize("DAGGERHEART.UI.Notifications.insufficientResources"));
+      return fatto ? { rerender: ["sheet"] } : false;
+    }
     let hook = null;
-    if (advantage) {
+    if (advantage || this.zitto) {
       hook = Hooks.on(`${CONFIG.DH.id}.preUseAction`, (a, config) => {
-        if (a === action && config.roll) config.roll.advantage = advantage;
+        if (a !== action) return;
+        if (advantage && config.roll) config.roll.advantage = advantage;
+        // Ai tavoli dal vivo la chat non la legge nessuno.
+        if (this.zitto) (config.skips ??= {}).createMessage = true;
       });
     }
     try {

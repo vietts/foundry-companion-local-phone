@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { comandiDaRighe, conArmatura, disegnoDh, fileCarta, fileDaOrigine, idsDi } from "../scripts/scheda-tavolo/dh/disegno.mjs";
+import { comandiDaRighe, conArmatura, conElimina, disegnoDh, fileCarta, fileDaOrigine, idsDi } from "../scripts/scheda-tavolo/dh/disegno.mjs";
 import { vistaDh } from "../scripts/scheda-tavolo/portale/schede-dh.mjs";
 import { testoDi, trova, tutti } from "../scripts/scheda-tavolo/portale/schede-vista.mjs";
 
@@ -145,4 +145,18 @@ test("toccare una soglia segna i suoi PF: 1, 2, 3", () => {
   const soglie = g => tutti(disegnoDh(esempio(), g), conClasse("soglia")).map(n => [n.props["data-action"], n.props["data-key"], n.props["data-delta"]]);
   assert.deepEqual(soglie(gioco()), [["counter", "hp", "1"], ["counter", "hp", "2"], ["counter", "hp", "3"]]);
   assert.ok(soglie({}).every(([azione]) => azione === undefined));
+});
+
+test("Elimina su armi e inventario, non su carte e capacità; Togline 1 se ce n'è più d'uno", () => {
+  const items = [
+    { _id: "w", type: "weapon", system: {} }, { _id: "l", type: "loot", system: { quantity: 1 } },
+    { _id: "c", type: "consumable", system: { quantity: 3 } }, { _id: "f", type: "feature", system: {} }, { _id: "d", type: "domainCard", system: {} }
+  ];
+  const comandi = conElimina({ w: [{ testo: "Equipaggia" }] }, items, { uno: "Togline 1", elimina: "Elimina" });
+  assert.deepEqual(comandi.w.map(c => c.testo), ["Equipaggia", "Elimina"]);
+  assert.deepEqual(comandi.l.map(c => c.testo), ["Elimina"]);
+  assert.deepEqual(comandi.c.map(c => c.testo), ["Togline 1", "Elimina"]);
+  assert.deepEqual(comandi.c[0].dati, { "data-action": "eliminaOggetto", "data-passo": "togli-uno", "data-item-id": "c" });
+  assert.equal(comandi.f, undefined);
+  assert.equal(comandi.d, undefined);
 });
