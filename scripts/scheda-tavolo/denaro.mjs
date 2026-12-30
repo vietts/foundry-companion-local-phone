@@ -13,7 +13,7 @@ export function scrittoDenaro(testo, attuale) {
 }
 
 /** Ridisegna la sezione «Denaro» dentro `radice` (la crea sotto l'inventario se il PG non ha monete). */
-export function casellaDenaro(radice, currency, { titolo, sigle }) {
+export function casellaDenaro(radice, currency, { titolo, sigle, monete = MONETE }) {
   const doc = radice.ownerDocument;
   const el = (tag, classe, testo) => Object.assign(doc.createElement(tag), { className: classe, ...(testo ? { textContent: testo } : {}) });
   let sezione = radice.querySelector('[data-sezione="denaro"]');
@@ -25,7 +25,7 @@ export function casellaDenaro(radice, currency, { titolo, sigle }) {
     dopo.after(sezione);
   }
   const fila = el("div", "fs-monete");
-  for (const m of MONETE) {
+  for (const m of monete) {
     const input = el("input", "fs-moneta-casella");
     input.type = "text";
     input.autocomplete = "off";
@@ -40,12 +40,13 @@ export function casellaDenaro(radice, currency, { titolo, sigle }) {
   sezione.replaceChildren(el("h2", "sez-titolo", titolo), fila);
 }
 
-export async function salvaDenaro(actor, casella) {
+/** `monete` e `campo` cambiano col sistema: D&D le tiene in system.currency, Daggerheart in system.gold. */
+export async function salvaDenaro(actor, casella, { monete = MONETE, campo = "currency" } = {}) {
   if (!actor?.isOwner) return;
   const m = casella.dataset.moneta;
-  if (!MONETE.includes(m)) return;
-  const attuale = Number(actor.system.currency?.[m]) || 0;
+  if (!monete.includes(m)) return;
+  const attuale = Number(actor.system[campo]?.[m]) || 0;
   const nuovo = scrittoDenaro(casella.value, attuale);
   casella.value = String(nuovo ?? attuale);
-  if (nuovo !== null && nuovo !== attuale) await actor.update({ [`system.currency.${m}`]: nuovo });
+  if (nuovo !== null && nuovo !== attuale) await actor.update({ [`system.${campo}.${m}`]: nuovo });
 }

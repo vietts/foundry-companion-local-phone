@@ -39,7 +39,7 @@ export function haSchedaTavolo(actor) {
   if (!actor) return false;
   const id = actor.getFlag?.("core", "sheetClass")
     || game.settings.get("core", "sheetClasses")?.Actor?.[actor.type];
-  return id === `${MODULE_ID}.SchedaTavoloDnd`;
+  return id === `${MODULE_ID}.SchedaTavoloDnd` || id === `${MODULE_ID}.SchedaTavoloDh`;
 }
 
 /** Il PG si vede con la Scheda del tavolo su questo schermo? Sul telefono (companion aperto) no. */
@@ -81,9 +81,21 @@ export function vestiTelefono(el, actor) {
   return true;
 }
 
+/**
+ * Le finestre che un giocatore apre giocando dalla scheda (nomi delle classi: quelle dell'altro sistema non fanno
+ * niente). Il level up di dnd5e ha il suo gancio, quelli guidati (D&D e Daggerheart) si vestono da se'.
+ */
+const FINESTRE_TAVOLO = [
+  // dnd5e: riposi, configurazione di tiri e danni, uso di un incantesimo o di un potere
+  "ShortRestDialog", "LongRestDialog", "RollConfigurationDialog", "ActivityUsageDialog", "ActivityChoiceDialog",
+  // Daggerheart
+  "D20RollDialog", "DamageDialog", "DamageReductionDialog", "DhpDowntime", "DhDeathMove", "ActionSelectionDialog",
+  "MultiActionSelectionDialog", "BeastformDialog", "ResourceDiceDialog", "RiskItAllDialog"
+];
+
 let installato = false;
 
-/** Il wizard di dnd5e e le finestre di riposo: a ogni render, se il PG usa la Scheda del tavolo, su il nostro vestito. */
+/** Il wizard di dnd5e e le finestre del gioco: a ogni render, se il PG usa la Scheda del tavolo, su il nostro vestito. */
 export function installaTemaWizard() {
   if (installato) return;
   installato = true;
@@ -91,20 +103,20 @@ export function installaTemaWizard() {
     // Il level up guidato si veste da se' (guida.mjs), anche sul telefono.
     if (!app.fsGuidato) vesti(element, app.actor ?? app.clone?.parent ?? null);
   });
-  // Le finestre di riposo di dnd5e (dai bottoni della scheda o dalla richiesta del GM). Sul telefono ci pensa
-  // installaFinestreTelefono.
-  for (const nome of ["ShortRestDialog", "LongRestDialog"]) {
-    Hooks.on(`render${nome}`, (app, element) => vesti(element, app.actor ?? app.document ?? null));
+  // Sul telefono non fanno niente: li' ci pensa installaFinestreTelefono.
+  for (const nome of FINESTRE_TAVOLO) {
+    Hooks.on(`render${nome}`, (app, element) => vesti(element, attoreDi(app)));
   }
 }
 
 let installateTelefono = false;
 
-/** L'attore dietro una finestra di Foundry, dove c'e'. */
-const attoreDi = app => {
-  const a = app.actor ?? app.document ?? app.config?.subject?.actor ?? app.config?.subject ?? null;
-  return a?.documentName === "Actor" ? a : null;
-};
+/** L'attore dietro una finestra di Foundry, dove c'e': il primo fra i posti in cui le finestre lo tengono. */
+function attoreDi(app) {
+  const daUuid = typeof app.config?.source?.actor === "string" ? globalThis.fromUuidSync?.(app.config.source.actor) : null;
+  return [app.actor, app.document, app.document?.actor, app.item?.actor, app.activity?.actor,
+    app.config?.subject?.actor, app.config?.subject, daUuid].find(a => a?.documentName === "Actor") ?? null;
+}
 
 /**
  * Sul telefono, le altre finestre di Foundry che il giocatore apre davvero, nel vestito del companion:

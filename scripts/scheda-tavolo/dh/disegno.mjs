@@ -10,6 +10,7 @@ import { CARTE } from "./carte-id.mjs";
 import { vistaDh } from "../portale/schede-dh.mjs";
 import { caselle, h, maiusc, trova, tutti } from "../portale/schede-vista.mjs";
 import { grassetti } from "../testo.mjs";
+import { azioniElimina } from "../elimina.mjs";
 import { aggiungi, bottone, bottoni, conClasse, condizioniChiuse, pfDentro, toccaCaselle, tocca } from "../gioco.mjs";
 
 /** Il file dell'illustrazione, dal nome inglese della carta: come sul portale, piu' il dominio Dread di Hope & Fear. */
@@ -71,6 +72,17 @@ export function comandiDaRighe(elenchi, { dadi = true } = {}) {
     for (const altro of [r.toggle, ...(r.extra ?? [])].filter(Boolean)) {
       suoi.push({ testo: altro.label, primario: false, dati: { "data-action": altro.action, ...dati(altro.data) } });
     }
+  }
+  return out;
+}
+
+/** Armi, armature e oggetti si possono anche togliere dal PG (finestra al computer). Carte e capacità no. */
+export function conElimina(comandi, items, testi) {
+  const out = { ...comandi };
+  for (const i of items.filter(x => ["weapon", "armor", "loot", "consumable"].includes(x.type))) {
+    out[i._id] = [...(out[i._id] ?? []), ...azioniElimina(i.system?.quantity, testi).map(a => ({
+      testo: a.testo, primario: false, dati: { "data-action": "eliminaOggetto", "data-passo": a.azione, "data-item-id": i._id }
+    }))];
   }
   return out;
 }

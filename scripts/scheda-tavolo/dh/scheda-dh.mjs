@@ -5,9 +5,30 @@
  */
 import { MODULE_ID } from "../../constants.mjs";
 import { DaggerheartAdapter } from "../../systems/daggerheart.mjs";
-import { assicuraStile, sfondoUrl } from "../tema.mjs";
+import { assicuraStile, installaTemaWizard, sfondoUrl } from "../tema.mjs";
 import { CorniceDh } from "./cornice.mjs";
 import { preparaDisegno } from "./dati.mjs";
+import { casellaDenaro, salvaDenaro } from "../denaro.mjs";
+import { applicaElimina } from "../elimina.mjs";
+
+/** Le monete di Daggerheart, nell'ordine della sua scheda. */
+const MONETE_DH = ["coins", "handfuls", "bags", "chests"];
+
+/** Quelle accese nel mondo (impostazioni Homebrew); se non si leggono, tutte. */
+function moneteAccese() {
+  try {
+    const { currency } = game.settings.get(CONFIG.DH.id, CONFIG.DH.SETTINGS.gameSettings.Homebrew);
+    return MONETE_DH.filter(k => currency[k]?.enabled);
+  } catch {
+    return MONETE_DH;
+  }
+}
+
+const testiElimina = () => ({
+  uno: game.i18n.localize("FCP.Ogg.TogliUno"),
+  elimina: game.i18n.localize("FCP.Ogg.Elimina"),
+  conferma: game.i18n.localize("FCP.Ogg.EliminaConferma")
+});
 
 /** Quello che si trascina qui senza regole proprie. Classi, stirpi e trasformazioni: la scheda di Daggerheart. */
 const TIPI_LASCIATI = new Set(["weapon", "armor", "consumable", "loot", "domainCard", "feature"]);
@@ -25,6 +46,10 @@ export class SchedaTavoloDh extends foundry.applications.sheets.ActorSheetV2 {
     actions: {
       roll: esegui, useItem: esegui, rollDamage: esegui, toggleItem: esegui, rest: esegui, counter: esegui, charSetup: esegui, levelUp: esegui,
       hpApply: SchedaTavoloDh.#pf,
+      eliminaOggetto(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        if (item) return this.gioca(target, () => applicaElimina(item, target.dataset.passo, target, testiElimina()));
+      },
       toggleStatus(event, target) { return this.gioca(target, () => this.adapter.toggleStatus(this.actor, target.dataset.statusId)); }
     }
   };
@@ -42,7 +67,7 @@ export class SchedaTavoloDh extends foundry.applications.sheets.ActorSheetV2 {
 
   async _renderHTML() {
     try {
-      return await preparaDisegno(this.actor, this.adapter, { mio: this.isEditable });
+      return await preparaDisegno(this.actor, this.adapter, { mio: this.isEditable, testiElimina: testiElimina() });
     } catch (err) {
       console.error(`${MODULE_ID} | scheda del tavolo Daggerheart`, err);
       return null;
@@ -53,8 +78,22 @@ export class SchedaTavoloDh extends foundry.applications.sheets.ActorSheetV2 {
     if (!this.#cornice || !content.contains(this.#cornice.el)) {
       this.#cornice = new CorniceDh(content.ownerDocument);
       content.replaceChildren(this.#cornice.el);
+      // Le monete si salvano con Invio o uscendo dalla casella.
+      this.#cornice.el.addEventListener("change", ev => {
+        if (ev.target.matches(".fs-moneta-casella")) salvaDenaro(this.actor, ev.target, { monete: moneteAccese(), campo: "gold" })
+          .catch(err => { console.error(`${MODULE_ID} | monete dalla scheda`, err); ui.notifications.error(err.message); });
+      });
+      this.#cornice.el.addEventListener("keydown", ev => {
+        if (ev.key === "Enter" && ev.target.matches(".fs-moneta-casella")) ev.target.blur();
+      });
     }
     this.#cornice.aggiorna(albero, { attore: this.actor.id, sfondo: sfondoUrl(this.actor) });
+    if (albero && this.isEditable) {
+      const monete = moneteAccese();
+      // Il nome al plurale («manciate») fa da intestazione della casella.
+      const sigle = Object.fromEntries(monete.map(k => [k, game.i18n.localize(`FCP.DH.Currency.${k}`).split("|")[1] ?? k]));
+      casellaDenaro(this.#cornice.el, this.actor.system.gold, { titolo: game.i18n.localize("FCP.PF.Denaro"), sigle, monete });
+    }
   }
 
   async _onRender(context, options) {
@@ -113,6 +152,7 @@ export function registraSchedaTavoloDh() {
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, MODULE_ID, SchedaTavoloDh, {
     types: ["character"], makeDefault: false, canBeDefault: true, label: "FCP.SchedaTavolo.Etichetta"
   });
+  installaTemaWizard();
   // Dopo un attacco, il bottone dei danni nasce dal messaggio in chat: le schede aperte lo devono sapere.
   for (const hook of ["createChatMessage", "updateChatMessage"]) Hooks.on(hook, message => {
     const uuid = message.system?.source?.actor;

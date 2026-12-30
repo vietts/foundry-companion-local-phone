@@ -31,7 +31,7 @@
 /* Attacco furtivo: una riga intera sotto i quattro numeri. */
 .dato--furtivo{grid-column:1/-1;flex-direction:row;gap:10px}
 /* Monete: una casella per tipo. */
-.fs-monete{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fs-monete{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .fs-moneta{display:flex;flex-direction:column;align-items:center;gap:2px;font:400 12px var(--etichette);color:var(--testo-3)}
 .fs-moneta-casella{all:unset;box-sizing:border-box;width:100%;height:32px;border:1px solid var(--filo-forte);border-radius:8px;background:var(--vetro-2);text-align:center;font:400 18px var(--titoli);color:var(--testo);cursor:text}
 .fs-moneta-casella:focus{border-color:var(--testo)}

@@ -7,7 +7,7 @@ import { getSetting } from "../../settings.mjs";
 import { vistaDi } from "../ponte/vista.mjs";
 import { lettore } from "../ponte/comune.mjs";
 import { schedaDaggerheart } from "../ponte/scheda-daggerheart.mjs";
-import { comandiDaRighe, conArmatura, disegnoDh, idsDi } from "./disegno.mjs";
+import { comandiDaRighe, conArmatura, conElimina, disegnoDh, idsDi } from "./disegno.mjs";
 
 /** Un percorso di Foundry → URL; i percorsi relativi del mondo passano dal prefisso di Foundry. */
 const url = p => (!p ? null : /^(https?:|data:|blob:|\/)/.test(p) ? p : foundry.utils.getRoute(p));
@@ -19,7 +19,7 @@ function arte(file) {
 }
 
 /** L'albero da montare per questo attore (vedi disegnoDh). */
-export async function preparaDisegno(actor, adapter, { mio = actor.isOwner, dadi = true, fissato = null } = {}) {
+export async function preparaDisegno(actor, adapter, { mio = actor.isOwner, dadi = true, fissato = null, testiElimina = null } = {}) {
   const t = k => game.i18n.localize(k);
   const vista = await vistaDi(actor);
   vista.items = vista.items.filter(i => i.type !== "feature" || adapter.isAvailable(actor, actor.items.get(i._id)));
@@ -44,7 +44,7 @@ export async function preparaDisegno(actor, adapter, { mio = actor.isOwner, dadi
     mio, dadi, fissato, t, azioni,
     esperienze: Object.entries(s.experiences ?? {}).filter(([, e]) => e?.name).map(([id, e]) => ({ id, nome: e.name })),
     scelte: adapter.selectedExperiences,
-    comandi: comandiDaRighe(elenchi, { dadi }),
+    comandi: mio && testiElimina ? conElimina(comandiDaRighe(elenchi, { dadi }), vista.items, testiElimina) : comandiDaRighe(elenchi, { dadi }),
     condizioni: mio ? adapter.conditions(actor) : [],
     effetti: actor.effects.filter(e => e.name && !e.disabled && !e.isSuppressed && !e.statuses?.size).map(e => e.name)
   });

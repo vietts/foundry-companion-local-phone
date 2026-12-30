@@ -29,3 +29,15 @@ test("salva solo la moneta toccata, e solo per chi possiede il PG", async () => 
   await salvaDenaro({ ...actor, isOwner: false }, { value: "1", dataset: { moneta: "gp" } });
   assert.deepEqual(scritti, [{ "system.currency.gp": 13 }]);
 });
+
+test("monete di Daggerheart: le sue voci, scritte in system.gold", async () => {
+  const doc = new JSDOM(`<div><section data-sezione="denaro"><span>1 Manciate</span></section></div>`).window.document;
+  const dh = { monete: ["handfuls", "bags"], campo: "gold" };
+  casellaDenaro(doc.body, { handfuls: 1 }, { titolo: "Denaro", sigle: { handfuls: "manciate", bags: "sacchetti" }, ...dh });
+  assert.deepEqual([...doc.querySelectorAll("input")].map(i => [i.dataset.moneta, i.value]), [["handfuls", "1"], ["bags", "0"]]);
+  assert.ok(!doc.body.textContent.includes("1 Manciate"));
+  const scritti = [];
+  const actor = { isOwner: true, system: { gold: { handfuls: 1 } }, update: async d => scritti.push(d) };
+  await salvaDenaro(actor, { value: "+2", dataset: { moneta: "handfuls" } }, dh);
+  assert.deepEqual(scritti, [{ "system.gold.handfuls": 3 }]);
+});
